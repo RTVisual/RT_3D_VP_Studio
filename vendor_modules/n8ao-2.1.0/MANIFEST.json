@@ -1,0 +1,13 @@
+{
+ "package": "n8ao",
+ "version": "2.1.0",
+ "tarball": "https://registry.npmjs.org/n8ao/-/n8ao-2.1.0.tgz",
+ "integrity": "sha512-b/L5N7QiwNqI4nE3larcZ5PVkUiy5zHjYC5u7nMC9z3w3t2eGkiSDAUcQlcDar2ZQ9W4ZiiHpcZ3QX1tf1Vsbw==",
+ "license": "ISC",
+ "note": "N8AO screen-space ambient occlusion (0.8.5: quality.ao and the viewport preview); peer three >= 0.137, postprocessing >= 6.30",
+ "files": {
+  "dist/N8AO.js": "c552c40a450a17cda3eb5793f8b66b2320da6e327589f7d75d1dcca2f471f7ba",
+  "LICENSE": "6d489af6292662d9e36d34ce49423784984a5f6e41d7b58f49b01264df59fa03"
+ },
+ "patched": {}
+}

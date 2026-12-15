@@ -1,0 +1,13 @@
+{
+ "package": "quarks.core",
+ "version": "0.18.0",
+ "tarball": "https://registry.npmjs.org/quarks.core/-/quarks.core-0.18.0.tgz",
+ "integrity": "sha512-DxhGxsGLykIffHy74YZjcQOVRk09eB/1o+9DPiQveyAonpwIzpUu80EtwfZTjBVf9DvM0f8qLSXAjRqXKJ9IIQ==",
+ "license": "MIT",
+ "note": "quarks.core, the renderer-independent simulation of three.quarks",
+ "files": {
+  "dist/quarks.core.esm.js": "463480251b5ad18ffe108cdc2542b72b2178c4ec7feab75bf12eb1330966ab74",
+  "LICENSE": "a5475475eea369815620d571431d6293996ee2492c02c41f0c47596f6fbcd4dd"
+ },
+ "patched": {}
+}

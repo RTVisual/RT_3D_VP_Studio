@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RT 监视器</title>
+<style>
+  :root {
+    --bg: #090b0e; --unit: #12161b; --panel: #161a1f; --panel2: #1c2128; --line: #2a313a; --text: #e6e9ee; --muted: #8b95a3;
+    --accent: #4aa3ff; --keep: #34c27a; --reject: #ef5a5a; --star: #f5c542;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --side: 248px; --gap: 8px; --vw: 640px; --vh: 360px;
+  }
+  * { box-sizing: border-box; }
+  * { scrollbar-color: #39424d transparent; scrollbar-width: thin; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
+    font: 12.5px/1.4 system-ui, -apple-system, "Segoe UI", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+  body.stack { overflow: auto; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 3px 8px; cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: #3d4651; background: #222932; }
+  button.on { border-color: var(--accent); color: #fff; background: #17324d; }
+
+  /* the monitor is one compact unit sized from the project's Time Set aspect, centred in the window */
+  .page { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  body.stack .page { position: static; display: block; padding: var(--gap); }
+  #unit { display: grid; gap: var(--gap); padding: var(--gap); background: var(--unit); border: 1px solid var(--line); border-radius: 10px;
+    grid-template-columns: var(--vw) var(--side); grid-template-rows: auto var(--vh) auto auto auto;
+    grid-template-areas: "head head" "screen side" "tools side" "strip strip" "chat chat"; box-shadow: 0 8px 30px #0008; }
+  body.stack #unit { grid-template-columns: var(--vw); grid-template-areas: "head" "screen" "tools" "side" "strip" "chat"; grid-template-rows: auto var(--vh) auto auto auto auto; margin: 0 auto; width: max-content; }
+
+  header { grid-area: head; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .brand { font-weight: 650; display: flex; align-items: center; gap: 6px; margin-right: 4px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--reject); display: inline-block; }
+  .dot.ok { background: var(--keep); }
+  .tabs { display: flex; gap: 3px; }
+  .grow { flex: 1; }
+  .pill { font-size: 11.5px; color: var(--muted); padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+  .pill b { color: var(--text); font-weight: 600; }
+
+  #screen { grid-area: screen; position: relative; overflow: hidden; border-radius: 4px; user-select: none; -webkit-user-select: none;
+    background: repeating-conic-gradient(#14181d 0% 25%, #101317 0% 50%) 50% / 20px 20px; }
+  #screen.nav-pan, #screen.nav-pan #annot { cursor: grabbing !important; }
+  #screen.nav-zoom, #screen.nav-zoom #annot { cursor: ns-resize !important; }
+  #frame { position: absolute; line-height: 0; transform-origin: 0 0; will-change: transform; }
+  #frame img, #frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; }
+  #frame .cmpB { pointer-events: none; }
+  #annot { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; pointer-events: none; }
+  #screen.drawing #annot { pointer-events: auto; cursor: crosshair; }
+  .cmpBar { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px #0008; pointer-events: none; }
+  .cmpLabel { position: absolute; top: 8px; font: 600 11px/1 var(--mono); background: #000b; padding: 4px 6px; border-radius: 4px; pointer-events: none; }
+  .badge { position: absolute; left: 8px; top: 8px; z-index: 3; background: #000b; border-radius: 4px; padding: 3px 7px; font-size: 11.5px; pointer-events: none; line-height: 1.3; }
+  .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); line-height: 1.8; padding: 16px; }
+  .empty code { font-family: var(--mono); color: var(--text); }
+
+  .tools { grid-area: tools; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .tools .sep { width: 1px; height: 20px; background: var(--line); margin: 0 2px; }
+  .tools label { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+  .tools input[type=range] { width: 64px; accent-color: var(--accent); }
+  .tools input[type=color] { width: 24px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; cursor: pointer; }
+  .toolHint { color: var(--muted); font-size: 11px; margin-left: auto; }
+
+  .sideCell { grid-area: side; position: relative; min-height: 0; }
+  body.stack .sideCell { min-height: 420px; }
+  aside { position: absolute; inset: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+  section h3 { margin: 0 0 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .kv { display: grid; grid-template-columns: 38px 1fr; gap: 1px 6px; font-size: 11.5px; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .kv div:nth-child(even) { word-break: break-all; }
+  .stars { display: flex; }
+  .stars button { border: none; background: none; font-size: 19px; padding: 0 2px; color: #3a424d; line-height: 1; }
+  .stars button.lit { color: var(--star); }
+  .row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .btnKeep.on { border-color: var(--keep); background: #12331f; }
+  .btnReject.on { border-color: var(--reject); background: #3a1717; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { padding: 2px 8px; border-radius: 999px; font-size: 11.5px; }
+  .chip.on { border-color: var(--accent); background: #17324d; }
+  textarea { width: 100%; min-height: 64px; resize: vertical; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 6px; }
+  .tagInput { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; width: 100px; font-size: 11.5px; margin-top: 5px; }
+  h3 .dot { width: 6px; height: 6px; vertical-align: middle; margin-left: 2px; }
+  /* 0.8.3: several agents (Claude / Codex / Antigravity) share the monitor; the selected one gets the messages */
+  .agentTabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .agentTabs button { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 12px; }
+  .agentTabs button.on { border-color: var(--accent); background: #17324d; }
+  .agentTabs .dot { width: 6px; height: 6px; }
+  .agentTabs .n { font-size: 10.5px; background: var(--star); color: #111; border-radius: 999px; padding: 0 5px; }
+  .agentSel { flex: 0 0 auto; max-width: 110px; background: #333; color: var(--text); border: 1px solid #444; border-radius: 999px;
+              padding: 4px 8px; font-size: 12.5px; outline: none; cursor: pointer; }
+  /* v0.7.6: bottom chat bar ( + | input | ↵ | mic ) */
+  .chatbar { grid-area: chat; display: flex; align-items: flex-end; gap: 4px; background: #2b2b2b; border: 1px solid #3a3a3a;
+    border-radius: 18px; padding: 5px 8px 5px 10px; min-width: 0; }
+  .chatbar:focus-within { border-color: #4b5563; }
+  /* the message box wraps and grows with the text (up to ~8 lines, then scrolls) */
+  .chatbar textarea { flex: 1; width: auto; min-width: 0; min-height: 0; height: 32px; max-height: 168px; resize: none; overflow-y: hidden;
+    background: transparent; border: none; border-radius: 0; outline: none; font-size: 14px; line-height: 20px; padding: 6px 4px;
+    color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .chatbar textarea::placeholder { color: #7c838c; }
+  .cbtn { width: 34px; height: 34px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border: none;
+    background: transparent; border-radius: 50%; color: #d4d7dc; padding: 0; }
+  .cbtn:hover { background: #3a3a3a; }
+  .cbtn svg { width: 20px; height: 20px; }
+  .cbtn.on { color: var(--accent); }
+  .cbtn.rec { color: #fff; background: #b42318; }
+  .cbtn:disabled { opacity: .35; cursor: not-allowed; }
+  .send { width: 100%; padding: 6px; background: #1b4b80; border-color: #2b6cb0; font-weight: 600; }
+  .send:hover { background: #22599a; }
+  .hint { color: var(--muted); font-size: 11px; }
+  .hint kbd { font-family: var(--mono); background: var(--panel2); border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; }
+
+  .strip { grid-area: strip; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; min-width: 0; }
+  .thumb { position: relative; flex: 0 0 auto; height: 62px; aspect-ratio: var(--aspect, 16 / 9); border-radius: 5px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: #07090b; }
+  .thumb img, .thumb video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .thumb.sel { border-color: var(--accent); }
+  .thumb.reject { opacity: .38; }
+  .thumb .t { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; padding: 1px 4px; background: linear-gradient(transparent, #000c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thumb .b { position: absolute; right: 3px; top: 3px; display: flex; gap: 2px; }
+  .thumb .b i { font-style: normal; font-size: 9.5px; background: #000b; border-radius: 3px; padding: 0 3px; }
+  .thumb .kind { position: absolute; left: 3px; top: 3px; font-size: 9.5px; background: #000b; border-radius: 3px; padding: 0 3px; color: var(--muted); }
+  .thumb.isA::after { content: "A"; position: absolute; left: 50%; top: 45%; transform: translate(-50%,-50%); font: 700 20px/1 var(--mono); color: #fff; text-shadow: 0 0 6px #000; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d2a38; border: 1px solid #2f4d6d; padding: 7px 12px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="page">
+<div id="unit">
+  <header>
+    <div class="brand"><span class="dot" id="connDot" title="连接状态（ComfyUI 或独立工作室）"></span>RT 监视器</div>
+    <div class="tabs" id="tabs">
+      <button data-f="all" class="on">全部</button>
+      <button data-f="take" title="渲染出片（独立版和 ComfyUI Shots out）和拼接成片">出片</button>
+      <button data-f="comfy">生成</button>
+      <button data-f="stage">舞台</button>
+      <button data-f="keep">保留</button>
+      <button data-f="todo">未看</button>
+    </div>
+    <div class="grow"></div>
+    <span class="pill" title="这个监视器属于哪个项目（独立工作室）或 ComfyUI 工作流（各自独立）">📁 <b id="wfName">—</b></span>
+    <span class="pill" title="项目画面尺寸（来自 Time Set）"><b id="projSize">—</b></span>
+    <span class="pill">队列 <b id="queueN">–</b></span>
+    <span class="pill" title="还没被所选 Agent 读取的反馈条数">待读 <b id="unreadN">0</b></span>
+    <button id="followBtn" class="on" title="有新结果时自动跳到最新（F）">跟随</button>
+    <button id="cmpBtn" title="把当前画面设为 A，再选另一张做对比；鼠标在画面上左右移动即可（C）">A/B</button>
+  </header>
+
+  <div id="screen">
+    <div class="empty" id="empty">还没有可显示的结果。<br>让 Agent（Claude / Codex / Antigravity）出片、生成或预览，结果会自动出现在这里。</div>
+  </div>
+
+  <div class="tools" id="tools">
+    <button data-tool="view" class="on" title="查看（V）：可操作视频、悬停对比">👁 查看</button>
+    <button data-tool="pen" title="自由画笔（B）">✎ 画笔</button>
+    <button data-tool="camera_curve" title="镜头曲线（Q）：自动平滑，起点带圆点">〰 镜头</button>
+    <button data-tool="select_region" title="选择线条（W）：圈出物体或区域">◯ 选择</button>
+    <button data-tool="motion_arrow" title="箭头线条（E）：自动拉直，标出运动方向">➜ 箭头</button>
+    <span class="sep"></span>
+    <input type="range" id="sizeIn" min="2" max="24" value="6" title="笔画粗细（按原图像素）">
+    <input type="color" id="colorIn" value="#ef4444" title="画笔颜色">
+    <label title="每一笔自动换一种颜色"><input type="checkbox" id="rndIn">随机</label>
+    <button id="undoBtn" title="撤销一笔（Ctrl+Z）">↶</button>
+    <button id="wipeBtn" title="清空所有笔画">✕</button>
+    <span class="sep"></span>
+    <button id="zoomResetBtn" title="视图缩放（右键拖动缩放 · 中键拖动平移 · 滚轮缩放 · 点击或按 R / 双击复位 100%）">100%</button>
+    <span class="toolHint" id="strokeInfo"></span>
+  </div>
+
+  <div class="sideCell"><aside>
+    <section>
+      <div class="kv" id="info"><div>—</div><div></div></div>
+    </section>
+    <section>
+      <h3>评分</h3>
+      <div class="stars" id="stars"></div>
+    </section>
+    <section>
+      <div class="row">
+        <button class="btnKeep" id="keepBtn" title="保留并复制到 rt_review/selects（K）">✔ 保留</button>
+        <button class="btnReject" id="rejectBtn" title="弃用（X）">✖ 弃用</button>
+        <button id="clearBtn" title="清除保留/弃用状态">↺</button>
+      </div>
+      <div class="hint" id="savedPath" style="margin-top:4px;word-break:break-all"></div>
+    </section>
+    <section>
+      <h3>标签</h3>
+      <div class="chips" id="chips"></div>
+      <input class="tagInput" id="tagInput" placeholder="+ 自定义标签">
+    </section>
+    <section>
+      <h3>Agent <span class="dot" id="agentDot"></span> <span class="hint" id="agentState">离线</span></h3>
+      <div class="agentTabs" id="agentTabs" title="点选要对话的 Agent：消息只发给它"></div>
+      <div class="hint" id="sentInfo"></div>
+    </section>
+    <section class="hint">
+      <kbd>←</kbd><kbd>→</kbd> 切换 · <kbd>1</kbd>–<kbd>5</kbd> 评分 · <kbd>K</kbd> 保留 · <kbd>X</kbd> 弃用 · <kbd>V</kbd>/<kbd>B</kbd>/<kbd>Q</kbd>/<kbd>W</kbd>/<kbd>E</kbd> 工具 · <kbd>C</kbd> 对比 · <kbd>F</kbd> 跟随 · <kbd>R</kbd> 复位视图<br>
+      画面操作：<b>右键拖动</b> 缩放 · <b>中键拖动</b> 平移 · <b>滚轮</b> 缩放 · <b>双击 / R</b> 复位 100%（标注时同样生效）<br>
+      在最下方输入栏给所选 Agent 发指令（左侧切换 Claude / Codex / Antigravity，＋ 切换是否附带当前画面和批注）；Agent 会自动收到“看反馈”，回复在它自己的对话里，出片结果回到这里。
+    </section>
+  </aside></div>
+
+  <div class="strip" id="strip"></div>
+
+  <div class="chatbar" id="chatbar">
+    <button class="cbtn on" id="attachBtn" title="附带当前画面和批注（点击切换）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <select class="agentSel" id="agentSel" title="发给哪个 Agent"></select>
+    <textarea id="note" rows="1" autocomplete="off" placeholder="发消息…（Enter 发送 · Shift+Enter 换行）"></textarea>
+    <button class="cbtn" id="sendBtn" title="发送（Enter）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v7a3 3 0 0 1-3 3H5"/><path d="M9 11l-4 4 4 4"/></svg>
+    </button>
+    <button class="cbtn" id="micBtn" title="语音输入（中文）">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  // 0.9.0: language from localStorage rtvp_lang (standalone studio menu, or ComfyUI's Comfy.Locale)
+  import('/extensions/RT_3D_VP_Studio/js/i18n.js?v=0.9.0&r=6').then((m) => m.installI18n(window)).catch(() => {});
+</script>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const PRESET_TAGS = ["构图好", "光线好", "动作好", "运镜好", "太暗", "太亮", "主体变形", "穿模", "闪烁", "镜头太快", "备选"];
+  const RANDOM_PALETTE = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#a855f7", "#06b6d4", "#ec4899", "#eab308"];
+  const TOOL_KEYS = { v: "view", b: "pen", q: "camera_curve", w: "select_region", e: "motion_arrow" };
+  const VIDEO_EXT = /\.(mp4|webm|mov|mkv|m4v)$/i;
+  const qs = new URLSearchParams(location.search);
+  const S = {
+    items: [], byKey: new Map(), sel: null, follow: true, filter: "all", states: {}, cmpA: null, cmpPick: false, cmpPos: 50,
+    tool: "view", strokes: [], size: 6, color: "#ef4444", random: false, rndIdx: 0, drawing: null,
+    view: { scale: 1, tx: 0, ty: 0 },
+    baseRect: { l: 0, t: 0, w: 0, h: 0 },
+    nav: { mode: null, pointerId: null, lastX: 0, lastY: 0, anchorX: 0, anchorY: 0 },
+    queue: null, lastTopKey: null,
+    proj: { w: parseInt(qs.get("w"), 10) || 0, h: parseInt(qs.get("h"), 10) || 0, src: qs.get("w") ? "url" : "" },
+    lastProjFetch: 0,
+    // v0.7.5: one monitor per ComfyUI workflow (?wf=<graph id>); without ?wf it follows the active workflow
+    wf: qs.get("wf") ? { id: qs.get("wf"), name: qs.get("name") || "" } : null,
+    followActive: !qs.get("wf"),
+  };
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem("rtmon_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem("rtmon_" + k, JSON.stringify(v)); } catch (e) {} },
+  };
+
+  // 0.8.2: kernel file route (both hosts); ComfyUI's /view is not available in the standalone studio
+  const viewUrl = (it) => `/rt_3d_vp/review/file?filename=${encodeURIComponent(it.filename)}&subfolder=${encodeURIComponent(it.subfolder || "")}&type=${encodeURIComponent(it.type || "output")}`;
+  const keyOf = (it) => `${it.type || "output"}/${it.subfolder || ""}/${it.filename}`;
+  const isVideo = (it) => VIDEO_EXT.test(it.filename || "");
+  const fmtTime = (ms) => (ms ? new Date(ms).toLocaleString("zh-CN", { hour12: false }) : "—");
+  let toastT = 0;
+  const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800); };
+  async function getJSON(url, opts) {
+    const r = await fetch(url, Object.assign({ cache: "no-store" }, opts || {}));
+    if (!r.ok) throw new Error(`${r.status} ${url}`);
+    return r.json();
+  }
+
+  // ================================================================ layout: compact unit around the project aspect
+  const aspect = () => (S.proj.w > 0 && S.proj.h > 0 ? S.proj.w / S.proj.h : 16 / 9);
+  function layout() {
+    const root = document.documentElement.style;
+    const gap = 8, side = 248, minV = 240;
+    const W = window.innerWidth, H = window.innerHeight, a = aspect();
+    const stack = W < minV + side + gap * 3 + 40;
+    document.body.classList.toggle("stack", stack);
+    const head = document.querySelector("header").offsetHeight || 30;
+    const tools = $("tools").offsetHeight || 28;
+    const strip = 66;
+    const chat = $("chatbar").offsetHeight || 46;
+    const chromeH = head + tools + strip + chat + gap * 6 + 2;
+    const availW = stack ? W - gap * 4 : W - side - gap * 5 - 2;
+    const availH = stack ? Math.max(200, H * 0.6) : H - chromeH - 12;
+    let vw = Math.max(minV, Math.min(availW, availH * a));
+    vw = Math.floor(vw);
+    const vh = Math.round(vw / a);
+    root.setProperty("--vw", vw + "px");
+    root.setProperty("--vh", vh + "px");
+    root.setProperty("--aspect", `${S.proj.w || 16} / ${S.proj.h || 9}`);
+    fitFrame();
+  }
+  let layoutRaf = 0;
+  const relayout = () => { cancelAnimationFrame(layoutRaf); layoutRaf = requestAnimationFrame(() => { layout(); layout(); }); };
+  window.addEventListener("resize", relayout);
+
+  function setProject(w, h, src) {
+    w = parseInt(w, 10) || 0; h = parseInt(h, 10) || 0;
+    if (w <= 0 || h <= 0) return;
+    if (w === S.proj.w && h === S.proj.h) return;
+    S.proj = { w, h, src };
+    $("projSize").textContent = `${w} × ${h}`;
+    relayout();
+  }
+  async function fetchProjectSize() {
+    if (Date.now() - S.lastProjFetch < 8000) return;
+    S.lastProjFetch = Date.now();
+    try {
+      const st = await getJSON("/rt_3d_vp/live_state");
+      const m = st && st.stage && st.stage.meta;
+      if (m && m.width && m.height) setProject(m.width, m.height, "time_set");
+    } catch (e) {}
+  }
+
+  // ================================================================ data sources
+  // a monitor opened without ?wf follows the active workflow / the studio's open project (0.8.2 fix: it used to stay
+  // on the first one it saw)
+  const wfQuery = () => "wf=" + encodeURIComponent(S.followActive || !S.wf ? "active" : S.wf.id);
+  function setWorkflow(wf) {
+    const changed = !S.wf || !wf || S.wf.id !== wf.id;
+    S.wf = wf;
+    const name = wf ? (wf.name || wf.id.slice(0, 8)) : "未连接工作流";
+    $("wfName").textContent = name;
+    document.title = `RT 监视器 · ${name}`;
+    if (changed) { S.sel = null; S.cmpA = null; S.strokes = []; S.lastTopKey = null; $("strip")._sig = null; }
+  }
+
+  async function refresh() {
+    const [itemsR, st] = await Promise.allSettled([
+      getJSON(`/rt_3d_vp/review/items?${wfQuery()}&limit=200`), getJSON(`/rt_3d_vp/review/state?${wfQuery()}`),
+    ]);
+    $("connDot").classList.toggle("ok", itemsR.status === "fulfilled");
+    if (itemsR.status !== "fulfilled") return;
+    const res = itemsR.value || {};
+    const wf = res.workflow && res.workflow.id ? { id: res.workflow.id, name: res.workflow.name || (S.wf && S.wf.name) || "" } : null;
+    if (S.followActive || !S.wf) { if (!wf) { setWorkflow(null); } else if (!S.wf || wf.id !== S.wf.id || wf.name !== S.wf.name) setWorkflow(wf); }
+    else if (wf && wf.name && wf.name !== S.wf.name) setWorkflow({ id: S.wf.id, name: wf.name });
+    $("empty").innerHTML = S.wf
+      ? "还没有可显示的结果。<br>让 Agent 出片、生成或预览（<code>rt_render_shot</code>、<code>rt_capture_preview</code>），或在 ComfyUI 里运行，结果会自动出现在这里。"
+      : "还不知道当前是哪个项目或工作流。<br>独立工作室：先打开一个项目；ComfyUI：在顶栏点 <code>RT 监视器</code> 按钮打开。";
+    if (st.status === "fulfilled") S.states = st.value.items || {};
+    S.items = (res.items || []).map(it => Object.assign({}, it, {
+      key: it.key || keyOf(it), ts: (it.ts || 0) * 1000,
+      node_title: it.kind === "stage_preview" ? `舞台预览 · ${it.pass || ""}${it.frame != null ? " · 第 " + it.frame + " 帧" : ""}` : it.node_title,
+    })).sort((a, b) => b.ts - a.ts);
+    S.byKey = new Map(S.items.map(it => [it.key, it]));
+    const top = S.items[0] ? S.items[0].key : null;
+    if (!S.sel || !S.byKey.has(S.sel) || (S.follow && top && top !== S.lastTopKey && !S.strokes.length && !S.drawing)) {
+      if (top) select(top, true); else if (S.sel) { S.sel = null; renderViewer(); }
+    }
+    S.lastTopKey = top;
+    renderStrip(); renderSide(); refreshUnread(); fetchProjectSize();
+  }
+  async function refreshUnread() {
+    try { $("unreadN").textContent = (await getJSON(`/rt_3d_vp/review/feedback?unread=1&limit=1&peek=1&agent=${encodeURIComponent(S.target || "claude")}&${wfQuery()}`)).unread_total ?? 0; } catch (e) {}
+  }
+  function connectWS() {
+    let ws;
+    try {
+      ws = new WebSocket(`${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws?clientId=rt-monitor-${Math.random().toString(36).slice(2, 10)}`);
+    } catch (e) { setTimeout(connectWS, 3000); return; }
+    ws.onclose = () => setTimeout(connectWS, 3000);
+    ws.onmessage = (ev) => {
+      if (typeof ev.data !== "string") return;
+      let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type === "status") {
+        const q = msg.data && msg.data.status && msg.data.status.exec_info ? msg.data.status.exec_info.queue_remaining : null;
+        if (q !== null && q !== undefined) { const p = S.queue; S.queue = q; $("queueN").textContent = q; if (p !== null && q < p) setTimeout(refresh, 300); }
+      } else if (msg.type === "executed" || msg.type === "execution_success") setTimeout(refresh, 200);
+    };
+  }
+
+  // ================================================================ strip
+  function visibleItems() {
+    return S.items.filter(it => {
+      const st = S.states[it.key] || {};
+      switch (S.filter) {
+        case "comfy": return it.kind === "comfy" || it.kind === "gen";
+        case "take": return it.kind === "take" || it.kind === "film";
+        case "stage": return it.kind === "stage_preview";
+        case "keep": return st.status === "keep";
+        case "todo": return !st.status && !st.rating;
+        default: return true;
+      }
+    });
+  }
+  function renderStrip() {
+    const strip = $("strip"), list = visibleItems();
+    const sig = list.map(it => it.key + JSON.stringify(S.states[it.key] || {})).join("|") + S.sel + S.cmpA;
+    if (strip._sig === sig) return;
+    strip._sig = sig;
+    const frag = document.createDocumentFragment();
+    for (const it of list) {
+      const st = S.states[it.key] || {};
+      const d = document.createElement("div");
+      d.className = "thumb" + (it.key === S.sel ? " sel" : "") + (st.status === "reject" ? " reject" : "") + (S.cmpA === it.key ? " isA" : "");
+      d.dataset.key = it.key; d.title = `${it.node_title}\n${it.filename}`;
+      if (isVideo(it)) { const v = document.createElement("video"); v.src = viewUrl(it) + "#t=0.1"; v.muted = true; v.preload = "metadata"; d.appendChild(v); }
+      else { const im = document.createElement("img"); im.loading = "lazy"; im.src = viewUrl(it); d.appendChild(im); }
+      const kind = document.createElement("span"); kind.className = "kind"; kind.textContent = ({ stage_preview: "舞台", take: "出片", film: "成片", gen: "生成" })[it.kind] || (it.type === "temp" ? "临时" : "生成"); d.appendChild(kind);
+      const b = document.createElement("div"); b.className = "b";
+      const badge = (txt, color) => { const i = document.createElement("i"); i.textContent = txt; if (color) i.style.color = color; b.appendChild(i); };
+      if (st.rating) badge("★" + st.rating, "var(--star)");
+      if (st.status === "keep") badge("✔", "var(--keep)");
+      if (st.annotations || st.notes) badge("✎");
+      d.appendChild(b);
+      const t = document.createElement("div"); t.className = "t"; t.textContent = it.node_title; d.appendChild(t);
+      frag.appendChild(d);
+    }
+    strip.replaceChildren(frag);
+  }
+  $("strip").addEventListener("click", (e) => {
+    const t = e.target.closest(".thumb"); if (!t) return;
+    if (S.cmpPick && t.dataset.key !== S.cmpA) { S.cmpPick = false; select(t.dataset.key); toast("鼠标在画面上左右移动即可对比 A / B"); return; }
+    setFollow(false);
+    select(t.dataset.key);
+  });
+
+  // ================================================================ viewer
+  function setFollow(on) { S.follow = on; $("followBtn").classList.toggle("on", on); }
+  function select(key, auto) {
+    const changed = key !== S.sel;
+    if (changed) { S.strokes = []; S.drawing = null; if (!S.cmpA) resetView(true); }
+    S.sel = key;
+    renderViewer(); renderStrip(); renderSide();
+    const el = document.querySelector(`.thumb[data-key="${CSS.escape(key)}"]`);
+    if (el && !auto) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function mediaEl(it, cls) {
+    let m;
+    if (isVideo(it)) { m = document.createElement("video"); m.controls = !cls; m.loop = true; m.autoplay = true; m.muted = true; m.playsInline = true; }
+    else { m = document.createElement("img"); m.draggable = false; }
+    m.src = viewUrl(it);
+    if (cls) m.className = cls;
+    return m;
+  }
+  const mainMedia = () => document.querySelector("#frame .cmpB") || document.querySelector("#frame img, #frame video");
+  const natSize = (m) => (m ? [m.naturalWidth || m.videoWidth || 0, m.naturalHeight || m.videoHeight || 0] : [0, 0]);
+
+  function renderViewer() {
+    const screen = $("screen");
+    screen.querySelectorAll("#frame, .badge").forEach(n => n.remove());
+    const it = S.byKey.get(S.sel);
+    $("empty").style.display = it ? "none" : "";
+    if (!it) return;
+    const frame = document.createElement("div"); frame.id = "frame";
+    const A = S.cmpA && S.cmpA !== S.sel ? S.byKey.get(S.cmpA) : null;
+    const comparing = !!(A && !isVideo(A) && !isVideo(it));
+    if (comparing) {
+      frame.appendChild(mediaEl(A));
+      const b = mediaEl(it, "cmpB"); frame.appendChild(b);
+      const bar = document.createElement("div"); bar.className = "cmpBar"; frame.appendChild(bar);
+      const la = document.createElement("div"); la.className = "cmpLabel"; la.style.left = "8px"; la.textContent = "A"; frame.appendChild(la);
+      const lb = document.createElement("div"); lb.className = "cmpLabel"; lb.style.right = "8px"; lb.textContent = "B"; frame.appendChild(lb);
+      applySplit(frame);
+    } else frame.appendChild(mediaEl(it));
+    const cv = document.createElement("canvas"); cv.id = "annot"; frame.appendChild(cv);
+    screen.appendChild(frame);
+    const m = mainMedia();
+    m.addEventListener(m.tagName === "VIDEO" ? "loadedmetadata" : "load", () => { fitFrame(); renderSide(); });
+    wireCanvas(cv);
+    const badge = document.createElement("div"); badge.className = "badge";
+    badge.textContent = it.node_title + (comparing ? " · A/B 对比（鼠标左右移动）" : "");
+    screen.appendChild(badge);
+    fitFrame();
+  }
+
+  // the frame is the media's exact displayed rect inside the project-aspect screen (letterboxed when aspects differ)
+  const MIN_ZOOM = 0.25, MAX_ZOOM = 16;
+  function applyView() {
+    const frame = $("frame"), btn = $("zoomResetBtn");
+    const { scale, tx, ty } = S.view;
+    const isDefault = Math.abs(scale - 1) < 1e-4 && Math.abs(tx) < 0.5 && Math.abs(ty) < 0.5;
+    if (frame) frame.style.transform = isDefault ? "" : `translate(${tx}px, ${ty}px) scale(${scale})`;
+    if (btn) {
+      btn.textContent = `${Math.round(scale * 100)}%`;
+      btn.classList.toggle("on", !isDefault);
+    }
+  }
+  function resetView(silent) {
+    S.view = { scale: 1, tx: 0, ty: 0 };
+    applyView();
+    if (!silent) redraw();
+  }
+  function zoomAt(targetScale, anchorX, anchorY) {
+    const s0 = S.view.scale;
+    const s1 = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetScale));
+    if (Math.abs(s1 - s0) < 1e-6) return;
+    const ratio = s1 / s0;
+    const bx = S.baseRect.l, by = S.baseRect.t;
+    S.view.tx = anchorX - bx - (anchorX - bx - S.view.tx) * ratio;
+    S.view.ty = anchorY - by - (anchorY - by - S.view.ty) * ratio;
+    S.view.scale = s1;
+    applyView();
+  }
+  function fitFrame() {
+    const frame = $("frame"), screen = $("screen");
+    if (!frame) return;
+    const [nw, nh] = natSize(mainMedia());
+    const W = screen.clientWidth, H = screen.clientHeight;
+    const a = nw && nh ? nw / nh : aspect();
+    let fw = W, fh = W / a;
+    if (fh > H) { fh = H; fw = H * a; }
+    S.baseRect = { l: (W - fw) / 2, t: (H - fh) / 2, w: fw, h: fh };
+    Object.assign(frame.style, { left: `${S.baseRect.l}px`, top: `${S.baseRect.t}px`, width: `${fw}px`, height: `${fh}px` });
+    applyView();
+    redraw();
+  }
+
+  // ---------------------------------------------------------------- viewport-style mouse navigation (RMB drag = zoom, MMB drag = pan, wheel = zoom)
+  (() => {
+    const screen = $("screen");
+    let wheelRedrawT = 0;
+    screen.addEventListener("contextmenu", (e) => e.preventDefault());
+    screen.addEventListener("mousedown", (e) => {
+      if (e.button === 1 || e.button === 2) e.preventDefault();
+    });
+    screen.addEventListener("auxclick", (e) => {
+      if (e.button === 1) e.preventDefault();
+    });
+    screen.addEventListener("pointerdown", (e) => {
+      if (!$("frame")) return;
+      if (e.button !== 1 && e.button !== 2) return;
+      e.preventDefault();
+      const sr = screen.getBoundingClientRect();
+      S.nav = {
+        mode: e.button === 1 ? "pan" : "zoom",
+        pointerId: e.pointerId,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        anchorX: e.clientX - sr.left,
+        anchorY: e.clientY - sr.top,
+      };
+      screen.classList.toggle("nav-pan", S.nav.mode === "pan");
+      screen.classList.toggle("nav-zoom", S.nav.mode === "zoom");
+      try { screen.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    screen.addEventListener("pointermove", (e) => {
+      if (!S.nav.mode || e.pointerId !== S.nav.pointerId) return;
+      const dx = e.clientX - S.nav.lastX;
+      const dy = e.clientY - S.nav.lastY;
+      S.nav.lastX = e.clientX;
+      S.nav.lastY = e.clientY;
+      if (S.nav.mode === "pan") {
+        S.view.tx += dx;
+        S.view.ty += dy;
+        applyView();
+      } else if (S.nav.mode === "zoom") {
+        // Matches rtvp 3D viewport HoudiniCameraController dolly formula: up/right zooms in, down/left zooms out
+        const dragAmount = -dy * 0.75 + dx * 0.25;
+        zoomAt(S.view.scale * Math.exp(dragAmount * 0.005), S.nav.anchorX, S.nav.anchorY);
+      }
+    });
+    const endNav = (e) => {
+      if (!S.nav.mode || (e && e.pointerId !== undefined && e.pointerId !== S.nav.pointerId)) return;
+      const wasZoom = S.nav.mode === "zoom";
+      const pid = S.nav.pointerId;
+      S.nav.mode = null;
+      S.nav.pointerId = null;
+      screen.classList.remove("nav-pan", "nav-zoom");
+      if (pid !== null) { try { screen.releasePointerCapture(pid); } catch (err) {} }
+      if (wasZoom && S.strokes.length) redraw();
+    };
+    screen.addEventListener("pointerup", endNav);
+    screen.addEventListener("pointercancel", endNav);
+    screen.addEventListener("lostpointercapture", endNav);
+    screen.addEventListener("wheel", (e) => {
+      if (!$("frame")) return;
+      e.preventDefault();
+      const sr = screen.getBoundingClientRect();
+      const factor = e.deltaY > 0 ? 0.92 : 1.08;
+      zoomAt(S.view.scale * factor, e.clientX - sr.left, e.clientY - sr.top);
+      clearTimeout(wheelRedrawT);
+      if (S.strokes.length) wheelRedrawT = setTimeout(redraw, 120);
+    }, { passive: false });
+    screen.addEventListener("dblclick", (e) => {
+      if (S.tool !== "view" || !$("frame")) return;
+      resetView();
+    });
+  })();
+
+  // ---------------------------------------------------------------- A/B: split follows the mouse while it is over the picture
+  function applySplit(frame) {
+    frame = frame || $("frame"); if (!frame) return;
+    const b = frame.querySelector(".cmpB"), bar = frame.querySelector(".cmpBar");
+    if (b) b.style.clipPath = `inset(0 0 0 ${S.cmpPos}%)`;
+    if (bar) bar.style.left = S.cmpPos + "%";
+  }
+  $("screen").addEventListener("mousemove", (e) => {
+    if (S.tool !== "view" || S.nav.mode) return;
+    const frame = $("frame"); if (!frame || !frame.querySelector(".cmpB")) return;
+    const r = frame.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return; // outside the picture: keep last split
+    S.cmpPos = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
+    applySplit(frame);
+  });
+
+  // ================================================================ annotation brushes
+  const simplifyRDP = (pts, eps) => {
+    if (pts.length <= 2) return pts;
+    let dmax = 0, idx = 0;
+    const [x1, y1] = pts[0], [x2, y2] = pts[pts.length - 1], dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [px, py] = pts[i];
+      const t = lenSq < 1e-8 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+      const d = Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      if (d > dmax) { dmax = d; idx = i; }
+    }
+    if (dmax > eps) { const l = simplifyRDP(pts.slice(0, idx + 1), eps), r = simplifyRDP(pts.slice(idx), eps); return [...l.slice(0, -1), ...r]; }
+    return [pts[0], pts[pts.length - 1]];
+  };
+  const smoothSpline = (pts, n = 40) => {
+    if (pts.length < 3) return pts;
+    let c = simplifyRDP(pts, 0.022);
+    if (c.length < 3) c = [pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1]];
+    if (c.length > 9) c = Array.from({ length: 9 }, (_, i) => c[Math.round((i / 8) * (c.length - 1))]);
+    const segs = c.length - 1, out = [];
+    for (let s = 0; s < n; s++) {
+      const u = (s / (n - 1)) * segs, i = Math.min(segs - 1, Math.floor(u)), t = u - i, t2 = t * t, t3 = t2 * t;
+      const p0 = c[Math.max(0, i - 1)], p1 = c[i], p2 = c[Math.min(segs, i + 1)], p3 = c[Math.min(segs, i + 2)];
+      const f = (k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3);
+      out.push([Math.max(0, Math.min(1, f(0))), Math.max(0, Math.min(1, f(1)))]);
+    }
+    return out;
+  };
+  const straightenArrow = (pts) => {
+    if (pts.length < 2) return pts;
+    const p0 = pts[0], p1 = pts[pts.length - 1], dx = p1[0] - p0[0], dy = p1[1] - p0[1], len = Math.hypot(dx, dy), n = 16;
+    if (len < 1e-4) return [p0, p1];
+    let dev = 0;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const t = ((pts[i][0] - p0[0]) * dx + (pts[i][1] - p0[1]) * dy) / (len * len);
+      dev = Math.max(dev, Math.hypot(pts[i][0] - (p0[0] + t * dx), pts[i][1] - (p0[1] + t * dy)));
+    }
+    if (dev / len < 0.16) return Array.from({ length: n }, (_, i) => [p0[0] + dx * i / (n - 1), p0[1] + dy * i / (n - 1)]);
+    return smoothSpline(pts, n).map((p, i) => { const t = i / (n - 1); return [(p0[0] + dx * t) * 0.75 + p[0] * 0.25, (p0[1] + dy * t) * 0.75 + p[1] * 0.25]; });
+  };
+  const r4 = (v) => +v.toFixed(4);
+
+  // size is in source-image pixels; `scale` maps it to the canvas being drawn on
+  function drawStroke(c, st, W, H, scale) {
+    const pts = st.points || [];
+    if (!pts.length) return;
+    const lw = Math.max(1, (st.size || 6) * scale);
+    c.save();
+    c.strokeStyle = c.fillStyle = st.color || "#ef4444";
+    c.lineWidth = lw; c.lineCap = "round"; c.lineJoin = "round";
+    c.beginPath();
+    c.moveTo(pts[0][0] * W, pts[0][1] * H);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0] * W, pts[i][1] * H);
+    if (pts.length === 1) c.lineTo(pts[0][0] * W + 0.1, pts[0][1] * H);
+    if (st.mode === "select_region" && !st._live && pts.length > 2) c.closePath();
+    c.stroke();
+    if (st.mode === "motion_arrow" && pts.length >= 2) {
+      const e = pts[pts.length - 1], p = pts[Math.max(0, pts.length - 4)];
+      const x2 = e[0] * W, y2 = e[1] * H, ang = Math.atan2(y2 - p[1] * H, x2 - p[0] * W);
+      const hl = Math.max(14 * scale, lw * 5.2), nl = hl * 0.72;
+      c.beginPath();
+      c.moveTo(x2, y2);
+      c.lineTo(x2 + hl * Math.cos(ang + Math.PI * 0.78), y2 + hl * Math.sin(ang + Math.PI * 0.78));
+      c.lineTo(x2 - nl * Math.cos(ang), y2 - nl * Math.sin(ang));
+      c.lineTo(x2 + hl * Math.cos(ang - Math.PI * 0.78), y2 + hl * Math.sin(ang - Math.PI * 0.78));
+      c.closePath(); c.fill();
+    } else if (st.mode === "camera_curve") {
+      c.beginPath(); c.arc(pts[0][0] * W, pts[0][1] * H, Math.max(4 * scale, lw * 0.9), 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
+  function redraw() {
+    const cv = $("annot"), frame = $("frame"); if (!cv || !frame) return;
+    const bw = frame.offsetWidth || S.baseRect.w || 1, bh = frame.offsetHeight || S.baseRect.h || 1;
+    const dpr = window.devicePixelRatio || 1;
+    const resScale = Math.min(3, Math.max(1, S.view.scale)) * dpr;
+    const cap = Math.min(1, 3072 / Math.max(1, bw * resScale, bh * resScale));
+    cv.width = Math.max(1, Math.round(bw * resScale * cap)); cv.height = Math.max(1, Math.round(bh * resScale * cap));
+    const c = cv.getContext("2d");
+    c.clearRect(0, 0, cv.width, cv.height);
+    const [nw] = natSize(mainMedia());
+    const scale = cv.width / Math.max(1, nw || S.proj.w || 1280);
+    for (const st of S.strokes) drawStroke(c, st, cv.width, cv.height, scale);
+    if (S.drawing) drawStroke(c, Object.assign({ _live: true }, S.drawing), cv.width, cv.height, scale);
+    $("strokeInfo").textContent = S.strokes.length ? `${S.strokes.length} 笔` : "";
+  }
+  function wireCanvas(cv) {
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return [r4(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width))), r4(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)))]; };
+    cv.addEventListener("pointerdown", (e) => {
+      if (S.tool === "view" || e.button !== 0) return;
+      cv.setPointerCapture(e.pointerId);
+      let color = S.color;
+      if (S.random) { color = RANDOM_PALETTE[S.rndIdx++ % RANDOM_PALETTE.length]; $("colorIn").value = color; }
+      S.drawing = { mode: S.tool, color, size: S.size, points: [pt(e)] };
+      redraw();
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (!S.drawing) return;
+      const p = pt(e), l = S.drawing.points[S.drawing.points.length - 1];
+      if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.003) { S.drawing.points.push(p); redraw(); }
+    });
+    const end = () => { if (S.drawing) finishStroke(); };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  }
+  function finishStroke() {
+    const d = S.drawing; S.drawing = null;
+    let pts = d.points;
+    if (pts.length >= 2) {
+      if (d.mode === "camera_curve") pts = smoothSpline(pts, 40);
+      else if (d.mode === "motion_arrow") pts = straightenArrow(pts);
+      pts = pts.map(p => [r4(p[0]), r4(p[1])]);
+      let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+      for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      const st = { id: `stroke_${Date.now()}_${S.strokes.length + 1}`, mode: d.mode, color: d.color, size: d.size, points: pts,
+        bbox_norm: [r4(x0), r4(y0), r4(x1), r4(y1)], center_norm: [r4((x0 + x1) / 2), r4((y0 + y1) / 2)] };
+      if (d.mode === "motion_arrow") {
+        const a = pts[0], b = pts[pts.length - 1], dx = b[0] - a[0], dy = b[1] - a[1];
+        Object.assign(st, { start_norm: a, end_norm: b, direction_2d: { dx: r4(dx), dy: r4(dy), angle_deg: +(Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1) } });
+      }
+      S.strokes.push(st);
+    }
+    redraw();
+  }
+  function setTool(t) {
+    S.tool = t;
+    $("tools").querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
+    $("screen").classList.toggle("drawing", t !== "view");
+    if (t !== "view") { setFollow(false); const v = document.querySelector("#frame video"); if (v) v.pause(); }
+  }
+  async function composeAnnotation() {
+    if (!S.strokes.length) return null;
+    const m = mainMedia(); if (!m) return null;
+    const [W, H] = natSize(m);
+    const w = W || S.proj.w || 1280, h = H || S.proj.h || 720;
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
+    try { ctx.drawImage(m, 0, 0, w, h); } catch (e) {}
+    for (const st of S.strokes) drawStroke(ctx, st, w, h, w / (W || w));
+    return c.toDataURL("image/png");
+  }
+
+  // ================================================================ side panel
+  function renderSide() {
+    const it = S.byKey.get(S.sel), st = (it && S.states[it.key]) || {};
+    const info = $("info"); info.replaceChildren();
+    const add = (k, v) => { const a = document.createElement("div"); a.textContent = k; const b = document.createElement("div"); b.textContent = v; info.append(a, b); };
+    if (it) {
+      add("来源", it.kind === "stage_preview" ? "3D Stage 预览" : `${it.node_title}${it.class_type && it.class_type !== it.node_title ? " (" + it.class_type + ")" : ""}`);
+      if (it.node_id) add("节点", "#" + it.node_id);
+      if (it.camera) add("镜头", it.camera);
+      if (it.host === "standalone" || it.host === "comfy") add("出自", it.host === "comfy" ? "ComfyUI Shots out" : "独立版代码出片");
+      if (it.model) add("模型", it.model);
+      if (it.frames) add("帧数", String(it.frames));
+      if (it.passes_available && it.passes_available.length) add("通道", it.passes_available.join(", "));
+      if (it.compare_url) {
+        const a = document.createElement("div"); a.textContent = "对比";
+        const b = document.createElement("div"); const l = document.createElement("a");
+        l.href = it.compare_url; l.target = "_blank"; l.textContent = "这个镜头的所有版本"; l.style.color = "var(--accent, #7cc4ff)";
+        b.appendChild(l); info.append(a, b);
+      }
+      if (it.frame != null) add("帧", String(it.frame));
+      const [nw, nh] = natSize(mainMedia());
+      if (nw) add("尺寸", `${nw} × ${nh}` + (S.proj.w && nw * S.proj.h !== nh * S.proj.w ? "（与项目比例不同）" : ""));
+      add("时间", fmtTime(it.ts));
+      add("文件", it.filename);
+      if (it.type === "temp") add("注意", "临时文件，重启后消失；需要请点“保留”");
+    } else add("—", "");
+    const stars = $("stars"); stars.replaceChildren();
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement("button"); b.textContent = "★"; b.className = i <= (st.rating || 0) ? "lit" : ""; b.title = `${i} 星`;
+      b.onclick = () => rate(i === st.rating ? 0 : i); stars.appendChild(b);
+    }
+    $("keepBtn").classList.toggle("on", st.status === "keep");
+    $("rejectBtn").classList.toggle("on", st.status === "reject");
+    $("savedPath").textContent = st.saved_path ? "已保存：" + st.saved_path : "";
+    const tags = new Set(st.tags || []), chips = $("chips"); chips.replaceChildren();
+    for (const t of new Set([...PRESET_TAGS, ...tags])) {
+      const b = document.createElement("button"); b.className = "chip" + (tags.has(t) ? " on" : ""); b.textContent = t; b.onclick = () => toggleTag(t); chips.appendChild(b);
+    }
+    $("sentInfo").textContent = (st.notes || st.annotations) ? `本画面已发送 ${st.notes || 0} 条意见、${st.annotations || 0} 张批注` : "";
+  }
+
+  // ================================================================ actions
+  async function submit(action, extra) {
+    const textOnly = extra && extra._noItem; if (extra) delete extra._noItem;
+    const it = (textOnly ? null : S.byKey.get(S.sel)) || (action === "chat" ? {} : null);
+    if (!it) { toast("没有选中的画面"); return null; }
+    const v = document.querySelector("#frame video");
+    const body = Object.assign({ action, workflow: S.wf || undefined,
+      to: ["note", "annotate", "feedback", "chat"].includes(action) ? (S.target || "claude") : undefined,
+      item: { filename: it.filename, subfolder: it.subfolder, type: it.type, kind: it.kind, prompt_id: it.prompt_id, node_id: it.node_id,
+              node_title: it.node_title, class_type: it.class_type, frame: it.frame, media_time: v ? +v.currentTime.toFixed(3) : undefined,
+              camera: it.camera, take: it.take, host: it.host, model: it.model, source_take: it.source_take } }, extra || {});
+    try {
+      const r = await getJSON("/rt_3d_vp/review/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (r.status !== "ok") throw new Error(r.message || "提交失败");
+      S.states = (await getJSON(`/rt_3d_vp/review/state?${wfQuery()}`)).items || {};
+      renderSide(); renderStrip(); refreshUnread();
+      return r.event;
+    } catch (e) { toast("提交失败：" + e.message); return null; }
+  }
+  const curState = () => S.states[S.sel] || {};
+  const rate = async (n) => { if (await submit("rate", { rating: n })) toast(n ? `已评 ${n} 星` : "已清除评分"); };
+  const keep = async () => { const ev = await submit("keep"); if (ev) toast(ev.saved_path ? "已保留并保存" : "已保留"); };
+  const reject = async () => { if (await submit("reject")) toast("已弃用"); };
+  async function toggleTag(t) { const tags = new Set(curState().tags || []); tags.has(t) ? tags.delete(t) : tags.add(t); await submit("tag", { tags: [...tags] }); }
+  async function send() {
+    const note = $("note").value.trim();
+    if (!note && !S.strokes.length) { toast("写一句话或画几笔再发送"); return; }
+    const ann = await composeAnnotation();
+    const [nw, nh] = natSize(mainMedia());
+    if (!S.attach && !S.strokes.length) {
+      if (await submit("chat", { note, _noItem: true })) { $("note").value = ""; fitNote(); markSent(); }
+      return;
+    }
+    const ev = await submit(ann ? "annotate" : "chat", { note, tags: curState().tags || [],
+      strokes: S.strokes.length ? S.strokes : undefined, annotation_data_url: ann || undefined,
+      canvas: S.strokes.length ? { width: nw || S.proj.w, height: nh || S.proj.h } : undefined });
+    if (ev) { $("note").value = ""; fitNote(); S.strokes = []; redraw(); setTool("view"); markSent(); }
+  }
+
+  // ================================================================ agents (0.8.3: Claude / Codex / Antigravity)
+  // 0.8.9: no reply cards — sending wakes the agent with "看反馈" and it answers in its own conversation
+  S.sentAt = 0; S.agents = []; S.target = store.get("agent", null);
+  const DEFAULT_AGENTS = [{ id: "claude", label: "Claude" }, { id: "codex", label: "Codex" },
+                          { id: "antigravity", label: "Antigravity" }];
+  const agentInfo = (id) => S.agents.find(a => a.id === id) || DEFAULT_AGENTS.find(a => a.id === id) || { id, label: id };
+  const labelOf = (id) => agentInfo(id).label || id;
+  function setTarget(id, quiet) {
+    if (!id || id === S.target) return;
+    S.target = id; store.set("agent", id); S.sentAt = 0;
+    renderAgentPick(); renderAgent(); refreshUnread();
+    if (!quiet) toast(`消息将发给 ${labelOf(id)}`);
+  }
+  function renderAgentPick() {
+    const list = S.agents.length ? S.agents : DEFAULT_AGENTS;
+    const tabs = $("agentTabs"); tabs.replaceChildren();
+    for (const a of list) {
+      const b = document.createElement("button");
+      b.className = a.id === S.target ? "on" : "";
+      b.title = `${a.label}：${a.online ? "在线（正在监听监视器）" : "离线"}${a.pending ? `，${a.pending} 条待读` : ""}`;
+      const dot = document.createElement("span"); dot.className = "dot" + (a.online ? " ok" : "");
+      b.append(dot, document.createTextNode(a.label));
+      if (a.pending) { const n = document.createElement("span"); n.className = "n"; n.textContent = a.pending; b.appendChild(n); }
+      b.onclick = () => setTarget(a.id);
+      tabs.appendChild(b);
+    }
+    const sel = $("agentSel"), sig = list.map(a => a.id).join(",");
+    if (sel._sig !== sig) {
+      sel.replaceChildren(...list.map(a => { const o = document.createElement("option"); o.value = a.id; o.textContent = a.label; return o; }));
+      sel._sig = sig;
+    }
+    sel.value = S.target;
+    $("note").placeholder = `发给 ${labelOf(S.target)}…（Enter 发送 · Shift+Enter 换行）`;
+  }
+  $("agentSel").onchange = (e) => setTarget(e.target.value);
+  function markSent() { S.sentAt = Date.now() / 1000; renderAgent(); toast(`已发送给 ${labelOf(S.target)}，回复在它的对话里`); }
+  function renderAgent() {
+    const a = agentInfo(S.target), who = labelOf(S.target), online = !!a.online;
+    $("agentDot").classList.toggle("ok", online);
+    $("agentState").textContent = S.sentAt && a.pending ? `${who} 有 ${a.pending} 条待读${online ? "，马上会收到" : "：请回它的对话框说“看反馈”"}`
+      : S.sentAt ? `${who} 已收到“看反馈”，回复在它的对话里` : (online ? `${who} 在线` : `${who} 离线`);
+  }
+  async function pollAgent() {
+    if (!S.wf) return;
+    try {
+      const d = await getJSON(`/rt_3d_vp/review/agents?${wfQuery()}`);
+      S.agents = (d.agents && d.agents.length) ? d.agents : DEFAULT_AGENTS;
+      if (!S.target || !S.agents.some(a => a.id === S.target)) {
+        // nothing chosen yet: the agent that is listening, else the one seen last, else Claude
+        const on = S.agents.filter(a => a.online), seen = [...S.agents].sort((a, b) => (b.last_seen || 0) - (a.last_seen || 0));
+        setTarget((on[0] || (seen[0] && seen[0].last_seen ? seen[0] : null) || { id: "claude" }).id, true);
+      }
+      const sig = JSON.stringify([S.agents.map(a => [a.id, a.online, a.pending]), S.target, S.sentAt]);
+      if (sig !== S._agentSig) { S._agentSig = sig; renderAgentPick(); renderAgent(); }
+    } catch (e) {}
+  }
+  function heartbeat(closing) {
+    if (!S.wf) return;
+    const body = JSON.stringify({ wf: S.wf, closing: !!closing });
+    if (closing && navigator.sendBeacon) { navigator.sendBeacon("/rt_3d_vp/review/presence", body); return; }
+    fetch("/rt_3d_vp/review/presence", { method: "POST", body, keepalive: true }).catch(() => {});
+  }
+  window.addEventListener("pagehide", () => heartbeat(true));
+
+  // ================================================================ wiring
+  $("tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    S.filter = b.dataset.f; store.set("filter", S.filter);
+    $("tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    renderStrip();
+  });
+  $("followBtn").onclick = () => { setFollow(!S.follow); if (S.follow && S.items[0]) select(S.items[0].key, true); };
+  function toggleCompare() {
+    if (S.cmpA) { S.cmpA = null; S.cmpPick = false; $("cmpBtn").classList.remove("on"); renderViewer(); renderStrip(); toast("已退出对比"); return; }
+    if (!S.sel) return;
+    S.cmpA = S.sel; S.cmpPick = true; S.cmpPos = 50; $("cmpBtn").classList.add("on"); setFollow(false); setTool("view");
+    renderStrip(); toast("当前画面设为 A，再点下方另一张作为 B");
+  }
+  $("cmpBtn").onclick = toggleCompare;
+  $("tools").addEventListener("click", (e) => { const b = e.target.closest("[data-tool]"); if (b) setTool(b.dataset.tool); });
+  $("sizeIn").oninput = (e) => { S.size = +e.target.value; store.set("size", S.size); };
+  $("colorIn").oninput = (e) => { S.color = e.target.value; store.set("color", S.color); };
+  $("rndIn").onchange = (e) => { S.random = e.target.checked; store.set("random", S.random); };
+  $("undoBtn").onclick = () => { S.strokes.pop(); redraw(); };
+  $("wipeBtn").onclick = () => { S.strokes = []; redraw(); };
+  $("zoomResetBtn").onclick = () => resetView();
+  $("keepBtn").onclick = keep;
+  $("rejectBtn").onclick = reject;
+  $("clearBtn").onclick = () => submit("clear");
+  $("sendBtn").onclick = send;
+  $("tagInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.value.trim()) { toggleTag(e.target.value.trim()); e.target.value = ""; } });
+  $("note").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+  // grow the box with its (wrapped) text; the viewer above re-fits when the bar changes height
+  function fitNote() {
+    const el = $("note"), before = el.offsetHeight;
+    el.style.height = "auto";
+    const h = Math.min(el.scrollHeight, 168);
+    el.style.height = h + "px";
+    el.style.overflowY = el.scrollHeight > 168 ? "auto" : "hidden";
+    if (el.offsetHeight !== before) relayout();
+  }
+  $("note").addEventListener("input", fitNote);
+  S.attach = store.get("attach", true);
+  const syncAttach = () => { $("attachBtn").classList.toggle("on", S.attach); $("attachBtn").title = S.attach ? "附带当前画面和批注：开（点击关闭，只发文字）" : "只发文字（点击开启附带当前画面和批注）"; };
+  $("attachBtn").onclick = () => { S.attach = !S.attach; store.set("attach", S.attach); syncAttach(); toast(S.attach ? "发送时附带当前画面和批注" : "只发文字"); };
+  syncAttach();
+  // voice input (Web Speech API, zh-CN); disabled where the browser has no speech recognition
+  (() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = $("micBtn");
+    if (!SR) { btn.disabled = true; btn.title = "这个浏览器不支持语音输入"; return; }
+    let rec = null, base = "";
+    btn.onclick = () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = "zh-CN"; rec.interimResults = true; rec.continuous = false;
+      base = $("note").value ? $("note").value + " " : "";
+      rec.onresult = (e) => { let t = ""; for (const r of e.results) t += r[0].transcript; $("note").value = base + t; fitNote(); };
+      rec.onerror = (e) => toast("语音输入失败：" + (e.error || ""));
+      rec.onend = () => { rec = null; btn.classList.remove("rec"); $("note").focus(); };
+      btn.classList.add("rec"); rec.start();
+    };
+  })();
+  S.size = store.get("size", 6); $("sizeIn").value = S.size;
+  S.color = store.get("color", "#ef4444"); $("colorIn").value = S.color;
+  S.random = store.get("random", false); $("rndIn").checked = S.random;
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target && e.target.closest && e.target.closest("input, textarea")) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === "z") { S.strokes.pop(); redraw(); e.preventDefault(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const list = visibleItems(), idx = list.findIndex(it => it.key === S.sel);
+    const go = (d) => { const n = list[Math.min(list.length - 1, Math.max(0, idx + d))]; if (n) { setFollow(false); select(n.key); } };
+    if (e.key === "ArrowLeft") go(-1);
+    else if (e.key === "ArrowRight") go(1);
+    else if (/^[0-5]$/.test(k)) rate(+k);
+    else if (k === "k") keep();
+    else if (k === "x") reject();
+    else if (TOOL_KEYS[k]) setTool(TOOL_KEYS[k]);
+    else if (k === "c") toggleCompare();
+    else if (k === "f") $("followBtn").click();
+    else if (k === "r") resetView();
+    else if (e.key === "Escape") setTool("view");
+    else return;
+    e.preventDefault();
+  });
+
+  const fb = $("tabs").querySelector(`button[data-f="${store.get("filter", "all")}"]`); if (fb) fb.click();
+  if (S.proj.w) $("projSize").textContent = `${S.proj.w} × ${S.proj.h}`;
+  setWorkflow(S.wf);
+  layout(); relayout();
+  // ComfyUI pushes queue / execution events on /ws; the standalone studio has none (the monitor polls)
+  getJSON("/rt_3d_vp/review/active_workflow").then(r => {
+    if (r.host !== "standalone") connectWS();
+    else { const q = $("queueN"); if (q && q.parentElement) q.parentElement.style.display = "none"; }  // no ComfyUI queue here
+  }).catch(() => connectWS());
+  refresh();
+  setInterval(refresh, 4000);
+  heartbeat(); setInterval(() => heartbeat(false), 3000);
+  pollAgent(); setInterval(pollAgent, 1500);
+})();
+</script>
+</body>
+</html>

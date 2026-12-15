@@ -1,0 +1,28 @@
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+
+
+# M0 regression: keep only the reference baseline in git
+tests/regress/captures/*
+!tests/regress/captures/baseline/
+!tests/regress/captures/baseline_r186/
+
+# pip build output
+build/
+*.egg-info/
+dist/
+
+# local, not part of the repo
+vendor_modules/three-r187.0/examples/jsm/
+vendor_modules/three-r188dev/examples/
+/3d_assets/
+
+# 0.9.0 rtvp setup: per machine (ComfyUI folder, Python, launcher)
+rtvp_config.json
+rtvp.cmd
+rtvp.sh
+
+# demo videos are uploaded to GitHub as attachments, not committed
+docs/media/*.mp4

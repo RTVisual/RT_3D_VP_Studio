@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RT 3D VP Studio — Standalone</title>
+  <style>
+    :root {
+      --bg-darker: #12141a; --bg-dark: #1a1d24; --bg-card: #222631; --bg-hover: #2d3342;
+      --accent-cyan: #00d2ff; --accent-green: #00f5d4; --accent-orange: #ff9f1c; --accent-red: #ff0055;
+      --text-primary: #f0f4f8; --text-secondary: #9ba5b7; --text-muted: #626d82; --border-color: #2e3545;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg-darker); color: var(--text-primary);
+      font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+    /* 0.9.0: wraps onto more rows when the window is narrow or the language is longer */
+    #bar { flex: 0 0 auto; min-height: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 10px;
+      background: var(--bg-dark); border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+    #brand { font-weight: 600; color: var(--accent-cyan); margin-right: 6px; }
+    #proj { font-weight: 600; max-width: 32vw; overflow: hidden; text-overflow: ellipsis; }
+    #dirty { color: var(--accent-orange); }
+    .sp { flex: 1; }
+    button, select, input { font: inherit; color: var(--text-primary); background: var(--bg-card);
+      border: 1px solid var(--border-color); border-radius: 6px; height: 28px; padding: 0 10px; }
+    button { cursor: pointer; }
+    button:hover { background: var(--bg-hover); }
+    button.primary { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+    button:disabled { opacity: .5; cursor: default; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+    .dot.on { background: var(--accent-green); }
+    .dot.off { background: var(--accent-red); }
+    .dot.warn { background: var(--accent-orange); }
+    #frame { flex: 1; border: 0; width: 100%; background: var(--bg-darker); }
+    .pop { position: absolute; top: calc(var(--bar-h, 40px) + 4px); z-index: 10; background: var(--bg-dark); border: 1px solid var(--border-color);
+      border-radius: 8px; padding: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.5); display: none; min-width: 300px; }
+    .pop.show { display: block; }
+    button.icon { width: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .mItem { display: flex; width: 100%; align-items: center; justify-content: space-between; height: 28px; padding: 0 10px;
+      background: transparent; border: 0; text-align: left; border-radius: 5px; }
+    .mItem:hover, .mItem:focus-visible { background: var(--bg-hover, #1f2937); }
+    .mSub { padding-left: 26px; position: relative; }
+    .mSub.on::before { content: "✓"; position: absolute; left: 10px; color: var(--accent-cyan); }
+    .mArrow { transition: transform .15s; } #mLang[aria-expanded="true"] .mArrow { transform: rotate(90deg); }
+    #aboutDlg { margin: auto; max-width: 440px; background: var(--bg-dark); color: var(--text-primary); border: 1px solid var(--border-color);
+      border-radius: 8px; padding: 18px 20px; font: 13px/1.6 system-ui, sans-serif; }
+    #aboutDlg::backdrop { background: rgba(0,0,0,.5); }
+    #aboutDlg h2 { margin: 0 0 6px; font-size: 16px; } #aboutDlg p { margin: 0 0 10px; }
+    #aboutDlg a { color: var(--accent-cyan); } #aboutDlg form { margin: 0; text-align: right; }
+    #aboutVer { color: var(--text-secondary); font-weight: 400; }
+    .pop h4 { margin: 0 0 10px; font-size: 13px; }
+    .row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+    .row label { color: var(--text-secondary); width: 56px; flex: 0 0 56px; }
+    .row select, .row input { flex: 1; }
+    .passes { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    .passes label { width: auto; flex: none; display: inline-flex; gap: 4px; align-items: center; color: var(--text-primary); }
+    #plist, #pdList { max-height: 50vh; overflow: auto; margin-top: 6px; }
+    #plist div, #pdList div { padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; }
+    #plist div:hover, #pdList div:hover { background: var(--bg-hover); }
+    #plist small, #pdList small, .pdNote { color: var(--text-muted); }
+    #pdList { max-height: 36vh; border: 1px solid var(--border-color); border-radius: 6px; }
+    #pdList:empty { display: none; }
+    #pdList div { padding: 4px 8px; }
+    .pdRow { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+    .pdNote { display: block; font-size: 11px; margin-top: 6px; }
+    .pdRow input { flex: 1; min-width: 0; }
+    #renderResult { margin-top: 10px; color: var(--text-secondary); font-size: 12px; max-width: 420px; white-space: normal; word-break: break-all; }
+    #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--bg-card);
+      border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 14px; display: none; z-index: 20; max-width: 80vw; }
+    #toast.show { display: block; }
+    #toast.err { border-color: var(--accent-red); }
+  </style>
+</head>
+<body>
+  <div id="bar">
+    <span id="proj">untitled</span><span id="dirty" title="未保存">●</span>
+    <button id="bProject" title="项目文件夹：新建或选择（input 放参考素材，output 放输出，previews 放预览）">project</button>
+    <button id="bNew" title="新建项目文件">新建</button>
+    <button id="bOpen" title="打开项目">打开</button>
+    <button id="bSave" title="保存 (Ctrl+S)">保存</button>
+    <button id="bSaveAs" title="另存为">另存为</button>
+    <span class="chip"><input type="checkbox" id="autosave" checked style="height:auto"> <label for="autosave">自动保存</label></span>
+    <span class="sp"></span>
+    <span class="chip" id="comfyChip" title="本地模型（Krea2、MiniMax H3）和工作流精修用的 ComfyUI"><span id="comfyDot" class="dot"></span><span id="comfyTxt">ComfyUI</span></span>
+    <button id="bComfy" style="display:none"></button>
+    <button id="bComfyStop" style="display:none" title="停止从这里启动的 ComfyUI">停止</button>
+    <span class="chip" title="Agent（Claude / Codex / Antigravity）、rt_ctl、MCP 的实时指令通道"><span id="agentDot" class="dot"></span><span id="agentTxt">连接中…</span></span>
+    <button id="bLint" title="场景体检：检查重复 id、缺失的相机 / 路径 / 模型、没有灯、镜头超出时间线等">体检</button>
+    <button id="bRender" class="primary">渲染镜头</button>
+    <button id="bMonitor" title="在这个浏览器的新标签页打开 RT 监视器（出片结果和给 Agent 的反馈）">打开监视器</button>
+    <button id="bMenu" class="icon" title="菜单" aria-label="菜单" aria-haspopup="true" aria-expanded="false"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 2h14M1 7h14M1 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+
+  <div id="lockBanner" style="display:none;background:#3a2a0a;border-bottom:1px solid var(--accent-orange);color:var(--text-primary);padding:6px 12px;font-size:13px">
+    <span id="lockText"></span>
+    <button id="bTakeover" style="margin-left:10px;height:24px">接管编辑</button>
+  </div>
+
+  <div id="popProj" class="pop" style="left:90px;width:min(460px,90vw)">
+    <h4 id="pdCur" style="margin-bottom:0">项目文件夹</h4>
+    <div class="pdRow"><input id="pdPath" spellcheck="false" title="回车进入这个文件夹"><button id="pdPick" title="用系统的文件夹选择器选">浏览…</button><span id="pdRoots"></span></div>
+    <div id="pdList"></div>
+    <div class="pdRow"><label for="pdName">名称</label><input id="pdName" value="untitled" spellcheck="false">
+      <button id="pdNew" title="在当前文件夹里新建这个名称的项目文件夹">new</button>
+      <button id="pdSelect" title="打开当前的 rtvp 项目文件夹；不是项目文件夹时，在里面新建这个名称的项目">select</button></div>
+    <small class="pdNote" id="pdHint"></small>
+  </div>
+
+  <div id="popMenu" class="pop" role="menu" style="right:10px;min-width:190px;padding:6px">
+    <button class="mItem" id="mLang" role="menuitem" aria-expanded="false"><span>语言</span><span class="mArrow">›</span></button>
+    <div id="mLangList" style="display:none">
+      <button class="mItem mSub" role="menuitemradio" data-lang="en">English</button>
+      <button class="mItem mSub" role="menuitemradio" data-lang="zh">中文</button>
+      <button class="mItem mSub" role="menuitemradio" data-lang="ja">日本語</button>
+    </div>
+    <button class="mItem" id="mAbout" role="menuitem"><span>关于</span></button>
+  </div>
+
+  <!-- About / legal notices: required by AGPL-3.0 §0 and ADDITIONAL_TERMS.md §1 — keep in modified versions -->
+  <dialog id="aboutDlg" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle">RT 3D VP Studio <span id="aboutVer"></span></h2>
+    <p>RT 3D VP Studio — Copyright (C) 2026 Li Feng</p>
+    <p>本程序以 GNU Affero General Public License v3.0（AGPL-3.0-only）及附加条款发布，不提供任何担保。也可购买商业授权，免除 AGPL 义务。</p>
+    <p>源码：<a href="https://github.com/RTVisual/RT_3D_VP_Studio" target="_blank" rel="noopener">github.com/RTVisual/RT_3D_VP_Studio</a><br>
+      许可：LICENSE · NOTICE · ADDITIONAL_TERMS.md · COMMERCIAL.md</p>
+    <form method="dialog"><button type="submit">关闭</button></form>
+  </dialog>
+
+  <div id="popOpen" class="pop" style="left:120px">
+    <h4 style="display:flex;align-items:center;gap:8px">打开项目<button id="openPick" style="margin-left:auto" title="用系统的文件选择器打开任意位置的 .rtvp.json；保存时写回那个文件">浏览…</button></h4>
+    <small class="pdNote" id="popenDir"></small>
+    <div id="plist"></div>
+  </div>
+
+  <div id="popRender" class="pop" style="right:10px">
+    <h4>渲染镜头（与 ComfyUI 🎬Shots out 一致）</h4>
+    <div class="row"><label>镜头</label><select id="rShot"></select>
+      <select id="rFrameMode" style="flex:0 0 92px" title="整段：整个镜头的 PNG 序列 + MP4；单帧：只出下面写的帧（PNG，按帧号命名，不出视频）">
+        <option value="seq">整段</option><option value="frames">单帧</option>
+      </select></div>
+    <div class="row" id="rFramesRow" style="display:none"><label>帧号</label>
+      <input id="rFrames" placeholder="如 0,50,100" title="时间轴帧号，多个用逗号隔开（中文逗号也行）；也可以写 first,mid,last（首帧、中间帧、尾帧）"></div>
+    <div class="row"><label>宽度</label><input id="rWidth" type="number" min="64" max="1920" step="2" placeholder="场景默认"></div>
+    <div class="row"><label>通道</label>
+      <div class="passes" id="rPasses">
+        <label><input type="checkbox" value="shader" checked>shader</label>
+        <label><input type="checkbox" value="color">color</label>
+        <label><input type="checkbox" value="depth">depth</label>
+        <label><input type="checkbox" value="normal">normal</label>
+        <label><input type="checkbox" value="mask">mask</label>
+        <label><input type="checkbox" value="pose">pose</label>
+      </div>
+    </div>
+    <!-- Beauty-pass settings (web/js/render_settings.js): four independent settings; a preset only fills them in.
+         Only the shader pass changes; depth / normal / mask / pose stay exact. -->
+    <div class="row"><label>预设</label>
+      <select id="rPreset" title="一键填好下面四项；改动任意一项后显示为“自定义”">
+        <option value="draft">草稿（= ComfyUI Shots out）</option>
+        <option value="high">高</option>
+        <option value="cinema">电影</option>
+        <option value="film">胶片</option>
+        <option value="pathtrace">路径追踪</option>
+        <option value="custom" disabled>自定义</option>
+      </select>
+    </div>
+    <div class="row"><label>渲染</label>
+      <select id="rMethod" title="光栅：和编辑器同一套渲染；路径追踪：全局光照、软阴影，不渲染线条和高斯泼溅，RTX 4090 上约 1–6 秒/帧">
+        <option value="raster">光栅</option>
+        <option value="pathtrace">路径追踪</option>
+      </select>
+      <span class="rRaster" style="color:var(--text-secondary)">抗锯齿</span>
+      <select id="rSsaa" class="rRaster" title="超采样倍数" style="flex:0 0 64px">
+        <option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option>
+      </select>
+      <span class="rPathtrace" style="color:var(--text-secondary)">采样</span>
+      <input id="rSamples" class="rPathtrace" type="number" min="16" max="4096" step="16" value="256" style="flex:0 0 72px">
+    </div>
+    <div class="row"><label>效果</label>
+      <div class="passes">
+        <label title="每帧 8 个子帧、180° 快门"><input type="checkbox" id="rMb">运动模糊</label>
+        <label title="对焦：相机目标或焦距"><input type="checkbox" id="rDof">景深</label>
+        <span id="rFstopBox" style="display:inline-flex;gap:4px;align-items:center"><span style="color:var(--text-secondary)">f/</span><input id="rFstop" type="number" min="0.7" max="64" step="0.1" value="2.8" style="width:62px"></span>
+        <label title="为 PBR 材质加环境光（会改变明暗）"><input type="checkbox" id="rSky">天空光</label>
+        <label title="环境光遮蔽（N8AO）：墙角、缝隙、物体接地处变暗，物体不再像浮着。路径追踪本身有遮蔽，不用开"><input type="checkbox" id="rAo">AO</label>
+        <label title="柔和阴影：每个采样把投影光源在它的大小范围内移动一点，平均出真实的半影（贴地处硬、离得远处软）。会增加采样数"><input type="checkbox" id="rSoftShadows">柔和阴影</label>
+        <label title="SMAA 抗锯齿：比超采样便宜，适合快速出片"><input type="checkbox" id="rSmaa">SMAA</label>
+      </div>
+    </div>
+    <div class="row"><label>色彩</label>
+      <select id="rColor" title="原样：和编辑器一样的显示色彩。其余三项在线性光照下渲染，再做色调映射和 sRGB 输出">
+        <option value="none">原样（与编辑器一致）</option>
+        <option value="neutral">PBR Neutral（Khronos，最接近原样）</option>
+        <option value="agx">AgX（胶片感）</option>
+        <option value="aces">ACES（高对比）</option>
+      </select>
+      <span style="color:var(--text-secondary)">曝光</span><input id="rExposure" type="number" min="-6" max="6" step="0.25" placeholder="自动" title="EV；留空 = 自动（每个镜头测一次光）" style="flex:0 0 64px">
+    </div>
+    <div class="row"><label>LUT</label>
+      <select id="rLut" title="胶片 / 风格 LUT：胶片和印片类（Vision3、2383/2393、3513/3510、CineStill）从场景线性光转成 Cineon Log 输入，自带胶片曲线，代替色调映射；其余在 sRGB 显示空间、色调映射之后套用"></select>
+      <span id="rLutSpace" style="color:var(--text-muted);font-size:11px"></span>
+    </div>
+    <div class="row"><label></label><span id="rSummary" style="color:var(--text-muted);font-size:12px"></span></div>
+    <div class="row"><label></label><span id="rLint" style="font-size:12px;color:var(--text-secondary);cursor:pointer" title="点开看详情"></span></div>
+    <div class="row"><label></label><button id="rGo" class="primary">开始渲染</button></div>
+    <div id="renderResult"></div>
+    <h4 style="margin-top:14px">在 ComfyUI 中打开（导出为普通工作流，手动精修）</h4>
+    <div class="row"><label>内容</label>
+      <select id="cGen" title="渲染部分与上面选中的镜头和通道相同">
+        <option value="none">只有渲染：3D Stage + Shots out + 保存</option>
+        <option value="i2i">渲染 + Krea2 图生图（首帧）</option>
+        <option value="flf2v">渲染 + Krea2 首尾帧 + MiniMax H3 视频</option>
+        <option value="h3">渲染帧直接进 MiniMax H3 视频</option>
+      </select>
+    </div>
+    <div class="row"><label>提示词</label><input id="cPrompt" placeholder="生成时需要：描述整个画面（不只是主体）"></div>
+    <div class="row"><label></label><button id="cGo">发送到 ComfyUI</button></div>
+    <div id="comfyResult" style="margin-top:8px;color:var(--text-secondary);font-size:12px;max-width:420px;white-space:pre-wrap;word-break:break-all"></div>
+  </div>
+
+  <div id="popLint" class="pop" style="right:10px;max-width:520px">
+    <h4>场景体检</h4>
+    <div id="lintSum" style="color:var(--text-secondary);font-size:12px"></div>
+    <div id="lintList" style="max-height:55vh;overflow:auto;margin-top:6px"></div>
+    <div class="row"><label></label><button id="lintAgain">重新检查</button></div>
+  </div>
+
+  <iframe id="frame" allow="fullscreen"></iframe>
+  <div id="toast"></div>
+
+  <script type="module">
+    import { startStandaloneStudio } from './js/standalone_host.js?v=0.9.0&r=8';
+    import { installI18n, getLang, storeLang } from './js/i18n.js?v=0.9.0&r=6';
+    // 0.9.0: the studio's language, English by default; the editor and the monitor of this origin follow it
+    storeLang(getLang('en'));
+    { // popups (.pop) sit under the bar, whose height changes when it wraps
+      const bar = document.getElementById('bar');
+      new ResizeObserver(() => document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px')).observe(bar);
+    }
+    const i18n = installI18n(window, { fallback: 'en' });
+    const $ = (id) => document.getElementById(id);
+    const menu = $('popMenu');
+    const showLangs = (on) => { $('mLangList').style.display = on ? '' : 'none'; $('mLang').setAttribute('aria-expanded', on); };
+    const markLang = () => document.querySelectorAll('#mLangList [data-lang]').forEach((b) => {
+      const on = b.dataset.lang === getLang('en'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
+    });
+    $('bMenu').onclick = (e) => {
+      e.stopPropagation();
+      const open = !menu.classList.contains('show');
+      document.querySelectorAll('.pop.show').forEach((p) => p.classList.remove('show'));
+      menu.classList.toggle('show', open);
+      $('bMenu').setAttribute('aria-expanded', open);
+      showLangs(false); markLang();
+    };
+    $('mLang').onclick = () => showLangs($('mLangList').style.display === 'none');
+    document.querySelectorAll('#mLangList [data-lang]').forEach((b) => {
+      b.onclick = async () => { storeLang(b.dataset.lang); markLang(); (await i18n).set(b.dataset.lang); menu.classList.remove('show'); };
+    });
+    $('mAbout').onclick = async () => {
+      menu.classList.remove('show');
+      try { $('aboutVer').textContent = 'v' + ((await (await fetch('/rt_3d_vp/standalone/info')).json()).version || ''); } catch (_) {}
+      $('aboutDlg').showModal();
+    };
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.classList.remove('show'); });
+    // /studio?three=r186 passes a three.js build choice to the editor (docs/THREEJS_UPGRADE.md)
+    const frame = document.getElementById('frame');
+    const three = new URLSearchParams(location.search).get('three');
+    frame.src = './index.html?v=0.9.0&r=3&standalone=1' + (three ? '&three=' + encodeURIComponent(three) : '');
+    startStandaloneStudio(frame);
+  </script>
+</body>
+</html>

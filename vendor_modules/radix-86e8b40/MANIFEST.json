@@ -1,0 +1,13 @@
+{
+ "package": "@sparkjsdev/radix",
+ "version": "0.0.1+86e8b40",
+ "source": "https://github.com/sparkjsdev/radix/commit/86e8b401aa1347c0f713ace993b1a5197f31d84e",
+ "license": "MIT",
+ "note": "0.8.9: Gaussian splats on the WebGPU renderer (web/js/splat_backends.js). Built from the pinned commit with tools/build_radix_vendor.sh, not from npm: the npm 0.0.1 bundle passes a dispatch size to renderer.compute() for compute(count) nodes, which three r187 rejects. The built files are kept in git.",
+ "files": {
+  "radix.module.js": "f397b6e74c7891a833e3bb779675aa1843dc87237aa352a65d163ee55b3477e6",
+  "LICENSE": "a43f71c4260b96d6ae73e29285fb8896cbe5c7e85996f7b5aa7cbb2a6dceaea2",
+  "THIRD_PARTY_NOTICES.txt": "d64ea6167347709a82e2fcac4b045f07077c869fdb218d42d6b082d01c4fcc19"
+ },
+ "patched": {}
+}

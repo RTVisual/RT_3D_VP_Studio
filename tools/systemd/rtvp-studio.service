@@ -1,0 +1,16 @@
+# Headless RT 3D VP standalone studio (:8199) that any agent (Claude / Codex / Antigravity) can drive.
+#   cp tools/systemd/rtvp-*.service ~/.config/systemd/user/ && systemctl --user daemon-reload
+#   systemctl --user enable --now rtvp-studio
+# Replace /path/to/ComfyUI with your ComfyUI folder before installing.
+[Unit]
+Description=RT 3D VP Studio (headless standalone, :8199)
+After=graphical-session.target
+
+[Service]
+ExecStart="/path/to/ComfyUI/venv/bin/rtvp" studio --headless
+Restart=on-failure
+RestartSec=5
+Environment=PYTHONIOENCODING=utf-8
+
+[Install]
+WantedBy=default.target

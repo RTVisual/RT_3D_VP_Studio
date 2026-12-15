@@ -1,0 +1,13 @@
+{
+ "package": "postprocessing",
+ "version": "6.39.6",
+ "tarball": "https://registry.npmjs.org/postprocessing/-/postprocessing-6.39.6.tgz",
+ "integrity": "sha512-HIVhnU8R9tF2YBMXOF2x+TKt3ia+caSHGsycSqrfkd426vH/jwm7w19YQCWsA8jMQJXvAsniLYMiJaNugxUFtA==",
+ "license": "Zlib",
+ "note": "pmndrs postprocessing, the post chain cinecode uses (0.8.3: quality.post; 0.8.7: viewport preview); peer three >= 0.168 < 0.188",
+ "files": {
+  "build/index.js": "2f9eb56edeae8da295c776d5e7884e0cabac60a8c47453042453ab95442b3687",
+  "LICENSE.md": "b7650918449bd5fb011ce30ce0e5bcda27aa9639db1fb3aef8c67c32945237f2"
+ },
+ "patched": {}
+}

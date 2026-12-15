@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RT 3D VP Studio v0.9.0 — Real-Time 3D Virtual Production</title>
+  <link rel="stylesheet" href="./css/studio.css?v=0.8.6&r=1">
+  <script src="./js/vendor_loader.js?v=0.8.9&r=1"></script>
+</head>
+<body>
+  <div id="app-container">
+    <!-- TOP HEADER -->
+    <header class="top-header" style="flex:0 0 auto !important;flex-shrink:0 !important;justify-content:flex-start !important;gap:6px 8px !important;flex-wrap:wrap !important;height:auto !important;min-height:38px !important;padding:4px 12px !important;box-sizing:border-box !important;">
+      <div class="brand-section" style="gap:6px !important;flex-shrink:0;">
+        <div class="viewport-badge header-pbr-badge" style="font-size:7.5px !important;padding:2px 6px !important;gap:4px !important;line-height:1.1 !important;">
+          <span style="font-size:7.5px !important;">3D Viewport</span>
+          <span style="color:#00d2ff;font-weight:700;font-size:7.5px !important;">PBR Engine</span>
+        </div>
+        <span class="brand-title">RT 3D VP Studio</span>
+        <span class="brand-subtitle" style="font-style:italic !important;">v0.9.0</span>
+        <button id="btn-about" type="button" class="vp-layout-btn" title="关于 / 许可 (About)" aria-label="关于 RT 3D VP Studio" style="height:22px;min-width:22px;font-size:12px;font-weight:700;">ⓘ</button>
+      </div>
+
+      <div class="header-center-tools" style="display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;flex:1 1 auto;min-width:0;">
+        <!-- 4 VIEWPORT SPLIT LAYOUT TOGGLE ICONS (Single / Left-Right / Top-Bottom / 4-Pane Quad) -->
+        <div id="viewport-layout-group" class="viewport-layout-btn-group" style="display:inline-flex;align-items:center;background:#181b24;border:1px solid #334155;border-radius:5px;padding:2px;gap:2px;height:26px;flex-shrink:0;">
+          <button id="btn-layout-single" type="button" class="vp-layout-btn active" data-layout="single" title="单一窗口布局 (Single Viewport)">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="width:14px;height:14px;flex-shrink:0;pointer-events:none;"><rect x="1.5" y="2" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <button id="btn-layout-split-h" type="button" class="vp-layout-btn" data-layout="split" title="两分屏：点一下左右分屏 (左=Left / 右=Front)，再点一下上下分屏 (上=Top / 下=Front)，来回切换">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="width:14px;height:14px;flex-shrink:0;pointer-events:none;"><rect x="1.5" y="2" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.6"/><line x1="7" y1="2" x2="7" y2="12" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <button id="btn-layout-tri" type="button" class="vp-layout-btn" data-layout="tri" title="三分屏：左半边 Top，右半边上下两个 (上=Camera / 下=Orbit)">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="width:14px;height:14px;flex-shrink:0;pointer-events:none;"><rect x="1.5" y="2" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.6"/><line x1="7" y1="2" x2="7" y2="12" stroke="currentColor" stroke-width="1.4"/><line x1="7" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+          <button id="btn-layout-quad" type="button" class="vp-layout-btn" data-layout="quad" title="四视窗分屏 (左上=Top / 右上=Camera / 左下=Left / 右下=Front)">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="width:14px;height:14px;flex-shrink:0;pointer-events:none;"><rect x="1.5" y="2" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.6"/><line x1="7" y1="2" x2="7" y2="12" stroke="currentColor" stroke-width="1.4"/><line x1="1.5" y1="7" x2="12.5" y2="7" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+          <button id="btn-layout-close" type="button" class="vp-layout-btn" data-layout="close" style="font-size:11px;font-weight:800;font-family:monospace;" title="关闭 3D 视窗以最大化 Scene 或 Asset 面板 (Close 3D Viewport)">C</button>
+        </div>
+
+        <!-- STANDALONE HIDE HELPERS TOGGLE BUTTON (Applies across all 光影显示 modes) -->
+        <button id="btn-hide-helpers" type="button" class="btn-secondary" style="height:26px;padding:2px 8px;flex-shrink:0;" title="显示 / 隐藏 3D 辅助线、网格与相机视锥体 (可应用于所有光影显示模式)">隐藏辅助</button>
+
+        <!-- Add Entity Dropdown (Used in 🏛️3D Stage; built-in blockouts live exclusively in Asset panel) -->
+        <div id="entity-dropdown-group" style="position:relative;flex-shrink:0;">
+          <button id="btn-add-entity" class="btn-primary" style="height:26px;">
+            Add ▾
+          </button>
+          <div id="entity-dropdown-menu" class="dropdown-menu">
+            <div class="dropdown-item add-item-action" data-type="camera">Camera</div>
+            <div class="dropdown-item add-item-action" data-type="null">Null Locator (空物体层级)</div>
+            <div class="dropdown-item add-item-action" data-type="particles" data-preset="smoke">Particles (粒子：烟)</div>
+            <div class="dropdown-item add-item-action" data-type="particles" data-preset="fire">Particles (粒子：火)</div>
+            <div class="dropdown-item add-item-action" data-type="camera_bg">Camera Background (相机背景图)</div>
+            <div class="dropdown-item add-item-action" data-type="gaussian_splat">3D Gaussian Splatting (高斯泼溅)</div>
+            <div class="dropdown-item add-item-action" data-type="light_ambient">Ambient Light (环境光)</div>
+            <div class="dropdown-item add-item-action" data-type="light_sun">Key Light (Sun)</div>
+            <div class="dropdown-item add-item-action" data-type="light_spot">Spot Light</div>
+            <div class="dropdown-item add-item-action" data-type="light_point">Point Light</div>
+            <div style="height:1px;background:var(--border-color);margin:2px 0;"></div>
+            <div class="dropdown-item add-item-action" data-type="cube">Cube (Box)</div>
+            <div class="dropdown-item add-item-action" data-type="plane">Grid (网格平面)</div>
+            <div class="dropdown-item add-item-action" data-type="sphere">Sphere</div>
+            <div class="dropdown-item add-item-action" data-type="cylinder">Cylinder</div>
+            <div class="dropdown-item add-item-action" data-type="triangle">Triangle / Pyramid</div>
+          </div>
+        </div>
+
+        <input id="file-import-bg-image" type="file" accept="image/png,image/webp,image/jpeg,image/gif,image/svg+xml,.png,.webp,.jpg,.jpeg" multiple style="display:none;">
+
+        <select id="env-preset" title="环境：背景、天空、环境光和雾（只影响成片 shader 通道；数据通道不变）" style="height:24px;background:#181b24;border:1px solid #334155;color:#cbd5e1;border-radius:4px;font-size:11px;flex-shrink:0;">
+          <option value="studio">环境：工作室</option><option value="day">环境：白天</option><option value="dusk">环境：黄昏</option>
+          <option value="overcast">环境：阴天</option><option value="night">环境：夜晚</option><option value="custom" disabled>环境：自定义</option>
+        </select>
+        <div id="studio-lighting-group" style="display:inline-flex;align-items:center;gap:5px;background:#181b24;border:1px solid #334155;border-radius:4px;padding:1px 6px;height:26px;box-sizing:border-box;flex-shrink:0;">
+          <button id="btn-toggle-studio-lighting" class="btn-secondary active" style="height:20px;padding:1px 6px;" title="默认工作室照明系统开关">工作室照明: 开</button>
+          <input type="range" id="studio-lighting-intensity" min="0" max="5" step="0.1" value="0.5" style="width:60px;height:4px;cursor:pointer;accent-color:#38bdf8;" title="调节工作室照明强度倍率 (0.0 ~ 5.0)">
+          <input type="number" id="studio-lighting-intensity-num" min="0" max="10" step="0.1" value="0.5" style="width:44px;height:18px;background:#0f172a;border:1px solid #334155;color:#38bdf8;font-size:11px;font-family:monospace;font-weight:600;border-radius:3px;padding:1px 4px;text-align:right;" title="工作室照明强度数值">
+        </div>
+
+        <div id="viewport-fx-group" style="display:inline-flex;align-items:center;gap:4px;background:#181b24;border:1px solid #334155;border-radius:4px;padding:1px 6px;height:26px;box-sizing:border-box;flex-shrink:0;" title="成片效果预览：只作用于 camera 视图的成片显示；数据通道、出片不受影响">
+          <button id="btn-viewport-fx" type="button" class="btn-secondary" style="height:20px;padding:1px 6px;" title="在 camera 视图里预览出片效果（会多占一些 GPU）">成片预览: 关</button>
+          <label style="display:inline-flex;align-items:center;gap:2px;font-size:11px;color:#94a3b8;" title="勾选：camera 视图按渲染设置（出片画质）的色彩、曝光、后期链、LUT、AO 显示（项目渲染配置 + 当前渲染设置）。不预览：超采样、运动模糊、景深、柔和阴影、天空光、SMAA，路径追踪按光栅显示。关掉后只用右边手选的 AO 和 LUT"><input id="chk-viewport-fx-follow" type="checkbox" checked style="margin:0;">渲染设置</label>
+          <label style="display:inline-flex;align-items:center;gap:2px;font-size:11px;color:#94a3b8;" title="环境光遮蔽（N8AO，半分辨率预览）"><input id="chk-viewport-fx-ao" type="checkbox" checked style="margin:0;">AO</label>
+          <select id="viewport-fx-lut" title="手选预览的 LUT（不勾“渲染设置”时）；可导入自己的 .cube / .3dl" style="height:20px;max-width:120px;background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:3px;font-size:11px;"></select>
+        </div>
+
+        <div id="header-right-drawer-btns" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button id="btn-header-scene" type="button" class="btn-secondary" style="height:26px;padding:2px 10px;" title="显示 / 隐藏 Scene (属性与大纲) 面板">Scene</button>
+          <button id="btn-header-asset" type="button" class="btn-secondary" style="height:26px;padding:2px 10px;" title="显示 / 隐藏 Asset (3D 资产库) 面板">Asset</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- WORKSPACE SPLIT ROOT (Left-Right Split First, then Top-Bottom Split in Left Column) -->
+    <div class="workspace-split-root">
+      <div class="workspace-left-column">
+        <!-- MAIN WORKSPACE -->
+        <main class="main-workspace">
+      <!-- LEFT TOOLBAR (GIZMOS & QUICK TOOL RAIL) -->
+      <aside class="left-toolbar">
+        <button id="tool-select" class="tool-btn" title="Select (Q)">↖</button>
+        <button id="tool-translate" class="tool-btn active" title="Translate (W)">✥</button>
+        <button id="tool-rotate" class="tool-btn" title="Rotate (E)">↻</button>
+        <button id="tool-scale" class="tool-btn" title="Scale (R)">⤢</button>
+        <button id="tool-pose" class="tool-btn" title="Pose Mode (骨骼姿态编辑模式)">🦴</button>
+        <button id="tool-draw-path" class="tool-btn" title="手绘曲线运动路径 (Draw Camera Curve Path - 在视窗中按住鼠标左键手绘 3D 曲线并作为当前激活相机的运动路径)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" style="width:15px;height:15px;pointer-events:none;"><path d="M2.5 13C2.5 7.5 6.5 9.5 8 5.5C9.5 1.5 13.5 3 13.5 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="2.5" cy="13" r="1.5" fill="currentColor"/><circle cx="8" cy="5.5" r="1.5" fill="currentColor"/><circle cx="13.5" cy="3" r="1.5" fill="currentColor"/></svg></button>
+        <div class="tool-divider"></div>
+        <button id="btn-coord-space" class="tool-btn" style="font-size:11px !important;font-weight:800 !important;font-family:monospace !important;" title="切换世界坐标 (W) / 局部坐标 (L)">W</button>
+        <button id="btn-grid-snap" class="tool-btn" style="font-size:12px !important;" title="网格与角度步进吸附开关 (Snapping: 位移 0.25m / 旋转 15°)">🧲</button>
+        <button id="btn-bottom-scale" class="tool-btn active" style="font-size:12px !important;font-weight:800 !important;" title="底部基准点缩放开关 (Scale from Bottom Pivot — 缩放物体时保持底部高度不变，默认开启)">⤒</button>
+        <button id="btn-drop-floor" class="tool-btn" style="font-size:12px !important;font-weight:800 !important;" title="一键贴地 (Drop to Floor — 将选中物体底部对齐到地面 Y=0)">⤓</button>
+        <button id="btn-focus-selected" class="tool-btn" style="font-size:11px !important;font-weight:800 !important;font-family:monospace !important;" title="聚焦选中物体 (快捷键 F)">F</button>
+        <button id="btn-roll-level" class="tool-btn" style="font-size:13px !important;" title="相机水平仪一键归零 (Level Camera Roll = 0°)">⮑</button>
+        <div class="tool-divider"></div>
+        <button id="btn-insert-key" class="tool-btn" title="Insert Keyframe (K)">◆</button>
+        <button id="btn-delete-key" class="tool-btn" title="Delete Keyframe at Current Frame">✕</button>
+        <button id="btn-autokey" class="tool-btn" title="Toggle Auto-Keying (K)">🔴</button>
+        <div class="tool-divider"></div>
+        <button id="btn-undo" class="tool-btn" title="Undo 撤销上一步 (Ctrl+Z)" style="opacity:0.45;">↶</button>
+        <button id="btn-redo" class="tool-btn" title="Redo 重做下一步 (Ctrl+Y)" style="opacity:0.45;">↷</button>
+      </aside>
+
+      <!-- VIEWPORT STAGE (THE UNIFIED 3D WINDOW) -->
+      <section class="viewport-container">
+        <div class="viewport-stage" style="padding:0 !important;">
+
+          <!-- Full-bleed 3D canvas wrapper (fills 100% of viewport-stage; individual Camera panes lock their own aspect border) -->
+          <div id="aspect-frame" class="aspect-frame-box" style="width:100% !important;height:100% !important;">
+            <canvas id="three-canvas" tabindex="0"></canvas>
+
+            <!-- PANE 1..4 CAMERA ASPECT-LOCKED BLUE BORDERS -->
+            <div id="pane1-camera-border" class="pane-camera-frame-box" style="display:none;">
+              <div id="pane1-aspect-label" class="aspect-ratio-badge">1280 × 720 (16:9)</div>
+              <div class="pane-hud-safe-area hud-safe-area" style="display:none;"></div>
+              <div class="pane-hud-thirds-grid hud-thirds-grid" style="display:none;">
+                <div class="hud-line-v v1"></div>
+                <div class="hud-line-v v2"></div>
+                <div class="hud-line-h h1"></div>
+                <div class="hud-line-h h2"></div>
+              </div>
+              <div class="pane-hud-center-cross hud-center-cross" style="display:none;"></div>
+            </div>
+            <div id="pane2-camera-border" class="pane-camera-frame-box" style="display:none;">
+              <div id="pane2-aspect-label" class="aspect-ratio-badge">1280 × 720 (16:9)</div>
+              <div class="pane-hud-safe-area hud-safe-area" style="display:none;"></div>
+              <div class="pane-hud-thirds-grid hud-thirds-grid" style="display:none;">
+                <div class="hud-line-v v1"></div>
+                <div class="hud-line-v v2"></div>
+                <div class="hud-line-h h1"></div>
+                <div class="hud-line-h h2"></div>
+              </div>
+              <div class="pane-hud-center-cross hud-center-cross" style="display:none;"></div>
+            </div>
+            <div id="pane3-camera-border" class="pane-camera-frame-box" style="display:none;">
+              <div id="pane3-aspect-label" class="aspect-ratio-badge">1280 × 720 (16:9)</div>
+              <div class="pane-hud-safe-area hud-safe-area" style="display:none;"></div>
+              <div class="pane-hud-thirds-grid hud-thirds-grid" style="display:none;">
+                <div class="hud-line-v v1"></div>
+                <div class="hud-line-v v2"></div>
+                <div class="hud-line-h h1"></div>
+                <div class="hud-line-h h2"></div>
+              </div>
+              <div class="pane-hud-center-cross hud-center-cross" style="display:none;"></div>
+            </div>
+            <div id="pane4-camera-border" class="pane-camera-frame-box" style="display:none;">
+              <div id="pane4-aspect-label" class="aspect-ratio-badge">1280 × 720 (16:9)</div>
+              <div class="pane-hud-safe-area hud-safe-area" style="display:none;"></div>
+              <div class="pane-hud-thirds-grid hud-thirds-grid" style="display:none;">
+                <div class="hud-line-v v1"></div>
+                <div class="hud-line-v v2"></div>
+                <div class="hud-line-h h1"></div>
+                <div class="hud-line-h h2"></div>
+              </div>
+              <div class="pane-hud-center-cross hud-center-cross" style="display:none;"></div>
+            </div>
+
+            <!-- PANE 1 VIEW CAMERA SELECTOR -->
+            <div id="pane1-overlay-bar" class="pane-view-overlay" style="position:absolute;top:8px;right:10px;z-index:16;pointer-events:auto;display:flex;align-items:center;gap:4px;">
+              <span id="pane1-label-badge" style="font-size:9px;font-weight:700;color:#38bdf8;background:rgba(15,23,42,0.9);padding:2px 5px;border-radius:3px;border:1px solid rgba(56,189,248,0.45);display:none;">视窗 1</span>
+              <select id="pane1-view-select" class="pane-view-select" title="选择视窗 1 的观察视角 (Camera / Orbit / Top / Bottom / Left / Right)">
+                <option value="director">Camera</option>
+                <option value="orbit">Orbit (透视自由)</option>
+                <option value="top">Top (顶视图)</option>
+                <option value="bottom">Bottom (底视图)</option>
+                <option value="left">Left (左视图)</option>
+                <option value="right">Right (右视图)</option>
+                <option value="front">Front (前视图)</option>
+                <option value="back">Back (后视图)</option>
+              </select>
+              <select id="pane1-pass-select" class="pane-view-select pane-pass-select" title="独立指定视窗 1 的实时预览通道 (光影 / 色卡 / 灰模 / 深度 / 法线 / 棋盘格 / 线框 / 遮罩)">
+                <option value="shaded" selected>Shaded (光影)</option>
+                <option value="color">Color (色卡)</option>
+                <option value="graybox">Graybox (灰模)</option>
+                <option value="depth">Depth (深度)</option>
+                <option value="normal">Normal (法线)</option>
+                <option value="checker">Checker (棋盘格)</option>
+                <option value="wireframe">Wireframe (线框)</option>
+                <option value="mask">Mask (遮罩)</option>
+              </select>
+            </div>
+
+            <!-- DRAGGABLE VIEWPORT SPLITTER BARS -->
+            <div id="viewport-splitter-bar" class="viewport-splitter-bar" style="display:none;" title="拖动分隔条自由调节 3D 视窗的比例大小"></div>
+            <div id="viewport-splitter-bar-v" class="viewport-splitter-bar split-v" style="display:none;" title="拖动分隔条自由调节上下 3D 视窗的比例大小"></div>
+
+            <!-- PANE 2 VIEW CAMERA SELECTOR -->
+            <div id="pane2-overlay-bar" class="pane-view-overlay" style="position:absolute;top:8px;right:10px;z-index:16;pointer-events:auto;display:none;align-items:center;gap:4px;">
+              <span style="font-size:9px;font-weight:700;color:#f59e0b;background:rgba(15,23,42,0.9);padding:2px 5px;border-radius:3px;border:1px solid rgba(245,158,11,0.45);">视窗 2</span>
+              <select id="pane2-view-select" class="pane-view-select" title="选择视窗 2 的观察视角 (Camera / Orbit / Top / Bottom / Left / Right)">
+                <option value="director" selected>Camera</option>
+                <option value="orbit">Orbit (透视自由)</option>
+                <option value="top">Top (顶视图)</option>
+                <option value="bottom">Bottom (底视图)</option>
+                <option value="left">Left (左视图)</option>
+                <option value="right">Right (右视图)</option>
+              </select>
+              <select id="pane2-pass-select" class="pane-view-select pane-pass-select" title="独立指定视窗 2 的实时预览通道 (光影 / 色卡 / 灰模 / 深度 / 法线 / 棋盘格 / 线框 / 遮罩)">
+                <option value="shaded" selected>Shaded (光影)</option>
+                <option value="color">Color (色卡)</option>
+                <option value="graybox">Graybox (灰模)</option>
+                <option value="depth">Depth (深度)</option>
+                <option value="normal">Normal (法线)</option>
+                <option value="checker">Checker (棋盘格)</option>
+                <option value="wireframe">Wireframe (线框)</option>
+                <option value="mask">Mask (遮罩)</option>
+              </select>
+            </div>
+
+            <!-- PANE 3 VIEW CAMERA SELECTOR (Bottom-Left in Quad Mode) -->
+            <div id="pane3-overlay-bar" class="pane-view-overlay" style="position:absolute;top:8px;right:10px;z-index:16;pointer-events:auto;display:none;align-items:center;gap:4px;">
+              <span style="font-size:9px;font-weight:700;color:#10b981;background:rgba(15,23,42,0.9);padding:2px 5px;border-radius:3px;border:1px solid rgba(16,185,129,0.45);">视窗 3</span>
+              <select id="pane3-view-select" class="pane-view-select" title="选择视窗 3 的观察视角 (Camera / Orbit / Top / Bottom / Left / Right)">
+                <option value="director">Camera</option>
+                <option value="orbit">Orbit (透视自由)</option>
+                <option value="top">Top (顶视图)</option>
+                <option value="bottom">Bottom (底视图)</option>
+                <option value="left" selected>Left (左视图)</option>
+                <option value="right">Right (右视图)</option>
+                <option value="front">Front (前视图)</option>
+                <option value="back">Back (后视图)</option>
+              </select>
+              <select id="pane3-pass-select" class="pane-view-select pane-pass-select" title="独立指定视窗 3 的实时预览通道 (光影 / 色卡 / 灰模 / 深度 / 法线 / 棋盘格 / 线框 / 遮罩)">
+                <option value="shaded" selected>Shaded (光影)</option>
+                <option value="color">Color (色卡)</option>
+                <option value="graybox">Graybox (灰模)</option>
+                <option value="depth">Depth (深度)</option>
+                <option value="normal">Normal (法线)</option>
+                <option value="checker">Checker (棋盘格)</option>
+                <option value="wireframe">Wireframe (线框)</option>
+                <option value="mask">Mask (遮罩)</option>
+              </select>
+            </div>
+
+            <!-- PANE 4 VIEW CAMERA SELECTOR (Bottom-Right in Quad Mode) -->
+            <div id="pane4-overlay-bar" class="pane-view-overlay" style="position:absolute;top:8px;right:10px;z-index:16;pointer-events:auto;display:none;align-items:center;gap:4px;">
+              <span style="font-size:9px;font-weight:700;color:#a855f7;background:rgba(15,23,42,0.9);padding:2px 5px;border-radius:3px;border:1px solid rgba(168,85,247,0.45);">视窗 4</span>
+              <select id="pane4-view-select" class="pane-view-select" title="选择视窗 4 的观察视角 (Camera / Orbit / Top / Bottom / Left / Right)">
+                <option value="director">Camera</option>
+                <option value="orbit">Orbit (透视自由)</option>
+                <option value="top">Top (顶视图)</option>
+                <option value="bottom">Bottom (底视图)</option>
+                <option value="left">Left (左视图)</option>
+                <option value="right">Right (右视图)</option>
+                <option value="front" selected>Front (前视图)</option>
+                <option value="back">Back (后视图)</option>
+              </select>
+              <select id="pane4-pass-select" class="pane-view-select pane-pass-select" title="独立指定视窗 4 的实时预览通道 (光影 / 色卡 / 灰模 / 深度 / 法线 / 棋盘格 / 线框 / 遮罩)">
+                <option value="shaded" selected>Shaded (光影)</option>
+                <option value="color">Color (色卡)</option>
+                <option value="graybox">Graybox (灰模)</option>
+                <option value="depth">Depth (深度)</option>
+                <option value="normal">Normal (法线)</option>
+                <option value="checker">Checker (棋盘格)</option>
+                <option value="wireframe">Wireframe (线框)</option>
+                <option value="mask">Mask (遮罩)</option>
+              </select>
+            </div>
+
+            <!-- DIRECTOR CAM VIEWFINDER HUD OVERLAY -->
+            <div id="director-viewfinder-hud" class="viewfinder-hud" style="display:none;">
+              <div id="hud-safe-area" class="hud-safe-area"></div>
+              <div id="hud-thirds-grid" class="hud-thirds-grid">
+                <div class="hud-line-v v1"></div>
+                <div class="hud-line-v v2"></div>
+                <div class="hud-line-h h1"></div>
+                <div class="hud-line-h h2"></div>
+              </div>
+              <div id="hud-center-cross" class="hud-center-cross"></div>
+              <div id="hud-telemetry-bar" class="hud-telemetry-bar">
+                <span id="hud-cam-name">CAM 1</span>
+                <span id="hud-focal-info">26mm (FOV 50°)</span>
+                <span id="hud-focus-info">Focus: 3.8m</span>
+                <span id="hud-aim-info">Aim: Free</span>
+              </div>
+            </div>
+
+            <div id="aspect-ratio-label" class="aspect-ratio-badge" style="display:none;">1280 × 720 (16:9)</div>
+          </div>
+        </div>
+
+        <!-- Status / Error Banner -->
+        <div id="engine-status-banner" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(15,23,42,0.95);border:1px solid #38bdf8;border-radius:8px;padding:16px 24px;color:#f8fafc;font-size:13px;text-align:center;z-index:25;box-shadow:0 10px 30px rgba(0,0,0,0.6);max-width:80%;"></div>
+
+      </section>
+        </main>
+
+        <!-- BOTTOM TIMELINE DOCK (Inside Left Column: Top-Bottom Split) -->
+        <div id="splitter-timeline" class="layout-resizer-h" title="Drag up/down to resize Animation Curves"></div>
+        <footer class="timeline-dock">
+          <!-- TIMELINE TRANSPORT CONTROLS -->
+          <div class="timeline-header">
+            <div class="playback-controls">
+              <button id="btn-jump-start" class="play-btn" title="Jump to Start">|◀</button>
+              <button id="btn-prev-frame" class="play-btn" title="Previous Frame">◀</button>
+              <button id="btn-play" class="play-btn" title="Play / Pause (Space)">▶</button>
+              <button id="btn-next-frame" class="play-btn" title="Next Frame">▶</button>
+              <button id="btn-jump-end" class="play-btn" title="Jump to End">▶|</button>
+            </div>
+
+            <div class="playback-mode-checks">
+              <label class="playback-check-item" title="RT 实时播放：勾选后按设定 FPS 实时同步播放；取消勾选则为逐帧播放">
+                <input id="chk-playback-rt" type="checkbox" checked>
+                <span>RT</span>
+              </label>
+              <label class="playback-check-item" title="Audio 音画联动：勾选后实时播放时间轴时同步播放舞台音轨和关联的 Audio Curve 音频">
+                <input id="chk-playback-audio" type="checkbox" checked>
+                <span>Audio</span>
+              </label>
+            </div>
+
+            <!-- CURRENT FRAME & TIMELINE SCRUBBER ALIGNED GROUP -->
+            <div class="timeline-right-group" style="flex:1 1 0%;min-width:90px;display:flex;align-items:center;gap:6px;overflow:hidden;">
+              <div class="frame-counter-box" title="当前帧 (Current Frame)">
+                <span id="display-current-frame" class="current-frame-num">0</span>
+              </div>
+              <div class="timeline-scrubber-wrap" style="flex:1 1 0%;min-width:50px;height:26px;display:flex;align-items:center;gap:8px;margin:0;background:#141721;padding:0 10px;border-radius:6px;border:1px solid #283042;overflow:hidden;box-sizing:border-box;" title="拖动时间线游标快速切换与预览当前帧">
+                <input id="timeline-start-input" class="timeline-range-input" type="number" min="0" step="1" value="0" title="开始帧：3D Stage 的时间范围（回车生效）。上游连了 time date 时由它决定，这里只读">
+                <input id="timeline-scrubber" type="range" min="0" max="120" value="0" step="1" class="timeline-slider-input" style="flex:1 1 0%;min-width:0;width:100%;cursor:pointer;accent-color:#00d2ff;height:6px;" title="拖动调整时间线当前帧 (Scrub Timeline)">
+                <input id="timeline-end-input" class="timeline-range-input end" type="number" min="1" step="1" value="120" title="结束帧：3D Stage 的时间范围（回车生效）。上游连了 time date 时由它决定，这里只读">
+              </div>
+            </div>
+          </div>
+
+          <!-- ANIMATION CURVES GRAPH EDITOR & CAMERA SHOTS TAB -->
+          <div id="curve-editor-container" style="flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;"></div>
+        </footer>
+      </div>
+
+      <!-- HOUDINI-STYLE RESIZABLE SPLITTER (VERTICAL) — Spans full height from top to bottom -->
+      <div id="splitter-inspector" class="layout-resizer-v" style="display:none;" title="Drag left/right to resize panel"></div>
+      <aside id="right-sidebar-drawer" class="right-sidebar" style="display:none;">
+        <div id="sidebar-panel-inspector" class="sidebar-content" style="display:none;">
+          <div class="inspector-compact-hierarchy-group">
+            <!-- 1. SCENE LAYERS (场景图层轨道与分组屏蔽) -->
+            <div id="scene-layers-section" class="panel-section track-panel-section">
+              <div id="scene-layers-header" class="panel-title collapsible-track-header" title="点击展开 / 折叠 Scene Layers 轨道框">
+                <span class="track-header-title">Scene Layers</span>
+                <div class="track-header-center-btns">
+                  <button id="btn-scene-layer-add" type="button" class="track-header-btn" title="增加一个新的 Scene Layer 轨道条">+</button>
+                  <button id="btn-scene-layer-remove" type="button" class="track-header-btn" title="删除选中的 Scene Layer 轨道条（未选择则删除最下方）">-</button>
+                </div>
+                <span class="track-header-spacer"></span>
+              </div>
+              <div id="scene-layers-body" class="track-collapsible-body">
+                <div id="scene-layers-tracks" class="outliner-list track-list-container"></div>
+              </div>
+            </div>
+
+            <!-- 2. Outliner Panel: Scene Hierarchy (场景层级) -->
+            <div id="scene-hierarchy-section" class="panel-section track-panel-section">
+              <div id="scene-hierarchy-header" class="panel-title collapsible-track-header" title="点击展开 / 折叠 Scene Hierarchy 场景层级框">
+                <span class="track-header-title">Scene Hierarchy (场景层级)</span>
+              </div>
+              <div id="scene-hierarchy-body" class="track-collapsible-body">
+                <div id="outliner-items" class="outliner-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transform Properties Panel -->
+          <div class="panel-section">
+            <div class="panel-title">
+              <span id="prop-name">Selected Entity</span>
+              <button id="btn-delete-object" class="btn-secondary" style="padding:2px 6px;color:var(--accent-red);">Delete</button>
+            </div>
+
+            <!-- Position -->
+            <div class="control-row">
+              <span class="control-label">Position</span>
+              <div class="vec3-inputs">
+                <div class="vec3-input-group"><span class="vec3-tag x">X</span><input id="pos-x" class="num-input" type="number" step="0.1" value="0.00"></div>
+                <div class="vec3-input-group"><span class="vec3-tag y">Y</span><input id="pos-y" class="num-input" type="number" step="0.1" value="0.00"></div>
+                <div class="vec3-input-group"><span class="vec3-tag z">Z</span><input id="pos-z" class="num-input" type="number" step="0.1" value="0.00"></div>
+              </div>
+            </div>
+
+            <!-- Rotation -->
+            <div class="control-row">
+              <span class="control-label">Rotation</span>
+              <div class="vec3-inputs">
+                <div class="vec3-input-group"><span class="vec3-tag x">X°</span><input id="rot-x" class="num-input" type="number" step="1" value="0.0"></div>
+                <div class="vec3-input-group"><span class="vec3-tag y">Y°</span><input id="rot-y" class="num-input" type="number" step="1" value="0.0"></div>
+                <div class="vec3-input-group"><span class="vec3-tag z">Z°</span><input id="rot-z" class="num-input" type="number" step="1" value="0.0"></div>
+              </div>
+            </div>
+
+            <!-- Scale -->
+            <div class="control-row">
+              <span class="control-label">Scale</span>
+              <div class="vec3-inputs">
+                <div class="vec3-input-group"><span class="vec3-tag x">X</span><input id="scale-x" class="num-input" type="number" step="0.1" value="1.00"></div>
+                <div class="vec3-input-group"><span class="vec3-tag y">Y</span><input id="scale-y" class="num-input" type="number" step="0.1" value="1.00"></div>
+                <div class="vec3-input-group"><span class="vec3-tag z">Z</span><input id="scale-z" class="num-input" type="number" step="0.1" value="1.00"></div>
+              </div>
+            </div>
+
+            <!-- Material Color Picker & 12-Color High-Contrast Semantic Palette -->
+            <div class="control-row" style="margin-top:6px;flex-direction:column;align-items:stretch;gap:4px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span class="control-label">Color / 色卡</span>
+                <div class="color-picker-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;">
+                  <input id="prop-color" type="color" value="#3498db">
+                  <span id="prop-color-hex" style="color:var(--text-muted);font-size:11px;">Hex Color</span>
+                  <label id="prop-color-hierarchy-wrap" style="display:none;align-items:center;gap:4px;font-size:10px;color:#38bdf8;cursor:pointer;margin-left:auto;" title="勾选后顶层颜色覆盖影响整个层级；默认不选">
+                    <input type="checkbox" id="prop-color-hierarchy-override" style="cursor:pointer;accent-color:#38bdf8;">
+                    <span>覆盖整个层级</span>
+                  </label>
+                </div>
+              </div>
+              <div id="semantic-color-palette" class="semantic-color-palette" title="点击快速指定 12 色高区分度标准色卡 (避免相近色干扰下游抠像)"></div>
+              <div id="prop-material-row" style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;">
+                <span class="control-label" title="0.8.2：表面质感（粗糙度、金属度、透明、发光），只影响成片；颜色仍用上面的颜色">Material / 材质</span>
+                <select id="prop-material" style="flex:1;height:22px;background:#181e2b;border:1px solid #283348;color:var(--text-primary);border-radius:4px;font-size:11px;">
+                  <option value="">默认</option><option value="sand">沙</option><option value="rock">岩石</option><option value="concrete">混凝土</option>
+                  <option value="wood">木头</option><option value="fabric">布料</option><option value="plastic">塑料</option><option value="rubber">橡胶</option>
+                  <option value="painted_metal">喷漆金属</option><option value="brushed_metal">拉丝金属</option><option value="chrome">镜面金属</option>
+                  <option value="glass">玻璃</option><option value="emissive">发光体</option><option value="reflective_floor">反光地面</option><option value="wet_floor">湿地面</option><option value="custom" disabled>自定义</option>
+                </select>
+              </div>
+              <div id="prop-prompt-row" style="display:none;flex-direction:column;gap:3px;margin-top:6px;">
+                <span class="control-label" title="v0.7.1：对象描述，用于 📝Shot Spec 的镜头描述与分区提示词（regional prompts）">Prompt / 对象描述</span>
+                <textarea id="prop-object-prompt" rows="2" placeholder="例如：穿红色风衣的女侦探" style="width:100%;box-sizing:border-box;resize:vertical;font-size:11px;background:#181e2b;border:1px solid #283348;color:var(--text-primary);border-radius:4px;padding:4px 6px;"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Entity Specific Parameters Panel -->
+          <div id="entity-specific-params" class="panel-section">
+            <div class="panel-title">
+              <span>Entity Parameters (实体参数)</span>
+            </div>
+            <div id="entity-params-content" style="display:flex;flex-direction:column;gap:8px;">
+              <span style="color:var(--text-muted);font-size:11px;">Select an object to customize its parameters.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ASSET LIBRARY PANEL -->
+        <div id="sidebar-panel-asset" class="sidebar-content asset-sidebar-compact" style="display:none;padding:6px !important;gap:4px !important;">
+          <div style="margin:0 !important;padding:0 !important;">
+            <button id="btn-asset-folder-select" class="btn-primary" style="width:100%;height:24px;padding:2px 8px;cursor:pointer;" title="选择一个包含 3D 模型的本地文件夹">
+              选择资产文件夹
+            </button>
+            <input id="input-asset-folder" type="file" webkitdirectory directory multiple style="display:none;">
+            <input id="file-import-3d" type="file" accept=".splat,.ply,.fbx,.obj,.gltf,.glb,.usd,.usda,.json" style="display:none;">
+          </div>
+
+          <div class="asset-toolbar-row" style="display:flex;align-items:center;gap:4px;margin:0 !important;padding:0 !important;">
+            <div class="asset-search-wrap" style="position:relative;flex:1;display:flex;align-items:center;">
+              <input id="asset-search-input" type="text" class="asset-search-field" placeholder="搜索 ..." style="width:100%;height:24px;box-sizing:border-box;padding:2px 38px 2px 8px;font-size:11px;border-radius:4px;background:#181e2b;border:1px solid #283348;color:var(--text-primary);outline:none;transition:border-color 0.15s ease;">
+              <button id="btn-clear-asset-search" type="button" style="position:absolute;right:4px;background:transparent !important;border:none !important;color:var(--text-muted);cursor:pointer;font-size:10.5px;padding:1px 4px;display:inline-flex;align-items:center;" title="清空 Asset 资源管理页面所有内容与资产缓存（不删除场景中已使用的模型）">Clear</button>
+            </div>
+            <button id="btn-asset-sort" class="asset-tool-icon-btn" style="height:24px;width:auto;padding:0 6px;font-size:10.5px;" title="排序 (名称/大小)">排序</button>
+            <div class="asset-view-toggle-group" style="display:flex;background:#141a24;border:1px solid #283348;border-radius:4px;padding:1px;gap:1px;height:24px;box-sizing:border-box;align-items:center;">
+              <button id="btn-view-list" class="asset-tool-icon-btn list-toggle" style="width:auto;padding:0 5px;height:20px;font-size:10px;" title="列表显示模式">列表</button>
+              <button id="btn-view-grid" class="asset-tool-icon-btn grid-toggle active" style="width:auto;padding:0 5px;height:20px;font-size:10px;" title="网格显示模式">网格</button>
+            </div>
+          </div>
+
+          <div style="flex:1;display:flex;flex-direction:column;min-height:220px;overflow:hidden;margin:0 !important;padding:0 !important;">
+            <div id="asset-list-container" class="asset-view-container mode-grid" style="flex:1;overflow-y:auto;padding-right:2px;">
+              <div id="asset-empty-state" class="asset-empty-box">
+                <span style="font-size:12px;font-weight:600;color:var(--text-primary);margin-bottom:4px;">未选择资产文件夹</span>
+                <span style="font-size:11px;line-height:1.5;color:var(--text-muted);">点击上方“选择资产文件夹”选择目录<br>资源管理器将自动列出所有 3D 模型<br><b style="color:#38bdf8;">双击</b>资产即可直接增加到当前场景中</span>
+                <span style="font-size:10px;margin-top:10px;color:#64748b;font-family:monospace;">.fbx · .obj · .gltf · .glb · .usd</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module">
+    import { SceneKeyframeApp } from './js/app.js?v=0.9.0&r=6';
+    window.addEventListener('DOMContentLoaded', async () => {
+      const statusBanner = document.getElementById('engine-status-banner');
+      const updateBanner = (msg) => {
+        if (statusBanner) {
+          statusBanner.style.display = 'block';
+          statusBanner.innerHTML = '<span>' + msg + '</span>';
+        }
+      };
+      updateBanner('正在初始化 RT 3D VP Studio 渲染环境...');
+
+      try {
+        await window.VendorLoader.loadAllDependencies(updateBanner);
+        if (statusBanner) statusBanner.style.display = 'none';
+        window.studioApp = new SceneKeyframeApp(window.THREE, window.THREE.OrbitControls, window.THREE.TransformControls);
+        // v0.7.1: headless Shots out rendering (backend-launched Chrome, no ComfyUI tab needed)
+        const rtHeadlessJob = new URLSearchParams(window.location.search).get('rt_headless');
+        if (rtHeadlessJob) {
+          const { runHeadlessJob } = await import('./js/headless_runner.js?v=0.8.9&r=5');
+          runHeadlessJob(window.studioApp, rtHeadlessJob);
+        }
+      } catch (err) {
+        console.error('[RT 3D VP Studio] Initialization error:', err);
+        if (statusBanner) {
+          statusBanner.style.display = 'block';
+          statusBanner.innerHTML = '<span style="color:#ef4444;font-weight:bold;">3D 渲染引擎加载失败:</span> ' + err.message + '<br><span style="font-size:11px;color:#94a3b8;">提示：可在插件根目录执行 python download_vendor.py 离线缓存依赖。</span>';
+        }
+      }
+    });
+  </script>
+  <!-- About / legal notices: required by AGPL-3.0 §0 and ADDITIONAL_TERMS.md §1 — keep in modified versions -->
+  <dialog id="about-dialog" aria-labelledby="about-title" style="margin:auto;max-width:440px;background:#11141c;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:18px 20px;font:13px/1.6 system-ui,sans-serif;">
+    <h2 id="about-title" style="margin:0 0 6px;font-size:16px;">RT 3D VP Studio <span id="about-version" style="color:#94a3b8;font-weight:400;"></span></h2>
+    <p style="margin:0 0 10px;">RT 3D VP Studio — Copyright (C) 2026 Li Feng</p>
+    <p style="margin:0 0 10px;">本程序以 GNU Affero General Public License v3.0（AGPL-3.0-only）及附加条款发布，不提供任何担保。也可购买商业授权，免除 AGPL 义务。<br>
+      Licensed under AGPL-3.0-only with additional terms, WITHOUT ANY WARRANTY. Commercial licenses are available.</p>
+    <p style="margin:0 0 14px;">源码 / Source: <a id="about-source" href="https://github.com/RTVisual/RT_3D_VP_Studio" target="_blank" rel="noopener" style="color:#38bdf8;">github.com/RTVisual/RT_3D_VP_Studio</a><br>
+      许可 / License: LICENSE · NOTICE · ADDITIONAL_TERMS.md · COMMERCIAL.md</p>
+    <form method="dialog" style="margin:0;text-align:right;"><button type="submit" class="vp-layout-btn" style="height:26px;padding:0 14px;white-space:nowrap;">关闭 Close</button></form>
+  </dialog>
+  <script>
+    // 0.9.0: in the standalone studio, About lives in the studio's menu and the UI follows its language
+    if (new URLSearchParams(location.search).has('standalone')) {
+      document.getElementById('btn-about').style.display = 'none';
+    }
+    // 0.9.0: language from localStorage rtvp_lang (standalone: the studio menu; ComfyUI: its Comfy.Locale setting)
+    import('./js/i18n.js?v=0.9.0&r=6').then((m) => m.installI18n(window));
+    document.getElementById('btn-about').addEventListener('click', () => {
+      document.getElementById('about-version').textContent = document.querySelector('.brand-subtitle')?.textContent || '';
+      document.getElementById('about-dialog').showModal();
+    });
+  </script>
+</body>
+</html>

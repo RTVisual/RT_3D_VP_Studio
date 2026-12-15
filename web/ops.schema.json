@@ -1,0 +1,537 @@
+{
+  "schema": "rt-ops/1",
+  "version": "0.9.0",
+  "description": "Single source of truth for RT 3D VP Studio agent ops. Used by mcp_server.py (tool schema), the studio front-end (validation) and tools/gen_agent_reference.py (AGENT_REFERENCE.md tables).",
+  "common_params": {
+    "action": {"type": "string", "desc": "op name (aliases: op, type)"},
+    "node_id": {"type": "string", "desc": "target 3D Stage node (request level)"}
+  },
+  "ops": {
+    "clear_scene": {
+      "aliases": ["reset_scene"], "target": "stage",
+      "desc": "Remove all top-level objects (grid_default always kept).",
+      "params": {"keep_cameras": {"type": "boolean", "default": true, "desc": "false also removes cameras and all shots"}}
+    },
+    "set_timeline": {
+      "target": "stage", "desc": "The stage's own time range (= the playback bar start / end frame inputs, saved in the project), fps, resolution, playhead. An upstream ComfyUI time date wins: then start/end/fps are skipped (skipped_range + reason).",
+      "params": {
+        "start_frame": {"type": "integer"}, "end_frame": {"type": "integer"},
+        "total_frames": {"type": "integer", "desc": "alias of end_frame"}, "fps": {"type": "integer"},
+        "current_frame": {"type": "integer"}, "width": {"type": "integer", "desc": "needs height too"},
+        "height": {"type": "integer", "desc": "needs width too"}, "playing": {"type": "boolean"}
+      }
+    },
+    "undo": {
+      "aliases": [], "target": "stage", "desc": "Undo the last N stage edits (each agent batch is one step). Restores the scene only: viewport layout, pane views / cameras, orbit view and playhead stay as they are.",
+      "params": {"steps": {"type": "integer", "default": 1}}
+    },
+    "redo": {
+      "aliases": [], "target": "stage", "desc": "Redo N undone stage edits (scene only, like undo).",
+      "params": {"steps": {"type": "integer", "default": 1}}
+    },
+    "assign_scene_layer": {
+      "aliases": ["upsert_scene_layer"], "target": "stage", "desc": "Create/find a Scene Layer and set its members (ids, names or globs like Dune_*; globs match top-level objects only, except scene module part ids: \"shiomi_pier/world/*\"). exclusive (default true) removes them from other layers; mode replace|add. The nearest layered record wins: a module part in Layer2 below a module in Layer1 is Layer2 (visibility and mask colour).",
+      "params": {"layer": {"type": "string", "required": true}, "objects": {"type": "array"}, "match": {"type": "array"},
+                 "exclusive": {"type": "boolean", "default": true}, "mode": {"type": "string", "enum": ["replace", "add"]},
+                 "create": {"type": "boolean", "default": true}, "color": {"type": "string"}, "enabled": {"type": "boolean"}}
+    },
+    "set_studio_lighting": {
+      "target": "stage", "desc": "Studio fill lighting.",
+      "params": {"enabled": {"type": "boolean", "default": true}, "intensity": {"type": "number"}}
+    },
+    "set_viewport": {
+      "target": "stage", "desc": "Viewport layout and per-pane view / pass.",
+      "params": {
+        "layout": {"type": "string", "enum": ["single", "split-h", "split-v", "tri", "quad", "close"]},
+        "pane_views": {"type": "array", "desc": "orbit|camera|top|bottom|left|right|front|back (director = camera). camera:<camera id or name> gives that pane its own camera; each camera pane keeps its camera until changed. Result pane_views shows what each pane shows."},
+        "pane_pass_modes": {"type": "array", "desc": "shaded|color|graybox|depth|normal|checker|wireframe|mask per pane"},
+        "display_mode": {"type": "string", "desc": "applies to every pane unless pane_pass_modes is given"},
+        "fx": {"type": "object", "desc": "0.8.5 成片预览 in camera panes: {enabled, follow (0.8.7, default true: show the final render quality — colour, exposure, post chain, LUT, AO; result fx_status), ao (bool), lut (key|file:<path>|none; manual, used when follow is false)}; viewport only, renders unaffected; WebGL and WebGPU pages (WebGPU: the render look itself, webgpu_look.js)"}
+      }
+    },
+    "add_object": {
+      "aliases": ["update_object", "upsert_object"], "target": "stage", "desc": "add_object always creates; update_object only modifies (skips if not found); upsert_object modifies or creates.",
+      "params": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "object_type": {"type": "string", "desc": "cube|sphere|cylinder|triangle|plane (Grid: flat 5x5 m at the origin; aliases floor|ground)|null|character|light_point|light_spot|light_sun|light_ambient|light_hemisphere (0.8.3)|particles (0.8.5, see add_particles)|blockout_* (aliases: shape, primitive)"},
+        "groundColor": {"type": "string", "desc": "light_hemisphere: colour from below (0.8.3)"},
+        "decay": {"type": "number", "desc": "point / spot falloff exponent (physical-lights projects; 0.8.3)"},
+        "shadow": {"type": "object", "desc": "light shadow settings when created (0.8.3): {bias, normalBias, radius, mapSize: [w, h], camera: {left, right, top, bottom, near, far}}"},
+        "shape": {"type": "string"},
+        "primitive": {"type": "string"},
+        "pos": {"type": "array"},
+        "rot": {"type": "array", "desc": "degrees, YXZ"},
+        "scale": {"type": "array"},
+        "color": {"type": "string"},
+        "overrideHierarchyColor": {"type": "boolean"},
+        "prompt": {"type": "string", "desc": "object description for regional prompts / Shot Spec (v0.7.1)"},
+        "material": {"type": "string|object", "desc": "material preset (sand|rock|...|glass|emissive|none) or {preset, roughness, metalness, emissive, emissive_intensity, opacity} (0.8.2)"},
+        "target_height": {"type": "number", "desc": "scale the object to this real height in metres (v0.7.1)"},
+        "normalize_units": {"type": "boolean", "default": true, "desc": "auto-detect cm/mm/inch exports of external models (v0.7.1)"},
+        "size": {"type": "number|array", "desc": "number = uniform size; array = [w, h, d] (cube) / [width X, length Z] (plane, default [5,5])"},
+        "radius": {"type": "number"},
+        "height": {"type": "number"},
+        "segments": {"type": "integer"},
+        "divisions": {"type": "integer"},
+        "modelFile": {"type": "string", "desc": "path under ComfyUI/input, e.g. 3d_assets/car.glb"},
+        "modelUrl": {"type": "string"},
+        "fileName": {"type": "string"},
+        "activeClipIndex": {"type": "integer"},
+        "animSpeed": {"type": "number"},
+        "allow_tilt": {"type": "boolean"},
+        "lightType": {"type": "string"},
+        "intensity": {"type": "number"},
+        "distance": {"type": "number"},
+        "angle": {"type": "number", "desc": "> pi = degrees, else radians"},
+        "penumbra": {"type": "number"},
+        "castShadow": {"type": "boolean"},
+        "enabled": {"type": "boolean"},
+        "look_at": {"type": "array"},
+        "target": {"type": "string"},
+        "keyframes": {"type": "object"},
+        "autoCenter": {"type": "boolean", "desc": "3DGS/PLY: recentre the cloud (default true; false for Camera Solver point clouds, which are auto-detected)"},
+        "flipY": {"type": "boolean", "desc": "3DGS/PLY: flip Y/Z (COLMAP convention)"},
+        "splatScale": {"type": "number", "desc": "3DGS/PLY: splat size multiplier"},
+        "splatMode": {"type": "string", "enum": ["scene", "background"]},
+        "opacity": {"type": "number"},
+        "cropRadius": {"type": "number"}
+      }
+    },
+    "normalize_scale": {
+      "target": "stage", "desc": "Bring an object to real-world metres (v0.7.1).",
+      "params": {"target": {"type": "string", "required": true}, "id": {"type": "string"}, "name": {"type": "string"},
+                 "target_height": {"type": "number"}, "auto_units": {"type": "boolean", "default": true}}
+    },
+    "delete_object": {
+      "aliases": ["remove_object"], "target": "stage", "desc": "Delete an object (grid_default protected).",
+      "params": {"id": {"type": "string"}, "name": {"type": "string"}, "target": {"type": "string"}}
+    },
+    "add_camera": {
+      "aliases": ["update_camera", "upsert_camera"], "target": "stage",
+      "desc": "add_camera / upsert_camera modify an existing camera with the same id/name or create one; update_camera skips if not found.",
+      "params": {
+        "id": {"type": "string"}, "name": {"type": "string"}, "camera": {"type": "string"},
+        "pos": {"type": "array"}, "rot": {"type": "array"}, "look_at": {"type": "array"},
+        "target": {"type": "string"}, "targetObjectId": {"type": "string"}, "targetObjectName": {"type": "string"},
+        "fov": {"type": "number"}, "focalLengthMm": {"type": "number"}, "far": {"type": "number"}, "near": {"type": "number", "desc": "0.8.7: near clip plane in metres (default 0.5; set it for cameras inside vehicles / rooms)"},
+        "color": {"type": "string"}, "aimMode": {"type": "string", "enum": ["free", "look_at"]},
+        "targetAnchor": {"type": "string"}, "focusDistance": {"type": "number"}, "autoFocusTarget": {"type": "boolean"},
+        "dutchAngle": {"type": "number"}, "hudGuideMode": {"type": "string"},
+        "keyframes": {"type": "object"}, "create_shot": {"type": "boolean", "default": true}, "make_active": {"type": "boolean", "default": true}
+      }
+    },
+    "add_curve": {
+      "aliases": ["update_curve", "upsert_curve"], "target": "stage",
+      "desc": "Existing curves change only the passed fields; update_curve skips if not found.",
+      "params": {
+        "curveId": {"type": "string"}, "id": {"type": "string"}, "name": {"type": "string"}, "color": {"type": "string"},
+        "controlPoints": {"type": "array"}, "points": {"type": "array"}, "closed": {"type": "boolean"},
+        "tension": {"type": "number"}, "startFrame": {"type": "integer"}, "endFrame": {"type": "integer"},
+        "startPct": {"type": "number"}, "endPct": {"type": "number"}, "reverse": {"type": "boolean"},
+        "facePath": {"type": "boolean"}, "pathRotation": {"type": "number"},
+        "pos": {"type": "array"}, "rot": {"type": "array"}, "scale": {"type": "array"},
+        "bindTarget": {"type": "string"}, "target": {"type": "string"}, "targetCameraId": {"type": "string"}, "targetObjectId": {"type": "string"}
+      }
+    },
+    "bind_curve": {
+      "target": "stage", "desc": "Bind a path curve to a camera or object.",
+      "params": {"curveId": {"type": "string"}, "curve": {"type": "string"}, "id": {"type": "string"},
+                 "target": {"type": "string"}, "bindTarget": {"type": "string"}, "camera": {"type": "string"}, "object": {"type": "string"}}
+    },
+    "set_keyframes": {
+      "aliases": ["add_keyframe"], "target": "stage",
+      "desc": "keyframes={prop:[...]} replaces whole tracks; frame + pos/rot/scale/fov inserts one key.",
+      "params": {"target": {"type": "string"}, "id": {"type": "string"}, "name": {"type": "string"},
+                 "keyframes": {"type": "object"}, "frame": {"type": "integer"}, "pos": {"type": "array"}, "rot": {"type": "array"},
+                 "scale": {"type": "array"}, "fov": {"type": "number"}, "interpolation": {"type": "string", "enum": ["smooth", "linear", "bezier"]}}
+    },
+    "add_shot": {
+      "aliases": ["update_shot", "set_shots"], "target": "stage",
+      "desc": "Existing shots change only the passed fields; update_shot skips if not found; set_shots replaces all non-upstream shots by default. 0.8.5 Shot Edit tracks (one panel, one track per camera): each camera has ONE main track; another shot of the same camera becomes a segment of that track and must not overlap its segments (else skipped with a reason) — give consecutive ranges (0-48, 48-96). Extra tracks of a camera come only from importFromCamera (Imp Cam, a baked copy; the source camera is untouched). A name matches a shot of the given camera only. update_shot with rebake:true re-bakes an Imp Cam track from its source. Omit easeIn/easeOut unless wanted (both false removes the ease).",
+      "params": {
+        "shots": {"type": "array", "desc": "set_shots only"}, "replace": {"type": "boolean", "default": true, "desc": "set_shots only"},
+        "id": {"type": "string"}, "name": {"type": "string"}, "camera": {"type": "string"}, "cameraId": {"type": "string"}, "cameraName": {"type": "string"},
+        "start": {"type": "integer"}, "end": {"type": "integer"}, "enabled": {"type": "boolean"},
+        "easeIn": {"type": "boolean", "desc": "ease in (a time remap, shown as E); omit when not wanted — false on both removes it"}, "easeOut": {"type": "boolean"}, "easeInEndPct": {"type": "number"}, "easeOutStartPct": {"type": "number"},
+        "scaleConfig": {"type": "object"}, "cameraControl": {"type": "object"}, "appliedPorts": {"type": "array"},
+        "importFromCamera": {"type": "string"}, "importMode": {"type": "string", "enum": ["override", "delta"]},
+        "reuseDefaultSlot": {"type": "boolean", "default": true},
+        "rebake": {"type": "boolean", "desc": "update_shot on an Imp Cam track: re-bake it from the source camera's current motion"}
+      }
+    },
+    "clear_shots": {"target": "stage", "desc": "Remove every shot (including upstream ones).", "params": {}},
+    "capture_preview": {
+      "target": "stage", "desc": "Offscreen preview PNGs saved to output/rt_vp_live_preview/.",
+      "params": {"camera": {"type": "string"}, "shot": {"type": "string"}, "frame": {"type": "integer"},
+                 "passes": {"type": "array", "desc": "shader|color|depth|normal|pose|skeleton"}, "width": {"type": "integer"}, "height": {"type": "integer"},
+                 "quality": {"type": "object|boolean", "desc": "0.8.3: shade the shader pass with this final quality (as rt_render_shot); true = the project's render_profile quality"}}
+    },
+    "set_shot_motion": {
+      "aliases": [], "target": "stage", "desc": "Camera motion for a shot without a ComfyUI Camera Control node (0.8.2): the same motion scripts, embedded as port studio_motion; renders the same in both hosts. motion none removes it.",
+      "params": {"shot": {"type": "string", "desc": "shot id or name"}, "camera": {"type": "string", "desc": "camera id or name (its selected or first shot)"},
+                 "motion": {"type": "string", "desc": "dolly_in|dolly_out|orbit|pan_left|pan_right|pedestal|tilt_up|tilt_down|follow|hitchcock|shake|handheld_breath|impact_shake|pov_head|wide_to_closeup|medium_to_closeup|ots_left_to_right|low_to_eye_orbit|none"},
+                 "strength": {"type": "number", "default": 1}, "speed": {"type": "number", "default": 1},
+                 "target": {"type": "string", "desc": "object id or name (default: the camera's look-at target)"},
+                 "start": {"type": "integer"}, "end": {"type": "integer"}, "override": {"type": "boolean", "desc": "replace the camera's own motion instead of adding to it"}}
+    },
+    "set_material": {
+      "aliases": [], "target": "stage", "desc": "Material preset / values for objects (0.8.2): ids or match (part of id / name). Beauty pass only; colour stays the object's color.",
+      "params": {
+        "ids": {"type": "array"},
+        "id": {"type": "string"},
+        "match": {"type": "string", "desc": "every object whose id or name contains this"},
+        "preset": {"type": "string", "desc": "sand|rock|concrete|wood|fabric|plastic|rubber|painted_metal|brushed_metal|chrome|glass|emissive|reflective_floor|wet_floor (0.8.5)|car_paint|clear_glass|ceramic|velvet|leather|water (0.8.6)|none"},
+        "reflect": {"type": "object", "desc": "0.8.5 planar reflection layer on the top surface: {strength 0-1, blur 0-1}; shader pass only (floors, platforms, tables)"},
+        "roughness": {"type": "number"},
+        "metalness": {"type": "number"},
+        "emissive": {"type": "string", "desc": "self|#rrggbb"},
+        "emissive_intensity": {"type": "number"},
+        "opacity": {"type": "number"},
+        "texture": {"type": "string", "desc": "0.8.6 asset-library material: a query (\"wood floor\", \"asphalt\", \"red brick\") or id (polyhaven:textures/<id>, ambientcg:<id>) -> PBR maps, downloaded on demand (CC0)"},
+        "tile": {"type": "number", "desc": "0.8.6 metres one texture repeat covers (triplanar; default from the library, ~2)"},
+        "triplanar": {"type": "boolean", "desc": "0.8.6 world-space projection (default true: no UVs needed); false = the model's own UVs (uv_repeat)"},
+        "uv_repeat": {"type": "number"},
+        "keep_color": {"type": "boolean", "desc": "0.8.6 tint the texture with the object's colour (default: texture colour)"},
+        "normal_scale": {"type": "number"},
+        "ao_strength": {"type": "number"},
+        "clearcoat": {"type": "number", "desc": "0..1 (0.8.6 physical)"},
+        "clearcoat_roughness": {"type": "number", "desc": "0..1"},
+        "sheen": {"type": "number", "desc": "0..1 fabric sheen"},
+        "sheen_roughness": {"type": "number", "desc": "0..1"},
+        "sheen_color": {"type": "string", "desc": "#rrggbb"},
+        "transmission": {"type": "number", "desc": "0..1 see-through glass / liquid"},
+        "ior": {"type": "number", "desc": "1..2.33"},
+        "thickness": {"type": "number", "desc": "metres"},
+        "iridescence": {"type": "number", "desc": "0..1"}
+      }
+    },
+    "place_asset": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 Place a model from the shared asset library (input/3d_assets/library/rtvp): local first, then Poly Haven (realistic) / Kenney / Quaternius (stylized), CC0, downloaded on demand. Real size (Poly Haven / code models as authored, others by category or height), stands on the ground (or `on` an object), labelled into a Scene Layer (mask class). No good match -> skipped with the closest names: build it with build_model.",
+      "params": {
+        "query": {"type": "string", "desc": "English: \"pickup truck\", \"coffee mug\", \"office chair\""},
+        "asset": {"type": "string", "desc": "exact id from rt_library search (polyhaven:models/<id>, kenney:<pack>/<model>, quaternius:<pack>/<model>, code:<slug>)"},
+        "file": {"type": "string", "desc": "a model file under input/ instead"},
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "pos": {"type": "array", "desc": "[x, y, z]; y null/omitted = on the ground"},
+        "height": {"type": "number", "desc": "metres (overrides the automatic size)"},
+        "size": {"type": "number", "desc": "longest horizontal side in metres"},
+        "yaw": {"type": "number", "desc": "degrees"},
+        "rot": {"type": "array"},
+        "on": {"type": "string", "desc": "object (id / name) to stand on, e.g. a table"},
+        "label": {"type": "string", "desc": "Scene Layer / mask class (car, person, cup ...)"},
+        "prompt": {"type": "string"},
+        "style": {"type": "string", "enum": ["any", "realistic", "stylized"]},
+        "material": {"type": "string|object", "desc": "material preset or set_material-style object (with texture)"},
+        "near_side_from": {"type": "array", "desc": "[x, z] of the viewer: pos is the near side seen from there (place_from_image)"}
+      }
+    },
+    "build_model": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 Build an object from code when the library has nothing fitting (a cup, a truck, a kiosk ...). `code` is JavaScript run in an isolated worker with THREE and the parts kit (codemodel_kit.js): return a THREE.Object3D (kit.group with kit.box / cyl / lathe / extrude / tube / wheel / rock / tree ...; metres, Y up). The result is ground-centred, saved to the library (codemodels/<name>, reusable by place_asset) and placed; a 4-view preview sheet with a 1 m grid comes back as an image — check proportions and fix the code if needed. 0.8.8 backend \"sand3d\": `code` is a Python program for sand3d (s3d pre-imported; define build() returning the root part / assembly; millimetres by default, exported in metres, Z up in the program = Y up on the stage): booleans, fillets, holes, lofts, sweeps, joints and nature forms (grass, moss, trees, water, rock) in few lines; runs on the server with its own Python (RTVP_SAND3D_PYTHON or ~/.local/share/rtvp/sand3d-venv), up to 180 s; saved as codemodels/<name>/model.glb.",
+      "params": {
+        "name": {"type": "string", "required": true},
+        "code": {"type": "string", "required": true},
+        "backend": {"type": "string", "enum": ["kit", "sand3d"], "desc": "kit (default: JavaScript parts kit in a worker) | sand3d (Python program, server side)"},
+        "category": {"type": "string"},
+        "tags": {"type": "array"},
+        "seed": {"type": "integer"},
+        "id": {"type": "string"},
+        "pos": {"type": "array"},
+        "height": {"type": "number", "desc": "rescale to this height (metres)"},
+        "yaw": {"type": "number"},
+        "on": {"type": "string"},
+        "label": {"type": "string"},
+        "prompt": {"type": "string"},
+        "material": {"type": "string|object"},
+        "near_side_from": {"type": "array"},
+        "place": {"type": "boolean", "desc": "default true"},
+        "save": {"type": "boolean", "desc": "default true"}
+      }
+    },
+    "generate_terrain": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 Seeded terrain (ground): hills|mountains|valley|plains|dunes|canyon, optional river with a water surface, flat action area around flat.center (y = 0 there), slope / height colouring, library texture (triplanar). Same id = replace.",
+      "params": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "style": {"type": "string", "enum": ["hills", "mountains", "valley", "plains", "dunes", "canyon"]},
+        "size": {"type": "number|array", "desc": "[width X, depth Z] metres (default 120)"},
+        "height": {"type": "number", "desc": "relief metres"},
+        "resolution": {"type": "integer"},
+        "seed": {"type": "integer"},
+        "river": {"type": "boolean|object", "desc": "true or {points: [[x, z], ...] (default a meander along Z), width, depth, water, color, name, label}"},
+        "flat": {"type": "object|boolean", "desc": "{center: [x, z], radius} kept flat at y 0 (default radius 12% of the size); false = none"},
+        "texture": {"type": "string|boolean", "desc": "library material query (default grass / sand / rocky ground); false = colours only"},
+        "tile": {"type": "number"},
+        "label": {"type": "string"},
+        "prompt": {"type": "string"}
+      }
+    },
+    "scatter": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 Scatter many copies (instanced, one object) over the ground: kind rock|boulder|tree|pine|bush (procedural, no download) or a library model (query / asset). Seeded; keeps off steep slopes, water, `avoid` objects and keep_clear; min spacing.",
+      "params": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "kind": {"type": "string"},
+        "query": {"type": "string"},
+        "asset": {"type": "string"},
+        "count": {"type": "integer"},
+        "seed": {"type": "integer"},
+        "area": {"type": "object", "desc": "{center: [x, z], size: [w, d]}"},
+        "center": {"type": "array"},
+        "radius": {"type": "number"},
+        "on": {"type": "string|array", "desc": "ground object(s); default every ground (terrain / Grid / floors / roads)"},
+        "height": {"type": "number|array", "desc": "metres or [min, max]"},
+        "max_slope": {"type": "number"},
+        "min_spacing": {"type": "number"},
+        "avoid": {"type": "array"},
+        "avoid_distance": {"type": "number"},
+        "avoid_water": {"type": "boolean"},
+        "water_distance": {"type": "number"},
+        "keep_clear": {"type": "object", "desc": "{center: [x, z], radius}"},
+        "align_to_ground": {"type": "boolean"},
+        "random_yaw": {"type": "boolean"},
+        "yaw": {"type": "number"},
+        "variants": {"type": "integer"},
+        "color": {"type": "string"},
+        "trunk_color": {"type": "string"},
+        "roughness": {"type": "number"},
+        "flat": {"type": "number"},
+        "style": {"type": "string"},
+        "material": {"type": "string|object"},
+        "label": {"type": "string"},
+        "prompt": {"type": "string"}
+      }
+    },
+    "generate_room": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 A room: floor (library texture), walls with a door opening and window openings (+ glass), optional ceiling; separate objects with labels floor / wall / window / ceiling.",
+      "params": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "size": {"type": "array", "desc": "[width X, depth Z, height] (default [6, 5, 2.8])"},
+        "wall_thickness": {"type": "number"},
+        "door": {"type": "object|boolean", "desc": "{wall: south|north|east|west, width, height, offset} or false"},
+        "windows": {"type": "array|boolean", "desc": "[{wall, width, height, sill, offset}]"},
+        "ceiling": {"type": "boolean"},
+        "floor": {"type": "string|object|boolean", "desc": "texture query (default \"wood floor\")"},
+        "wall_color": {"type": "string"},
+        "wall_texture": {"type": "string"},
+        "pos": {"type": "array"},
+        "yaw": {"type": "number"},
+        "prompt": {"type": "string"}
+      }
+    },
+    "generate_street": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 A street along Z: road (asphalt texture, lane markings, crosswalk), sidewalks, a row of buildings on each side (windows), street lights. Objects labelled road / road marking / sidewalk / building / street light.",
+      "params": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "length": {"type": "number"},
+        "lanes": {"type": "integer"},
+        "lane_width": {"type": "number"},
+        "sidewalk": {"type": "number"},
+        "buildings": {"type": "boolean"},
+        "building_height": {"type": "number|array"},
+        "building_depth": {"type": "number"},
+        "streetlights": {"type": "boolean"},
+        "light_spacing": {"type": "number"},
+        "markings": {"type": "boolean"},
+        "crosswalk": {"type": "boolean"},
+        "road_texture": {"type": "string"},
+        "sidewalk_texture": {"type": "string"},
+        "seed": {"type": "integer"},
+        "pos": {"type": "array"},
+        "yaw": {"type": "number"},
+        "prompt": {"type": "string"}
+      }
+    },
+    "set_reference_image": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 Show a picture semi-transparent over the camera view (viewport only, never rendered; saved with the project) to match a scene to it. image = file under input/, URL or data URL; image null = remove.",
+      "params": {
+        "image": {"type": "string"},
+        "opacity": {"type": "number"},
+        "enabled": {"type": "boolean"}
+      }
+    },
+    "calibrate_camera": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 Set a camera from what a picture shows: lens (fov or focal_mm), camera height above the ground, horizon_y (where the horizon is in the picture, 0 top .. 1 bottom -> pitch), roll, yaw, x / z.",
+      "params": {
+        "camera": {"type": "string"},
+        "fov": {"type": "number"},
+        "focal_mm": {"type": "number"},
+        "height": {"type": "number"},
+        "horizon_y": {"type": "number"},
+        "pitch": {"type": "number"},
+        "roll": {"type": "number"},
+        "yaw": {"type": "number"},
+        "x": {"type": "number"},
+        "z": {"type": "number"},
+        "pos": {"type": "array"},
+        "make_active": {"type": "boolean"},
+        "clear_keyframes": {"type": "boolean", "desc": "default true: drop the camera's position / rotation / fov keyframes (a picture is one fixed view)"}
+      }
+    },
+    "place_from_image": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 Stand objects where they are in the picture: each object's bbox [x0, y0, x1, y1] (0..1, from the top left) -> ray from the calibrated camera through the bottom centre onto the ground (or `on` an object) = position; the box top gives the height. Each object is a place_asset (query / asset), build_model (code) or scatter (count + kind / query).",
+      "params": {
+        "camera": {"type": "string"},
+        "style": {"type": "string"},
+        "objects": {"type": "array", "required": true, "desc": "[{query | asset | code | kind+count, name, bbox | pos, height, yaw | facing: camera|away|left|right, on, label, prompt, material, category}]"}
+      }
+    },
+    "compare_reference": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 Render the camera and return one image: reference | render | 50% overlay, to check placement, scale, horizon and light against the picture.",
+      "params": {
+        "camera": {"type": "string"},
+        "frame": {"type": "integer"},
+        "width": {"type": "integer"}
+      }
+    },
+    "build_scene": {
+      "aliases": [], "target": "stage", "desc": "0.8.6 One scene description -> environment, ground (plane / terrain / room / street), calibrated camera, reference picture, objects (place_from_image), sun / lights, and a comparison image. The agent writes the description from the user's sentence or from looking at a picture.",
+      "params": {
+        "scene": {"type": "object", "required": true, "desc": "{environment: {preset|time|hdri, fog}, ground: {type: plane|terrain|room|street|none, ...generator params, texture}, camera: {name, fov|focal_mm, height, horizon_y, roll, yaw}, reference: {image, opacity}, objects: [...as place_from_image], lights: {sun: {azimuth, elevation, intensity, color}, extra: [...]}, style, compare}"}
+      }
+    },
+    "add_particles": {
+      "aliases": ["update_particles"], "target": "stage", "desc": "0.8.5 particle effect (three.quarks), upsert by id / name; update_particles only modifies. Deterministic (seeded, fixed sub-steps): frame N always looks the same. Shader pass only, plus the mask pass with mask:true; never in depth / normal; not path-traced.",
+      "params": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "preset": {"type": "string", "enum": ["fire", "smoke", "dust", "sparks", "embers", "rain", "snow", "mist"]},
+        "pos": {"type": "array", "desc": "emitter position (rain / snow: put it above the scene, e.g. y 6)"},
+        "rate": {"type": "number", "desc": "emission multiplier (default 1)"},
+        "size": {"type": "number", "desc": "particle size multiplier"},
+        "speed": {"type": "number", "desc": "speed multiplier"},
+        "area": {"type": "number", "desc": "rain / snow / dust / mist: emitter width in metres"},
+        "wind": {"type": "array", "desc": "[x, y, z] constant force (m/s²)"},
+        "seed": {"type": "integer"},
+        "prewarm": {"type": "number", "desc": "seconds already running at frame 0 (default 3 for continuous effects)"},
+        "light": {"type": "boolean", "desc": "fire: flickering point light (default on)"},
+        "particle_color": {"type": "string", "desc": "#rrggbb tint"},
+        "mask": {"type": "boolean", "desc": "also in the mask pass (in this object's mask colour)"}
+      }
+    },
+    "add_scene_module": {
+      "aliases": ["update_scene_module"], "target": "stage", "desc": "0.8.7 (prototype) scene module: standard three.js code (an ES module under input/3d_assets/scenes/, importing 'three' / 'three/addons/') runs as-is in the stage, no conversion. The stage owns the clock: the module's update(ctx) gets ctx.t / ctx.frame for exactly the frame shown or rendered; Math.random is seeded. The record's own transform / keyframes move the whole module. Upsert by id / name; update_scene_module only modifies (params / seed / src reload the module, overrides do not). Returns the module's named object tree. Every node of the module's tree is also a stage record (type module_part, id \"<module id>/<path>\"): select it, put it in a Scene Layer (assign_scene_layer), it gets its own colour in the color pass and its layer's colour in the mask pass. Parts are never saved themselves: edits (inspector, gizmo, delete = hide) become overrides. params.interactive = true: the module keeps its page's keyboard / mouse controls (state goes on while played; not reproducible in renders); its Q W E R A keys are Shift + key in the studio. WebGPU renders: a module may export post(ctx, {scenePass, color, depth, camera, renderer}) returning a vec4 node or {node, frame(camera, renderer), colorTransform: false} to run its page's own post chain (screen-space passes, its tone map / grade); colorTransform false skips render_profile.quality color / post.",
+      "params": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "src": {"type": "string", "desc": "path below input/3d_assets/scenes/, e.g. golden_valley/scene.js; 0.8.8 built-in modules (plugin scenes/, a copy under input wins): ocean/scene.js (three.js Water + Sky: params size, water_color, distortion, wave_scale, speed, sun_elevation, sun_azimuth, sky, turbidity ...), lensflare/scene.js (a point light with a lens flare: color, intensity, glow_size, ghosts), clouds/scene.js (ray-marched cloud volume, WebGL: size [x,y,z] m, color, threshold, opacity, range, steps, noise_scale, drift)"},
+        "params": {"type": "object", "desc": "module parameters (merged over the module's defaults and earlier values)"},
+        "seed": {"type": "integer"},
+        "overrides": {"type": "object", "desc": "{\"<child>/<grandchild>\": {position, rotation (deg), scale, visible, \"material.color\": \"#hex\", \"material.roughness\": 0.4, ...}} by object path below the module root (a node's name when no sibling shares it, else \"<name or type>#<n>\", e.g. world/Group#3/Mesh#0 — describe_scene_module lists the ids); applied after every update, so they win over the code; merged per path, null removes a path"},
+        "pos": {"type": "array"},
+        "rot": {"type": "array"},
+        "scale": {"type": "array"},
+        "reload": {"type": "boolean", "desc": "re-import the module file and the files it imports (after editing any of them)"}
+      }
+    },
+    "describe_scene_module": {
+      "aliases": [], "target": "stage", "desc": "0.8.7 (prototype) a scene module's params, defaults, errors, cameras, part count and object tree; every node has its part id (\"<module id>/<path>\", usable in assign_scene_layer; the path without the module id is the overrides key).",
+      "params": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "depth": {"type": "integer", "desc": "tree depth (default 4)"}
+      }
+    },
+    "bake_module_camera": {
+      "aliases": [], "target": "stage", "desc": "0.8.7 a scene module's own camera (moved by its code, e.g. a page's cameraman) as linear position / rotation (YXZ) / fov keys of a stage camera, one per frame: the module is stepped through start..end. upsert_camera the stage camera first; re-running replaces those keys.",
+      "params": {
+        "module": {"type": "string", "desc": "scene module id / name"},
+        "camera": {"type": "string", "desc": "stage camera id / name"},
+        "part": {"type": "string", "desc": "the camera's path below the module (describe_scene_module); default its first camera"},
+        "start": {"type": "integer", "desc": "first frame (default 0)"},
+        "end": {"type": "integer", "desc": "last frame (default the project's last)"}
+      }
+    },
+    "bake_module_audio": {
+      "aliases": [], "target": "stage", "desc": "0.8.7 a scene module's own sound as a stage audio track (set_audio): the module (one that exports audio: {record, render}) is stepped through start..end, its records rendered offline to input/3d_assets/<module id>_audio.wav, placed at start. Same track name = replaced, so re-running updates it.",
+      "params": {
+        "module": {"type": "string", "desc": "scene module id / name"},
+        "start": {"type": "integer", "desc": "first frame (default 0)"},
+        "end": {"type": "integer", "desc": "last frame (default the project's last)"},
+        "name": {"type": "string", "desc": "track name (default the module's name)"}
+      }
+    },
+    "simulate_crowd": {
+      "aliases": [], "target": "stage", "desc": "0.8.5 crowd / group motion: steering (path following, arrive, separation, obstacle avoidance, wander, flocking) simulated with a fixed step and seed, baked into position / rotation keyframes. Re-running replaces only keys an earlier run baked; clear:true removes them. Characters get their walk clip speed matched.",
+      "params": {
+        "objects": {"type": "array", "desc": "ids / names"},
+        "match": {"type": "string", "desc": "every object whose name contains this"},
+        "mode": {"type": "string", "enum": ["follow_path", "goto", "wander", "flock"]},
+        "curve": {"type": "string", "desc": "path curve id / name (follow_path)"},
+        "path": {"type": "array", "desc": "[[x,y,z], ...] instead of a curve"},
+        "target": {"desc": "goto: [x,y,z] or an object id / name"},
+        "start": {"type": "integer"},
+        "end": {"type": "integer"},
+        "speed": {"type": "number", "desc": "m/s (default 1.4 walking, 2 flock)"},
+        "speed_jitter": {"type": "number", "desc": "0-0.9 per-agent speed variation (default 0.15)"},
+        "separation": {"type": "number", "desc": "extra gap between agents in metres (default 0.4)"},
+        "spread": {"type": "number", "desc": "follow_path: lane width across the path (default 1.5 m)"},
+        "stagger": {"type": "number", "desc": "frames between agents starting"},
+        "obstacles": {"desc": "true (default: other objects in the scene) | false | [{pos, radius}] extra"},
+        "face": {"type": "boolean", "desc": "turn to the walking direction (default true)"},
+        "yaw_offset": {"type": "number", "desc": "degrees, for models not facing +Z"},
+        "keep_y": {"type": "boolean", "desc": "false: follow the path height"},
+        "seed": {"type": "integer"},
+        "match_anim": {"type": "boolean", "desc": "characters: walk clip speed = average speed / walk_speed (default true)"},
+        "walk_speed": {"type": "number", "desc": "m/s the walk clip is made for (default 1.4)"},
+        "tolerance": {"type": "number", "desc": "key reduction tolerance in metres (default 0.02)"},
+        "clear": {"type": "boolean", "desc": "remove the baked keys"}
+      }
+    },
+    "list_assets": {
+      "aliases": [], "target": "stage", "desc": "Built-in blockout scenes / scale references and material presets (0.8.2; MCP rt_list_assets adds the files in input/3d_assets).",
+      "params": {}
+    },
+    "set_environment": {
+      "aliases": [], "target": "stage", "desc": "Scene environment (0.8.2): background / procedural sky / environment light / fog. Absent = the studio look. Beauty (shader) pass only; data passes unchanged.",
+      "params": {
+        "preset": {"type": "string", "desc": "studio|day|dusk|overcast|night (fills everything); 0.8.8 custom = back to the last non-preset environment (an imported scene's, an HDRI, hand-tuned), kept in the scene as environment_custom while presets are tried"},
+        "background": {"type": "string", "desc": "studio|color|sky|image"},
+        "color": {"type": "string", "desc": "#rrggbb for background color"},
+        "sky": {"type": "object", "desc": "{preset: day|dusk|overcast|night, elevation, azimuth, sun_from_light: true}"},
+        "image": {"type": "string", "desc": "equirectangular JPG/PNG under input/ (background image)"},
+        "lighting": {"type": "number", "desc": "environment light on PBR materials 0..3 (sky / image; up to 50 for light_image)"},
+        "light_image": {"type": "string", "desc": "0.8.3: equirectangular image under input/ used only as environment light (background unchanged)"},
+        "background_intensity": {"type": "number", "desc": "0.8.3: gain of a sky / image background (HDR skies stored as 8-bit images)"},
+        "fog": {"type": "object", "desc": "{mode: studio|none|exp2|linear, color: auto|#rrggbb, density, near, far, height: {base, top, top_amount} | null}. height (0.8.8, WebGL): fog amount x1 at or below world y base (the horizon), linear to x top_amount (0..1, default 0.1) at y top. top: a world y, raised to base when lower, or \"auto\" (default) = the highest visible fogged geometry, re-measured every frame. Scales each surface point by its own height, not along the view ray: looking down from high up, low ground still gets the full fog. Fields merge, so {fog: {height: {...}}} keeps the rest"},
+        "hdri": {"type": "string", "desc": "0.8.6 asset-library HDRI: query (\"sunset\", \"overcast field\", \"studio\") or id (polyhaven:hdris/<id>) -> background + environment light"},
+        "hdri_background": {"type": "boolean", "desc": "0.8.6 false = HDRI only lights the scene; the background stays as set"}
+      }
+    },
+    "set_audio": {
+      "aliases": [], "target": "stage", "desc": "0.8.7: the stage's soundtrack (scene audio_tracks): audio files under input/ placed at a stage frame. ComfyUI's 3D Stage mixes them into its audio_out (AUDIO, the stage's frame range) for Save Audio / video nodes.",
+      "params": {"tracks": {"type": "array", "desc": "[{name, file (path under input/), start (stage frame, default 0)}]; replaces the list, [] clears"},
+                 "append": {"type": "boolean", "desc": "add to the list instead of replacing it"}}
+    },
+    "set_render_profile": {
+      "aliases": [], "target": "stage", "desc": "0.8.3: the project's render profile, merged (a key set to null removes it; reset:true clears). lighting legacy (the stage's r128 look, default) | standard (0.8.7, stock three.js) | physical (three.js r155+ units and falloff, as modern three.js scenes); three r186 | r187 | r188dev (0.8.7 dev build, opt-in) pins the build; quality is the default final quality of every render and of capture_preview quality:true (e.g. a post chain {post:{...}}). lighting / three restart the studio editor after the command and are passed to headless renders.",
+      "params": {"lighting": {"type": "string", "enum": ["legacy", "physical", "standard"], "desc": "standard (0.8.7) = stock three.js: colour management on, sRGB output, physical lights, no studio fog — for scene modules / standard three.js scenes"}, "renderer": {"type": "string", "enum": ["webgl", "webgpu"], "desc": "0.8.7: webgpu = three.js WebGPURenderer (TSL / node materials, compute); always lighting standard. Restarts the editor. 0.8.9: Gaussian splats draw on both (webgl: Spark, webgpu: Radix); on webgpu their soft edges / overlaps blend in linear light and look slightly brighter than on webgl (which matches how 3DGS captures were trained)"}, "three": {"type": "string", "enum": ["r186", "r187", "r188dev"], "desc": "r187 = default; r186 = fallback; r188dev (0.8.7) = three.js dev build f517b2b, opt-in (post-r187 TSL such as lightMapNode / receivedShadowNode)"},
+                 "quality": {"type": "object"}, "source": {"type": "object", "desc": "where the profile came from (importer)"}, "reset": {"type": "boolean"}}
+    },
+    "configure_shots_out": {
+      "aliases": ["set_shots_out"], "target": "graph", "desc": "Configure 🎬Shots out node(s).",
+      "params": {"camera": {"type": "string"}, "shot": {"type": "string"}, "frame": {"type": "integer"}, "passes": {"type": "array", "desc": "pass names or {pass:\"object mask\", layer, tolerance}"},
+                 "groups": {"type": "array"}, "high_quality": {"type": "boolean"}, "target_model": {"type": "string"},
+                 "shots_out_node_id": {"type": "string"},
+                 "archive": {"type": "boolean", "desc": "also write each camera group's outputs into its shot folder output/rtvp/<project>/<camera>/comfy/ (compare.html)"},
+                 "quality": {"type": "string|object", "desc": "beauty-pass settings: preset draft|high|cinema|film|pathtrace or a quality object (as rt_render_shot; 0.8.5 lut: kodak2383, portra400, teal_orange, ... see AGENT_REFERENCE; 0.8.7 file:<path under input/3d_assets> = a .cube / .3dl). Single-camera form: that camera; with `groups`: default for groups without their own groups[].quality"}}
+    },
+    "add_graph_node": {
+      "target": "graph", "desc": "Create (or reuse by alias) a ComfyUI node.",
+      "params": {"type": {"type": "string", "required": true}, "node_type": {"type": "string"}, "alias": {"type": "string"}, "title": {"type": "string"},
+                 "pos": {"type": "array"}, "widgets": {"type": "object"}, "cc_config": {"type": "object"}}
+    },
+    "connect_graph_nodes": {
+      "aliases": ["connect_graph"], "target": "graph", "desc": "Link two node slots (ids, aliases, titles, or 'stage').",
+      "params": {"from": {"type": "string", "required": true}, "to": {"type": "string", "required": true},
+                 "from_output": {"type": "string"}, "to_input": {"type": "string"}, "create_input": {"type": "boolean"}, "input_type": {"type": "string"}}
+    },
+    "focus_node": {"aliases": ["show_node"], "target": "graph", "desc": "Show one node on its own in the ComfyUI canvas at 100% zoom (zoom adjustable), centred and selected. node = id, alias, title or type (fuzzy).",
+      "params": {"node": {"type": "string"}, "node_id": {"type": "string"}, "title": {"type": "string"}, "type": {"type": "string"}, "zoom": {"type": "number", "desc": "fixed zoom (1 = 100%); disables fit"}, "fit": {"type": "boolean", "default": false, "desc": "opt-in: scale the node to fill the visible canvas"}}},
+    "list_graph_nodes": {"target": "graph", "desc": "List graph nodes, links and simple widget values.", "params": {"types": {"type": "array"}}},
+    "queue_comfy_workflow": {"aliases": ["run_workflow", "queue_prompt"], "target": "graph", "desc": "Queue the whole workflow after the batch.", "params": {}}
+  }
+}

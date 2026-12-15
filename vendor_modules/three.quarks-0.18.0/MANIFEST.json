@@ -1,0 +1,13 @@
+{
+ "package": "three.quarks",
+ "version": "0.18.0",
+ "tarball": "https://registry.npmjs.org/three.quarks/-/three.quarks-0.18.0.tgz",
+ "integrity": "sha512-Pp7TUHyIA6esrV/YVDma5dLn1lfGNd8rGW2usk9lRNZ7kRTT9aUlfVulwYhlHwHgwEWNL3ONQULK5XeMfTthHA==",
+ "license": "MIT",
+ "note": "three.quarks particle / VFX engine (0.8.5: particles objects, web/js/particles.js); peer three >= 0.182",
+ "files": {
+  "dist/three.quarks.esm.js": "f7c1171583c3f3609324572b09c4ab2f7b9969590abc4666cda5227f9701abf0",
+  "LICENSE": "a5475475eea369815620d571431d6293996ee2492c02c41f0c47596f6fbcd4dd"
+ },
+ "patched": {}
+}

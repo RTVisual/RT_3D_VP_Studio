@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Agent channel checks (0.8.2): compact stage views (rt_vp/agent_view.py) and host routing (rt_vp/agent_route.py).
+
+Starts its own studio (`rtvp.py serve` on golden g1, ~150 objects, in a temporary data folder) and opens the studio page
+in headless Chrome as the editor, then talks to it through mcp_server.py over stdio:
+
+  views     rt_inspect_stage summary is small and complete (counts), query / ids narrow it, detail=full still works;
+            rt_apply_stage_ops echoes only the touched objects; rt_capture_preview returns files + an inline image
+  routing   studio with a page open is called first; without one ComfyUI first (needs --comfy); pinning; studio-only
+            routes and job lookups fall through to the other host
+
+    venv/bin/python custom_nodes/RT_3D_VP_Studio/tests/agent/agent_check.py [--comfy http://127.0.0.1:8191]
+"""
+import argparse
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PLUGIN = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, PLUGIN)
+RESULTS = []
+
+
+def check(name, ok, detail=""):
+    RESULTS.append(bool(ok))
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f"  {detail}" if detail else ""), flush=True)
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+def get(url, timeout=5):
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+class Mcp:
+    def __init__(self, env):
+        self.p = subprocess.Popen([sys.executable, os.path.join(PLUGIN, "mcp_server.py")], stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, text=True, env=env)
+        self.n = 0
+
+    def tool(self, name, **args):
+        self.n += 1
+        self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.n, "method": "tools/call",
+                                       "params": {"name": name, "arguments": args}}) + "\n")
+        self.p.stdin.flush()
+        while True:
+            m = json.loads(self.p.stdout.readline())
+            if m.get("id") == self.n:
+                break
+        blocks = m["result"]["content"]
+        txt = blocks[0]["text"]
+        return json.loads(txt), len(txt.encode("utf-8")), sum(len(b["data"]) for b in blocks if b.get("type") == "image")
+
+    def close(self):
+        self.p.terminate()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--comfy", help="a running ComfyUI with this plugin, for the two-host routing checks")
+    a = ap.parse_args()
+    from rt_vp import headless
+    from rt_vp.agent_route import Router, job_found, not_404
+    chrome = headless.find_chrome()
+    if not chrome:
+        check("chrome found", False, "no Chrome / Chromium")
+        sys.exit(1)
+    tmp = tempfile.mkdtemp(prefix="rtvp_agent_check_")
+    os.makedirs(os.path.join(tmp, "data", "input"), exist_ok=True)
+    port = free_port()
+    studio = f"http://127.0.0.1:{port}"
+    scene = os.path.join(PLUGIN, "tests", "regress", "golden", "g1_primitives_lights", "scene.json")
+    srv = subprocess.Popen([sys.executable, os.path.join(PLUGIN, "rtvp.py"), "--data-dir", os.path.join(tmp, "data"),
+                            "serve", scene, "--port", str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    browser = None
+    mcp = None
+    try:
+        for _ in range(60):
+            try:
+                get(studio + "/rt_3d_vp/standalone/info", 1)
+                break
+            except Exception:
+                time.sleep(0.5)
+        mode = "gpu"
+        browser = subprocess.Popen([chrome, "--headless=new", "--no-first-run", "--no-default-browser-check",
+                                    "--disable-extensions", "--mute-audio", "--window-size=1600,900",
+                                    f"--user-data-dir={os.path.join(tmp, 'chrome')}", "--remote-debugging-port=0",
+                                    "--disable-background-timer-throttling", "--disable-renderer-backgrounding"]
+                                   + headless._gl_flags(mode) + [studio + "/studio"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=headless._gl_env(mode))
+        n_objs = 0
+        for _ in range(90):
+            try:
+                st = get(studio + "/rt_3d_vp/live_state?detail=summary", 5)
+                n_objs = ((st.get("stage") or {}).get("counts") or {}).get("objects", 0)
+                if n_objs > 100:
+                    break
+            except Exception:
+                pass
+            time.sleep(1)
+        check("studio page connected with the scene", n_objs > 100, f"{n_objs} objects")
+
+        env = {k: v for k, v in os.environ.items() if k not in ("COMFYUI_URL", "RTVP_MCP_TARGET")}
+        env["RT_VP_STANDALONE_URL"] = studio
+        mcp = Mcp(env)
+        d, size, _ = mcp.tool("rt_inspect_stage")
+        cnt = (d.get("stage") or {}).get("counts") or {}
+        check("inspect summary: complete counts, under 20 KB", size < 20000 and cnt.get("objects") == n_objs,
+              f"{size} bytes, {cnt.get('objects')} objects, host {d.get('_host')}")
+        f, fsize, _ = mcp.tool("rt_inspect_stage", detail="full")
+        check("inspect detail=full still returns everything", fsize > 3 * size and f["stage"].get("color_pass_map"), f"{fsize} bytes")
+        first = next((o for o in d["stage"]["objects"] if o.get("type") not in ("grid", "plane")), {})
+        q, _, _ = mcp.tool("rt_inspect_stage", query=first.get("id", "")[:6])
+        check("query narrows the rows", 0 < len(q["stage"]["objects"]) < len(d["stage"]["objects"]), f"{len(q['stage']['objects'])} rows")
+        i, _, _ = mcp.tool("rt_inspect_stage", ids=[first.get("id")])
+        check("ids -> full row in details", [x.get("id") for x in i["stage"].get("details", [])] == [first.get("id")])
+        r, rsize, _ = mcp.tool("rt_apply_stage_ops", ops=[{"action": "upsert_object", "id": "AgentCheck_Ball", "object_type": "sphere",
+                                                            "radius": 0.5, "pos": [0, 0.5, 0], "color": "#ff0000"}])
+        check("apply ops echoes only touched objects", r.get("status") == "ok" and rsize < 4000
+              and [x.get("id") for x in (r.get("stage") or {}).get("details", [])] == ["AgentCheck_Ball"], f"{rsize} bytes")
+        cam = (d["stage"].get("camera_shots") or [{}])[0].get("camera") or "All Cameras (连续合并多机位)"
+        c, csize, isize = mcp.tool("rt_capture_preview", camera=cam, frame=0, passes=["shader"], width=480, height=270)
+        check("preview: small JSON + inline image", c.get("preview_files") and csize < 4000 and isize > 1000,
+              f"json {csize} bytes, image {isize} b64 chars")
+        mcp.tool("rt_apply_stage_ops", ops=[{"action": "delete_object", "id": "AgentCheck_Ball"}])
+        lt, lsize, _ = mcp.tool("rt_lint_stage")
+        check("rt_lint_stage: issues + counts of the live stage", isinstance(lt.get("issues"), list)
+              and set(lt.get("counts") or {}) == {"error", "warn", "info"} and lsize < 8000,
+              f"{lt.get('counts')} ({lsize} bytes)")
+
+        # routing
+        comfy = (a.comfy or "http://127.0.0.1:1").rstrip("/")
+        r1 = Router(comfy, studio, pinned=False, target="")
+        check("studio page open -> studio first", [k for k, _ in r1.order()][0] == "standalone")
+        check("pin / RTVP_MCP_TARGET", [k for k, _ in Router(comfy, studio, pinned=True, target="").order()] == ["comfyui"]
+              and [k for k, _ in Router(comfy, studio, pinned=False, target="studio").order()] == ["standalone"])
+        r2 = Router(comfy, studio, pinned=False, target="")
+        r2.studio_has_editor = lambda: False
+        check("no studio page -> ComfyUI first", [k for k, _ in r2.order()][0] == "comfyui")
+        res = r2.call("GET", "/rt_3d_vp/standalone/shots", find=not_404)
+        check("studio-only route reaches the studio", (res or {}).get("_host", "").startswith("standalone"), (res or {}).get("_host"))
+        res = r2.call("GET", "/rt_3d_vp/gen/job?id=nope", find=job_found)
+        check("unknown job id -> error after asking the hosts", (res or {}).get("status") == "error")
+        if a.comfy:
+            res = r2.call("GET", "/rt_3d_vp/live_state")
+            check("ComfyUI answers when it is first", (res or {}).get("_host", "").startswith("comfyui"), (res or {}).get("_host"))
+    finally:
+        for p in (mcp,):
+            if p:
+                p.close()
+        for p in (browser, srv):
+            if p:
+                p.terminate()
+                try:
+                    p.wait(10)
+                except Exception:
+                    p.kill()
+        shutil.rmtree(tmp, ignore_errors=True)
+    fails = RESULTS.count(False)
+    print(f"\n{'ALL PASS' if not fails else f'{fails} FAIL'} ({len(RESULTS)} checks)")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

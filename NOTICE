@@ -1,0 +1,21 @@
+RT 3D VP Studio
+Copyright (C) 2026 Li Feng
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License, version 3 only
+(AGPL-3.0-only), with the additional terms in ADDITIONAL_TERMS.md.
+See LICENSE.
+
+Commercial licenses that release you from the AGPL obligations are available:
+  - Individual creators worldwide, and all customers in Greater China
+    (mainland China, Hong Kong, Macao and Taiwan):
+      Li Feng <RT_visual@outlook.com>
+  - Companies, studios, OEM and SaaS outside Greater China:
+      鋭唐視覚芸術株式会社 (Osaka, Japan) <RT_visual@outlook.com>
+See COMMERCIAL.md.
+
+"RT 3D VP Studio" and "rtvp" are trademarks of Li Feng. See TRADEMARKS.md.
+
+Third-party components keep their own licenses: see THIRD_PARTY_NOTICES.md.
+Generation models are not part of this program and keep their own licenses:
+see MODEL_LICENSES.md.

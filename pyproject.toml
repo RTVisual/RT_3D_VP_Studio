@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rt_3d_vp_studio"
+description = "RT 3D VP Studio — Real-Time 3D Virtual Production, Stage Blocking & Camera Directing Suite for ComfyUI."
+version = "0.9.0"
+license = { file = "LICENSE" }
+authors = [{ name = "Li Feng" }]
+requires-python = ">=3.10"
+dependencies = ["numpy", "Pillow", "aiohttp"]
+
+[project.optional-dependencies]
+# a static ffmpeg for MP4 previews / stitching when none is on PATH (ffprobe still needs a system ffmpeg)
+ffmpeg = ["imageio-ffmpeg"]
+
+# 0.8.2: `pip install .` (or `pip install -e .` inside ComfyUI/custom_nodes) gives the `rtvp` command; ComfyUI itself
+# keeps loading this folder as a custom node. The package is this folder, installed as `rt3dvp`.
+[project.scripts]
+rtvp = "rt3dvp.rtvp:cli"
+rtvp-mcp = "rt3dvp.mcp_server:main"
+rtvp-ctl = "rt3dvp.rt_ctl:main"
+
+[tool.setuptools]
+packages = ["rt3dvp", "rt3dvp.rt_vp", "rt3dvp.rt_vp.gen", "rt3dvp.rt_vp.gen.providers"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+rt3dvp = "."
+
+[tool.setuptools.package-data]
+rt3dvp = ["web/*", "web/**/*", "vendor_modules/**/*", "samples/*", "samples/**/*", "scenes/**/*", "skills/**/*", "LICENSE", "NOTICE", "*.md", "docs/*.md"]
+"rt3dvp.rt_vp" = ["data/*.json"]  # 0.8.6: Kenney / Quaternius model-name catalogue (asset_library.py)
+
+[project.urls]
+Repository = "https://github.com/RTVisual/RT_3D_VP_Studio"
+
+[tool.comfy]
+PublisherId = "rt-3d-vp-studio"
+DisplayName = "RT 3D VP Studio"
+Icon = "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/clapperboard.svg"

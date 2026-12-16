@@ -1,5 +1,6 @@
 ## [未发布]
 
+- **没有相机的场景也能“打开 ComfyUI”**（`rt_vp/comfy_export.py`、`web/js/standalone_host.js`）：场景里还没有相机时导出直接失败（the scene has no Shot Edit shots），工作室只打开一个空的 ComfyUI，看起来像“没有关联、要手动选”。现在只导出 🏛️3D Stage（带场景和项目关联），提示加相机后再发送会带上 🎬Shots out；完整导出（非 minimal）照旧要求有镜头。
 - **发到 ComfyUI 的场景自动关联项目**（`rt_vp/project.py`、`web/js/scene_io.js`）：工作室编辑器把场景发回服务器时，带的是它载入时的场景，没有项目关联（或旧格式、没有 `dir`）；保存后只要再编辑一下，项目里的场景就丢了关联，发到 ComfyUI 后 🏛️3D Stage 节点要手动选项目。现在工作室收到编辑器的场景时按项目本身重新写入关联；浏览器编辑器重新序列化时也保留 `dir`；判断“文件在项目文件夹里”时忽略 Windows 上的大小写和斜杠差异。测试 `tests/regress/project_link_keep_check.py`。
 - **Windows：Git 换行转换不再让前端库校验失败**（`download_vendor.py`、`.gitattributes`）：Git for Windows 默认把文本文件检出成 CRLF，`vendor_modules` 里的文件因此和固定的校验值对不上；能从 npm 重新下载的会被悄悄重下，从源码构建的 radix 则一直报缺失。现在检查时发现只差 CRLF 的文件就按 LF 写回（仍按校验值核对），`.gitattributes` 让新 clone 不再转换这些文件。下载镜像的提示只在确实下载失败时出现，不再写“国内网络”。
 - **独立工作室启动时补齐前端依赖**（`download_vendor.py`、`rt_vp/standalone.py`、`web/js/standalone_host.js`）：git clone 里没有的前端库（three.js 的大部分 addons、postprocessing、N8AO、three.quarks、Spark）以前只在 ComfyUI 加载插件时下载，只用独立工作室时一直缺，成片预览、AO、LUT、粒子和高斯泼溅都不工作。现在工作室启动时在后台检查并下载，窗口里显示下载结果，失败时页面上提示。新环境变量 `RTVP_NPM_REGISTRY` 可换 npm 镜像（如 `https://registry.npmmirror.com`），文件仍按固定的校验值核对。下载失败不再在启动线程里抛异常；按项目启用的 r188dev 不再在每次启动时检查。README 三种语言写明第一次启动要联网。测试 `tests/regress/vendor_fetch_check.py`。

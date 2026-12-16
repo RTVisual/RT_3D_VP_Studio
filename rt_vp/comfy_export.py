@@ -226,13 +226,15 @@ def auto_layout(api, col_w=420, row_gap=40, sizes=None):
 ALL_CAMERAS = "All Cameras"  # Shots out's "whole edit" option (every camera in scene order)
 
 
-def _shot_info(scene, shot):
+def _shot_info(scene, shot, allow_none=False):
     from .render_request import list_shots, prepare_stage_output
     stage = prepare_stage_output(scene)
     shots = [s for s in list_shots(stage) if s.get("enabled", True) and s.get("camera")]
-    if not shots:
-        raise ExportError("the scene has no Shot Edit shots")
     meta = scene.get("meta") or {}
+    if not shots:
+        if allow_none:  # no camera yet: the stage alone (scene + project link), Shots out added once there is a camera
+            return None, [], 1, int(meta.get("width") or 1280), int(meta.get("height") or 720), int(meta.get("fps") or 24)
+        raise ExportError("the scene has no Shot Edit shots")
     if shot in ("__all__", "all", ALL_CAMERAS):  # 0.8.5: the whole edit, as the studio's "全部镜头"
         st = min(int(s.get("start") or 0) for s in shots)
         ed = max(int(s.get("end") or 0) for s in shots)
@@ -267,17 +269,21 @@ def _shots_outputs(passes):
     return outs
 
 
-def build_project_api(scene, shot=None, passes=("shader",), prefix="rtvp", quality=None, save_nodes=True):
+def build_project_api(scene, shot=None, passes=("shader",), prefix="rtvp", quality=None, save_nodes=True, allow_no_shot=False):
     """🏛️3D Stage -(stage_out -> stage_in)-> 🎬Shots out (+ a SaveImage per pass unless save_nodes=False).
     0.8.5: no ⏱️Time Set — the stage keeps the scene's own time range and frame size (an upstream time date, when the
     user connects one, still wins)."""
-    sel, cams, frames, w, h, fps = _shot_info(scene, shot)
+    sel, cams, frames, w, h, fps = _shot_info(scene, shot, allow_none=allow_no_shot)
     api = {
         "stage": {"class_type": "RT3DStage", "inputs": {"scene_json": json.dumps(scene, ensure_ascii=False)},
                   "_meta": {"title": "🏛️3D Stage"}},
+    }
+    if sel is None:
+        return api, {"shot": {"camera": "stage"}, "frames": frames, "width": w, "height": h, "fps": fps, "passes": []}
+    api.update({
         "shots": {"class_type": "RTShotsOut", "inputs": {"stage_in": ["stage", 1], "shots_config_json": json.dumps(
             shots_config(sel["camera"], cams, passes, [True] * len(passes), quality), ensure_ascii=False)}, "_meta": {"title": "🎬Shots out"}},
-    }
+    })
     for i, p in enumerate(passes if save_nodes else ()):
         api[f"save_{p}"] = {"class_type": "SaveImage", "inputs": {"images": ["shots", 3 + i],
                                                                   "filename_prefix": f"{prefix}/{_safe(sel['camera'])}/{p}"}}
@@ -389,7 +395,7 @@ def export_workflow(scene, shot=None, gen="none", comfy_url=None, passes=("shade
     """Returns (ui_workflow, api_graph, info). `gen`: none | i2i | flf2v | h3."""
     if gen == "none":
         api, info = build_project_api(scene, shot, passes=passes, prefix=f"rtvp/{_safe(name)}", quality=kw.get("quality"),
-                                      save_nodes=not kw.get("minimal"))
+                                      save_nodes=not kw.get("minimal"), allow_no_shot=bool(kw.get("minimal")))
         info["members"] = {"render": list(api)}
     else:
         if kw.get("variant", "auto") == "auto":
@@ -410,12 +416,12 @@ def export_workflow(scene, shot=None, gen="none", comfy_url=None, passes=("shade
     sizes = {"stage": [980, 820], "shots": [400, 520]}
     layout = auto_layout(api, sizes=sizes)
     groups = [(t, info["members"].get(k, []), c) for k, t, c in (
-        ("render", "RT VP 渲染（镜头 " + info["shot"]["camera"] + "）", "#3f789e"),
+        ("render", "RT VP 渲染（镜头 " + info["shot"]["camera"] + "）" if "shots" in api else "RT VP 场景（还没有相机）", "#3f789e"),
         ("krea2", "Krea-2 Turbo 关键帧（图生图）", "#8A8"), ("h3", "MiniMax H3 首尾帧视频", "#a1309b"))]
-    shots_cfg = api["shots"]["inputs"]["shots_config_json"]
+    has_shots = "shots" in api
     wf = api_to_ui(api, specs, layout=layout, groups=groups, sizes=sizes,
-                   outputs_override={"shots": _shots_outputs(passes_used)},
-                   properties={"shots": {"shots_config_json": shots_cfg}},
+                   outputs_override={"shots": _shots_outputs(passes_used)} if has_shots else {},
+                   properties={"shots": {"shots_config_json": api["shots"]["inputs"]["shots_config_json"]}} if has_shots else {},
                    extra={"rtvp": {"exported_at": time.strftime("%Y-%m-%d %H:%M:%S"), "gen": gen,
                                    "shot": info["shot"]["camera"], "frames": info["frames"], "schema": "rtvp-comfy-export/1"}})
     return wf, api, info

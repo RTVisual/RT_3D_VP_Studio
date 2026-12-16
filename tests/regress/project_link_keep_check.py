@@ -6,9 +6,12 @@ posts back: the scene sent to ComfyUI must carry it, or the 🏛️3D Stage node
   2. the editor posts a scene without the link (it loaded the scene before the save): the link is still there
   3. ... or an older link without dir: the project's own link wins
   4. the browser editor keeps dir when it re-serializes the link (scene_io.js)
+  5. "打开 ComfyUI" (minimal export) of a scene with no camera yet: the 3D Stage alone, carrying the scene and its link
+     (it used to fail, and ComfyUI opened without the scene)
 
     python3 tests/regress/project_link_keep_check.py
 """
+import json
 import os
 import shutil
 import sys
@@ -43,6 +46,14 @@ def main():
         src = open(os.path.join(PLUGIN, "web", "js", "scene_io.js"), encoding="utf-8").read()
         i = src.index("this._projectLink = (sceneDict.meta")
         check("the browser editor keeps dir when it re-serializes the link", "rtvp_project.dir" in src[i:i + 400])
+        from rt_vp import comfy_export as cx
+        scene = pr.snapshot()["scene"]
+        res = cx.export_to_files(scene, os.path.join(tmp, "out"), name="film", minimal=True, send=False, comfy_url="http://127.0.0.1:9")
+        wf = json.load(open(res["file"], encoding="utf-8"))
+        node = wf["nodes"][0] if len(wf["nodes"]) == 1 else {}
+        sj = [json.loads(v) for v in node.get("widgets_values", []) if isinstance(v, str) and v.startswith("{")]
+        check("no camera: the minimal export is the 3D Stage alone, with the project link",
+              node.get("type") == "RT3DStage" and sj and sj[0]["meta"].get("rtvp_project") == want, str([res["nodes"], sj and sj[0]["meta"]]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"\n{sum(RESULTS)}/{len(RESULTS)} passed")

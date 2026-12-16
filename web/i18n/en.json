@@ -638,6 +638,7 @@
 "已发送给 {0}，回复在它的对话里": "Sent to {0}; the reply will appear in its conversation",
 "已回到可编辑状态": "Back to editable",
 "已在 ComfyUI 新建工作流：3D Stage → Shots out（{0}）": "Created a new workflow in ComfyUI: 3D Stage → Shots out ({0})",
+"已在 ComfyUI 新建工作流：只有 3D Stage（场景里还没有相机；加相机后再发送会带上 Shots out）": "New workflow in ComfyUI: 3D Stage only (the scene has no camera yet; send again after adding one to get Shots out too)",
 "已在独立工作室打开 {0}；这个节点会跟随那边的修改。没打开的话，先用 rtvp.py serve 启动工作室。": "Opened {0} in the standalone studio; this node will follow changes made there. If it did not open, start the studio with rtvp.py serve first.",
 "已复制 {0} 个 Camera Shot 轨道条 (按 Ctrl+V 粘贴)": "Copied {0} Camera Shot track clip(s) (press Ctrl+V to paste)",
 "已复制 {0} 个 Scene Layer 轨道条 (按 Ctrl+V 粘贴)": "Copied {0} Scene Layer track clip(s) (press Ctrl+V to paste)",

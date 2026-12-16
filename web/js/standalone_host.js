@@ -368,7 +368,8 @@ export function startStandaloneStudio(iframe) {
       if (r.status !== 'ok') throw new Error(r.message || res.statusText);
       if (r.sent && r.sent.path) {
         target = `${base}/?rtvp_workflow=${encodeURIComponent(r.sent.path)}`;
-        toast(`已在 ComfyUI 新建工作流：3D Stage → Shots out（${r.shot === 'All Cameras' ? '全部镜头' : r.shot}）`, false, 5000);
+        toast(r.nodes === 1 ? '已在 ComfyUI 新建工作流：只有 3D Stage（场景里还没有相机；加相机后再发送会带上 Shots out）'
+          : `已在 ComfyUI 新建工作流：3D Stage → Shots out（${r.shot === 'All Cameras' ? '全部镜头' : r.shot}）`, false, 6000);
       } else {
         toast('场景没能送进 ComfyUI：' + (r.send_error || '未知原因') + '，只打开了 ComfyUI', true, 7000);
       }

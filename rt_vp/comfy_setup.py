@@ -37,11 +37,12 @@ def find_root(path):
 
 
 def find_python(root):
-    """The Python that runs this ComfyUI: its venv, or the portable build's python_embeded."""
-    exe = ("Scripts", "python.exe") if IS_WIN else ("bin", "python")
-    for c in (os.path.join(root, "venv", *exe), os.path.join(root, ".venv", *exe),
+    """The Python that runs this ComfyUI: its venv (Windows also a conda-style env with python.exe at its top), or the
+    portable build's python_embeded. Shared with the "start ComfyUI" button (platform_util.comfy_launch_scripts)."""
+    exes = [("Scripts", "python.exe"), ("python.exe",)] if IS_WIN else [("bin", "python")]
+    for c in [os.path.join(root, v, *e) for v in ("venv", ".venv") for e in exes] + [
               os.path.join(os.path.dirname(root), "python_embeded", "python.exe"),
-              os.path.join(root, "python_embeded", "python.exe")):
+              os.path.join(root, "python_embeded", "python.exe")]:
         if os.path.isfile(c):
             return c
     return None

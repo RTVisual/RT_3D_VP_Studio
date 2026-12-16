@@ -213,15 +213,41 @@ flowchart LR
 
 ## 安装
 
-需要 Python 3.10+（用 ComfyUI 自带的就行）和 Chrome / Edge。插件文件夹放在**任何盘、任何目录**都可以。
+需要 **Git**、**Python 3.10+**（从 python.org 安装时勾选 “Add to PATH”）和 **Chrome 或 Edge**（Windows 自带的 Edge 就行）。要输出 MP4 还需要 ffmpeg，没有的话只输出 PNG 序列。插件文件夹放在**任何盘、任何目录**都可以。第一次启动会从 npm 下载 three.js 等依赖，需要联网。
+
+下面每一步都分 Windows（PowerShell）和 macOS / Linux 两种写法。不需要激活虚拟环境，直接用 `.venv` 里的完整路径。
+
+### 下载并建环境
+
+Windows：
 
 ```shell
 git clone https://github.com/RTVisual/RT_3D_VP_Studio.git
 cd RT_3D_VP_Studio
-python rtvp.py setup "<你的 ComfyUI 文件夹>"
+python -m venv .venv
+.venv\Scripts\pip install -e .
 ```
 
-把 `<你的 ComfyUI 文件夹>` 换成你电脑上 ComfyUI 所在的文件夹（里面有 `main.py` 的那一层），在哪个盘都可以，例如 Windows 上的 `"E:\AI\ComfyUI"`，Linux / macOS 上的 `"~/ComfyUI"`。路径里有空格时要保留引号。Linux / macOS 上找不到 `python` 时用 `python3`。
+macOS / Linux：
+
+```shell
+git clone https://github.com/RTVisual/RT_3D_VP_Studio.git
+cd RT_3D_VP_Studio
+python3 -m venv .venv
+.venv/bin/pip install -e .
+```
+
+`-e` 表示直接用这个文件夹里的代码：以后 `git pull` 就是更新。装好后不要移动或删除这个文件夹。
+
+### 挂到 ComfyUI（可选）
+
+只用独立工作室就跳过这一步。
+
+```shell
+.venv\Scripts\python rtvp.py setup "<你的 ComfyUI 文件夹>"
+```
+
+macOS / Linux 把 `.venv\Scripts\python` 换成 `.venv/bin/python`。`<你的 ComfyUI 文件夹>` 换成 ComfyUI 所在的文件夹（里面有 `main.py` 的那一层；便携版填含 `ComfyUI\` 和 `python_embeded\` 的那一层），在哪个盘都可以，例如 `"F:\ComfyUI"`、`"~/ComfyUI"`。路径里有空格时要保留引号。
 
 `setup` 会：
 
@@ -229,26 +255,35 @@ python rtvp.py setup "<你的 ComfyUI 文件夹>"
 2. 在 `ComfyUI/custom_nodes/RT_3D_VP_Studio` 建一个指向这里的链接（Windows 用目录联接，不需要管理员；那里已有真实文件夹时不动它）；
 3. 写启动器 `rtvp.cmd`（Windows）/ `rtvp.sh`。
 
-然后重启 ComfyUI，节点就在了；双击 `rtvp.cmd`（或 `./rtvp.sh`）打开独立工作室；`rtvp.cmd doctor` 检查环境。第一次启动会从 npm 下载 three.js 等依赖，需要联网。
+然后重启 ComfyUI，节点就在了。挂上之后，工作室的项目和输出改用 ComfyUI 的 `input`、`output`、`user` 文件夹；之前放在 `~/rtvp_data` 的项目用工作室的“打开 → 浏览…”找。
+
+### 启动工作室
+
+```shell
+.venv\Scripts\rtvp studio
+```
+
+macOS / Linux 用 `.venv/bin/rtvp studio`。浏览器会打开 `http://127.0.0.1:8199/studio`。这个窗口要一直开着，关掉就停止工作室。挂了 ComfyUI 的话，也可以双击 `rtvp.cmd`（或运行 `./rtvp.sh`）。检查环境：`.venv\Scripts\rtvp doctor --render`。
 
 <details>
 <summary><b>更多安装方式和说明</b></summary>
 
-- **便携版 ComfyUI**：`setup` 填它的文件夹（含 `ComfyUI\` 和 `python_embeded\` 的那一层）或里面的 `ComfyUI\` 都行。电脑上没有 Python 时用 ComfyUI 自带的：`"<便携版 ComfyUI 文件夹>\python_embeded\python.exe" rtvp.py setup`（不写文件夹 = 这个 Python 所属的 ComfyUI）。
+- **不建虚拟环境，直接用便携版 ComfyUI 的 Python**：`"<便携版 ComfyUI 文件夹>\python_embeded\python.exe" rtvp.py setup`（不写文件夹 = 这个 Python 所属的 ComfyUI），之后用 `rtvp.cmd` 启动。
 - **直接 clone 进 `ComfyUI/custom_nodes`**：不用 `setup`，直接用。
-- **不装 ComfyUI**：`pip install .`，数据默认放在 `~/rtvp_data`，详见 [`STANDALONE.md`](STANDALONE.md)。
 - 换了 ComfyUI 或挪了插件文件夹，再运行一次 `setup`；`git pull` 后两边都用新代码。
 - 用任何 Python 运行 `rtvp.py` 都行：缺 aiohttp / numpy / Pillow 时会自动改用记下的 ComfyUI Python。
+- 没挂 ComfyUI 时，项目和输出放在 `~/rtvp_data`（Windows 上是 `C:\Users\<用户名>\rtvp_data`），详见 [`STANDALONE.md`](STANDALONE.md)。
 - `rtvp_config.json` 和启动器只属于这台电脑，不进 git。
 
 </details>
 
 ### Agent / MCP
 
-```bash
-python tools/setup_agent_hosts.py --claude     # 或 --codex / --antigravity / --all
-python tools/setup_agent_hosts.py --check      # 检查 MCP 握手和连接
+```shell
+.venv\Scripts\python tools\setup_agent_hosts.py --codex
 ```
+
+macOS / Linux 用 `.venv/bin/python tools/setup_agent_hosts.py --codex`。`--codex` 可以换成 `--claude`、`--antigravity` 或 `--all`；脚本最后会检查 MCP 连接（单独检查用 `--check`）。挂了 ComfyUI 的话，在 `setup` 之后运行，这样 Agent 和 ComfyUI 用同一个 Python。装好后重开 Agent。
 
 23 个 MCP 工具，常用的有 `rt_inspect_stage`、`rt_apply_stage_ops`、`rt_validate_ops`、`rt_capture_preview`、`rt_render_shot`、`rt_configure_shots_out_and_queue`、`rt_generate`、`rt_get_review_feedback`。各 Agent 的接入细节见 [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md)，指令手册见 [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md)。
 

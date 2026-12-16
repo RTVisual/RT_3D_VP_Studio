@@ -9,6 +9,7 @@
   comfy_launch_scripts         run scripts of a ComfyUI folder (run_gpu.sh, run_nvidia_gpu.bat, portable layout ...)
   user_data_default            ~/rtvp_data (Windows: %USERPROFILE%\\rtvp_data) when not inside ComfyUI
 """
+import functools
 import glob
 import os
 import shutil
@@ -211,9 +212,8 @@ def kill_tree(proc, force=False):
     """Stop a process started with popen_detached and everything it started."""
     if proc is None or proc.poll() is not None:
         return
-    if IS_WIN:
-        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T"] + (["/F"] if force else []),
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if IS_WIN:  # always /F: console programs ignore the polite close, which only added a 15 s wait
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
     try:
         os.killpg(proc.pid, signal.SIGKILL if force else signal.SIGTERM)
@@ -222,34 +222,46 @@ def kill_tree(proc, force=False):
 
 
 # ---------------------------------------------------------------------------------------------------------- ComfyUI
+@functools.lru_cache(maxsize=8)  # the start button's status is polled; torch rarely appears mid-session
+def has_torch(py):
+    """Can this Python run ComfyUI at all? (the studio's own venv has no torch: ComfyUI would exit at once)"""
+    if os.path.normcase(os.path.abspath(py)) == os.path.normcase(os.path.abspath(sys.executable)):
+        import importlib.util
+        return importlib.util.find_spec("torch") is not None
+    try:
+        return subprocess.run([py, "-c", "import importlib.util as u, sys; sys.exit(u.find_spec('torch') is None)"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def comfy_launch_scripts(root):
-    """-> list of (argv, cwd, label) candidates to start the ComfyUI in `root`, best first."""
+    """-> list of (argv, cwd, label) candidates to start the ComfyUI in `root`, best first; empty when no Python that
+    can run ComfyUI is found (then the caller asks for RTVP_COMFY_LAUNCH)."""
+    from .comfy_setup import find_python, python as configured_python
     out = []
     if IS_WIN:
-        parent = os.path.dirname(root)
         # portable build: ComfyUI_windows_portable/{run_nvidia_gpu.bat, python_embeded/, ComfyUI/}
-        for base in (root, parent):
-            for s in ("run_nvidia_gpu.bat", "run_gpu.bat", "run.bat", "run_cpu.bat"):
+        for base in (root, os.path.dirname(root)):
+            for s in ("run_nvidia_gpu.bat", "run_gpu.bat", "run_amd_gpu.bat", "run.bat", "run_cpu.bat"):
                 p = os.path.join(base, s)
                 if os.path.isfile(p):
                     out.append((["cmd", "/c", p], base, s))
-        emb = os.path.join(parent, "python_embeded", "python.exe")
-        if os.path.isfile(emb):
-            out.append(([emb, "-s", "main.py", "--windows-standalone-build"], root, "python_embeded main.py"))
-        for v in ("venv", ".venv"):
-            py = os.path.join(root, v, "Scripts", "python.exe")
-            if os.path.isfile(py):
-                out.append(([py, "main.py"], root, f"{v} main.py"))
     else:
         for s in ("run_gpu.sh", "run.sh", "run_nvidia_gpu.sh"):
             p = os.path.join(root, s)
             if os.path.isfile(p):
                 out.append((["bash", p], root, s))
-        for v in ("venv", ".venv"):
-            py = os.path.join(root, v, "bin", "python")
-            if os.path.isfile(py):
-                out.append(([py, "main.py"], root, f"{v} main.py"))
-    out.append(([sys.executable, "main.py"], root, "main.py"))
+    py = find_python(root)  # venv / .venv (Scripts\ or conda-style), python_embeded: the same lookup as `rtvp setup`
+    if py:
+        emb = os.path.basename(os.path.dirname(py)) == "python_embeded"
+        out.append(([py, "-s", "main.py"] + (["--windows-standalone-build"] if emb else []), root,
+                    ("python_embeded" if emb else os.path.relpath(py, root)) + " main.py"))
+    else:  # no ComfyUI Python next to it: only a Python that has torch (the recorded one, else this one)
+        for c in dict.fromkeys(p for p in (configured_python(), sys.executable) if p):
+            if has_torch(c):
+                out.append(([c, "-s", "main.py"], root, f"{c} main.py"))
+                break
     return out
 
 

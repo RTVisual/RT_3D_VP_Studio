@@ -213,15 +213,41 @@ flowchart LR
 
 ## インストール
 
-Python 3.10+（ComfyUI 付属のもので構いません）と Chrome / Edge が必要です。プラグインのフォルダは**どのドライブ、どのフォルダ**に置いても動きます。
+**Git**、**Python 3.10+**（python.org からインストールする場合は “Add to PATH” にチェック）、**Chrome または Edge**（Windows 標準の Edge で構いません）が必要です。MP4 を書き出すには ffmpeg も必要で、ない場合は PNG 連番のみになります。プラグインのフォルダは**どのドライブ、どのフォルダ**に置いても動きます。初回起動時に three.js などの依存関係を npm からダウンロードするため、インターネット接続が必要です。
+
+以下の各手順は Windows（PowerShell）と macOS / Linux の書き方を示します。仮想環境を有効化する必要はなく、`.venv` 内のフルパスをそのまま使います。
+
+### ダウンロードと環境の作成
+
+Windows：
 
 ```shell
 git clone https://github.com/RTVisual/RT_3D_VP_Studio.git
 cd RT_3D_VP_Studio
-python rtvp.py setup "<ComfyUI のフォルダ>"
+python -m venv .venv
+.venv\Scripts\pip install -e .
 ```
 
-`<ComfyUI のフォルダ>` は、お使いの ComfyUI があるフォルダ（`main.py` がある階層）に置き換えてください。どのドライブでも構いません。例：Windows では `"E:\AI\ComfyUI"`、Linux / macOS では `"~/ComfyUI"`。パスに空白が含まれる場合は引用符を残してください。Linux / macOS で `python` が見つからない場合は `python3` を使ってください。
+macOS / Linux：
+
+```shell
+git clone https://github.com/RTVisual/RT_3D_VP_Studio.git
+cd RT_3D_VP_Studio
+python3 -m venv .venv
+.venv/bin/pip install -e .
+```
+
+`-e` はこのフォルダのコードをそのまま使うという意味で、以後は `git pull` が更新になります。インストール後はこのフォルダを移動・削除しないでください。
+
+### ComfyUI に接続する（任意）
+
+スタンドアロン版だけを使う場合は、この手順は不要です。
+
+```shell
+.venv\Scripts\python rtvp.py setup "<ComfyUI のフォルダ>"
+```
+
+macOS / Linux では `.venv\Scripts\python` の代わりに `.venv/bin/python` を使います。`<ComfyUI のフォルダ>` は、お使いの ComfyUI があるフォルダ（`main.py` がある階層。ポータブル版は `ComfyUI\` と `python_embeded\` がある階層）に置き換えてください。どのドライブでも構いません。例：`"F:\ComfyUI"`、`"~/ComfyUI"`。パスに空白が含まれる場合は引用符を残してください。
 
 `setup` は次のことを行います。
 
@@ -229,26 +255,35 @@ python rtvp.py setup "<ComfyUI のフォルダ>"
 2. `ComfyUI/custom_nodes/RT_3D_VP_Studio` にこのフォルダへのリンクを作ります（Windows ではディレクトリジャンクションを使うため管理者権限は不要。すでに実際のフォルダがある場合は触りません）。
 3. 起動用の `rtvp.cmd`（Windows）/ `rtvp.sh` を書き出します。
 
-そのあと ComfyUI を再起動するとノードが使えます。`rtvp.cmd`（または `./rtvp.sh`）をダブルクリックするとスタンドアロン版が開き、`rtvp.cmd doctor` で環境を確認できます。初回起動時に three.js などの依存関係を npm からダウンロードするため、インターネット接続が必要です。
+そのあと ComfyUI を再起動するとノードが使えます。接続後は、スタジオのプロジェクトと出力は ComfyUI の `input`、`output`、`user` フォルダに置かれます。以前 `~/rtvp_data` に作ったプロジェクトは、スタジオの「開く → 参照…」で開けます。
+
+### スタジオを起動する
+
+```shell
+.venv\Scripts\rtvp studio
+```
+
+macOS / Linux では `.venv/bin/rtvp studio` を使います。ブラウザで `http://127.0.0.1:8199/studio` が開きます。このウィンドウは開いたままにしてください。閉じるとスタジオが止まります。ComfyUI に接続した場合は、`rtvp.cmd` をダブルクリック（または `./rtvp.sh` を実行）しても起動できます。環境の確認：`.venv\Scripts\rtvp doctor --render`。
 
 <details>
 <summary><b>そのほかのインストール方法と注意点</b></summary>
 
-- **ポータブル版 ComfyUI**：`setup` には、そのフォルダ（`ComfyUI\` と `python_embeded\` がある階層）か、その中の `ComfyUI\` のどちらを指定しても構いません。PC に Python がない場合は ComfyUI 付属のものを使います：`"<ポータブル版 ComfyUI のフォルダ>\python_embeded\python.exe" rtvp.py setup`（フォルダを省略すると、この Python が属する ComfyUI になります）。
+- **仮想環境を作らず、ポータブル版 ComfyUI の Python を使う**：`"<ポータブル版 ComfyUI のフォルダ>\python_embeded\python.exe" rtvp.py setup`（フォルダを省略すると、この Python が属する ComfyUI になります）。以後は `rtvp.cmd` で起動します。
 - **`ComfyUI/custom_nodes` に直接 clone**：`setup` なしでそのまま使えます。
-- **ComfyUI なしで使う**：`pip install .`。データは既定で `~/rtvp_data` に置かれます。詳しくは [`STANDALONE.md`](STANDALONE.md) を参照してください。
 - ComfyUI を替えたりプラグインのフォルダを移動したりしたら、もう一度 `setup` を実行してください。`git pull` のあとは両側とも新しいコードを使います。
 - `rtvp.py` はどの Python でも実行できます。aiohttp / numpy / Pillow がない場合は、記録された ComfyUI の Python に自動で切り替えます。
+- ComfyUI に接続していない場合、プロジェクトと出力は `~/rtvp_data`（Windows では `C:\Users\<ユーザー名>\rtvp_data`）に置かれます。詳しくは [`STANDALONE.md`](STANDALONE.md) を参照してください。
 - `rtvp_config.json` と起動用ファイルはこの PC 専用で、git の管理対象外です。
 
 </details>
 
 ### Agent / MCP
 
-```bash
-python tools/setup_agent_hosts.py --claude     # または --codex / --antigravity / --all
-python tools/setup_agent_hosts.py --check      # MCP のハンドシェイクと接続を確認
+```shell
+.venv\Scripts\python tools\setup_agent_hosts.py --codex
 ```
+
+macOS / Linux では `.venv/bin/python tools/setup_agent_hosts.py --codex` を使います。`--codex` は必要に応じて `--claude`、`--antigravity`、`--all` に置き換えてください。スクリプトは最後に MCP の接続を確認します（確認だけなら `--check`）。ComfyUI に接続した場合は `setup` のあとに実行すると、エージェントと ComfyUI が同じ Python を使います。設定後はエージェントを再起動してください。
 
 MCP ツールは 23 個あり、よく使うのは `rt_inspect_stage`、`rt_apply_stage_ops`、`rt_validate_ops`、`rt_capture_preview`、`rt_render_shot`、`rt_configure_shots_out_and_queue`、`rt_generate`、`rt_get_review_feedback` です。各エージェントの設定は [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md)、操作のリファレンスは [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md) を参照してください。
 

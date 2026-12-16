@@ -1,3 +1,8 @@
+## [未发布]
+
+- **Windows：子进程输出按 UTF-8 读**（`tools/setup_agent_hosts.py`、`mcp_server.py`、`rt_vp/doctor.py`、`rt_vp/batch.py` 等）：中文 Windows 上 `setup_agent_hosts.py --check` 不再因 GBK 解码崩溃；rt_doctor、ffmpeg（路径含中文）、sand3d 同样修复；Python 子进程和 Codex / Claude Code 钩子命令加 `-X utf8`，钩子里的中文不再乱码。
+- **工作室“启动 ComfyUI”**（`rt_vp/platform_util.py`、`rt_vp/comfy_launcher.py`、`rt_vp/comfy_setup.py`）：认 conda 风格的 `.venv\python.exe` / `venv\python.exe`（和 `rtvp setup` 共用同一个查找），启动时加 `-s`；认便携版的 `run_amd_gpu.bat`；找不到 ComfyUI 的 Python 时，只用装有 torch 的 Python，否则提示设置 `RTVP_COMFY_LAUNCH`，不再用工作室自己的 Python 硬启动（会因为没有 torch 立刻退出）；启动的 ComfyUI 输出按 UTF-8 写进日志（中文 Windows 上插件打印 emoji 会出错）；Windows 上 `RTVP_COMFY_LAUNCH` 里带引号的路径（含空格）能用了；Windows 上停止 ComfyUI 直接强制结束，不再多等 15 秒。测试 `tests/regress/comfy_launch_check.py`。
+
 ## [0.9.0] - 2026-12-15 - 首个公开版本：AGPL-3.0 + 商业授权、项目文件夹、视口所见即所得、自己的 LUT、postprocessing 6.39.6
 
 - **许可（0.9.0）**：改为 AGPL-3.0-only + 商业授权（`LICENSE`、`NOTICE`、`ADDITIONAL_TERMS.md`、`COMMERCIAL.md`、`TRADEMARKS.md`、`COMPLIANCE.md`）；补齐 `THIRD_PARTY_NOTICES.md`、`MODEL_LICENSES.md`；编辑器顶栏加“关于”窗口（版权、许可、源码地址）。去掉 rtvp-unrender 技能和 `rt_get_modeling_guide` 工具；文档里的本机路径换成通用写法。

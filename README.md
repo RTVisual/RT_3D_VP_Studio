@@ -213,15 +213,41 @@ Get started in 10 minutes: [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
 
 ## Install
 
-You need Python 3.10+ (the one that comes with ComfyUI is fine) and Chrome / Edge. The plugin folder can live on **any drive, in any folder**.
+You need **Git**, **Python 3.10+** (when installing from python.org, tick “Add to PATH”) and **Chrome or Edge** (the Edge that comes with Windows is fine). For MP4 output you also need ffmpeg; without it you get PNG sequences only. The plugin folder can live on **any drive, in any folder**. The first start downloads three.js and other dependencies from npm, so it needs an internet connection.
+
+Each step below is given for Windows (PowerShell) and macOS / Linux. There is no need to activate the virtual environment: the commands use the full path inside `.venv`.
+
+### Download and create the environment
+
+Windows:
 
 ```shell
 git clone https://github.com/RTVisual/RT_3D_VP_Studio.git
 cd RT_3D_VP_Studio
-python rtvp.py setup "<path to your ComfyUI folder>"
+python -m venv .venv
+.venv\Scripts\pip install -e .
 ```
 
-Replace `<path to your ComfyUI folder>` with the folder where your ComfyUI is (the one that contains `main.py`), on any drive, for example `"E:\AI\ComfyUI"` on Windows or `"~/ComfyUI"` on Linux / macOS. Keep the quotes if the path contains spaces. On Linux / macOS, use `python3` if `python` is not found.
+macOS / Linux:
+
+```shell
+git clone https://github.com/RTVisual/RT_3D_VP_Studio.git
+cd RT_3D_VP_Studio
+python3 -m venv .venv
+.venv/bin/pip install -e .
+```
+
+`-e` means the code in this folder is used directly: `git pull` is the update. Do not move or delete the folder after installing.
+
+### Connect to ComfyUI (optional)
+
+Skip this step if you only use the standalone studio.
+
+```shell
+.venv\Scripts\python rtvp.py setup "<path to your ComfyUI folder>"
+```
+
+On macOS / Linux, use `.venv/bin/python` instead of `.venv\Scripts\python`. Replace `<path to your ComfyUI folder>` with the folder where your ComfyUI is (the one that contains `main.py`; for the portable build, the level containing `ComfyUI\` and `python_embeded\`), on any drive, for example `"F:\ComfyUI"` or `"~/ComfyUI"`. Keep the quotes if the path contains spaces.
 
 `setup`:
 
@@ -229,26 +255,35 @@ Replace `<path to your ComfyUI folder>` with the folder where your ComfyUI is (t
 2. creates a link to this folder at `ComfyUI/custom_nodes/RT_3D_VP_Studio` (a directory junction on Windows, no admin rights needed; a real folder already there is left alone);
 3. writes the launchers `rtvp.cmd` (Windows) / `rtvp.sh`.
 
-Then restart ComfyUI and the nodes are there; double-click `rtvp.cmd` (or run `./rtvp.sh`) to open the standalone studio; `rtvp.cmd doctor` checks the environment. The first start downloads three.js and other dependencies from npm, so it needs an internet connection.
+Then restart ComfyUI and the nodes are there. Once connected, the studio keeps its projects and outputs in ComfyUI's `input`, `output` and `user` folders; projects made before in `~/rtvp_data` can be opened with the studio's “Open → Browse…”.
+
+### Start the studio
+
+```shell
+.venv\Scripts\rtvp studio
+```
+
+On macOS / Linux, use `.venv/bin/rtvp studio`. The browser opens `http://127.0.0.1:8199/studio`. Keep this window open: closing it stops the studio. If you connected ComfyUI, you can also double-click `rtvp.cmd` (or run `./rtvp.sh`). To check the environment: `.venv\Scripts\rtvp doctor --render`.
 
 <details>
 <summary><b>More install options and notes</b></summary>
 
-- **Portable ComfyUI**: give `setup` its folder (the level containing `ComfyUI\` and `python_embeded\`) or the `ComfyUI\` inside it. If the computer has no Python, use the one that comes with ComfyUI: `"<portable ComfyUI folder>\python_embeded\python.exe" rtvp.py setup` (no folder = the ComfyUI this Python belongs to).
+- **No virtual environment, using the portable ComfyUI's Python**: `"<portable ComfyUI folder>\python_embeded\python.exe" rtvp.py setup` (no folder = the ComfyUI this Python belongs to), then start with `rtvp.cmd`.
 - **Clone directly into `ComfyUI/custom_nodes`**: works without `setup`.
-- **Without ComfyUI**: `pip install .`; data goes to `~/rtvp_data` by default, see [`STANDALONE.md`](STANDALONE.md).
-- After switching ComfyUI or moving the plugin folder, run `setup` again; after `git pull` both sides use the new code.
-- `rtvp.py` runs with any Python: when aiohttp / numpy / Pillow are missing it switches to the recorded ComfyUI Python.
+- Run `setup` again after changing ComfyUI or moving the plugin folder; after `git pull` both sides use the new code.
+- Any Python can run `rtvp.py`: without aiohttp / numpy / Pillow it switches to the recorded ComfyUI Python.
+- Without ComfyUI, projects and outputs live in `~/rtvp_data` (on Windows `C:\Users\<user>\rtvp_data`); see [`STANDALONE.md`](STANDALONE.md).
 - `rtvp_config.json` and the launchers belong to this computer only and are not tracked by git.
 
 </details>
 
 ### Agent / MCP
 
-```bash
-python tools/setup_agent_hosts.py --claude     # or --codex / --antigravity / --all
-python tools/setup_agent_hosts.py --check      # check the MCP handshake and connection
+```shell
+.venv\Scripts\python tools\setup_agent_hosts.py --codex
 ```
+
+On macOS / Linux, use `.venv/bin/python tools/setup_agent_hosts.py --codex`. Replace `--codex` with `--claude`, `--antigravity` or `--all` as needed; the script checks the MCP connection at the end (`--check` checks on its own). If you connected ComfyUI, run this after `setup`, so the agent and ComfyUI use the same Python. Restart the agent afterwards.
 
 23 MCP tools; the most used are `rt_inspect_stage`, `rt_apply_stage_ops`, `rt_validate_ops`, `rt_capture_preview`, `rt_render_shot`, `rt_configure_shots_out_and_queue`, `rt_generate` and `rt_get_review_feedback`. See [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md) for setting up each agent and [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md) for the operations reference.
 

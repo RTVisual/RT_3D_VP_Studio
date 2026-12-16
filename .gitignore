@@ -26,3 +26,6 @@ rtvp.sh
 
 # demo videos are uploaded to GitHub as attachments, not committed
 docs/media/*.mp4
+
+# virtual environment from the README install steps
+.venv/

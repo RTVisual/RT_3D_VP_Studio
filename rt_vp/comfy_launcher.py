@@ -53,14 +53,20 @@ def launch_command(data_root):
     env_cmd = os.environ.get("RTVP_COMFY_LAUNCH", "").strip()
     root = comfy_root(data_root)
     if env_cmd:
-        return shlex.split(env_cmd, posix=not _pu.IS_WIN), root or os.getcwd(), "RTVP_COMFY_LAUNCH"
+        argv = shlex.split(env_cmd, posix=not _pu.IS_WIN)
+        if _pu.IS_WIN:  # non-POSIX splitting keeps the quotes: "D:\my comfy\python.exe" would name no file
+            argv = [a[1:-1] if len(a) >= 2 and a[0] == a[-1] == '"' else a for a in argv]
+        return argv, root or os.getcwd(), "RTVP_COMFY_LAUNCH"
     if not root:
         return None, None, ("the data folder is not a ComfyUI root; set RTVP_COMFY_LAUNCH to the command that starts "
                             "your ComfyUI")
     # 0.8.2: per OS (rt_vp/platform_util.py): run_gpu.sh / run.sh on Linux & macOS, run_nvidia_gpu.bat or the portable
     # build's python_embeded on Windows, else <venv python> main.py
-    argv, cwd, how = _pu.comfy_launch_scripts(root)[0]
-    return argv, cwd, how
+    cands = _pu.comfy_launch_scripts(root)
+    if not cands:
+        return None, None, (f"no Python that can run the ComfyUI in {root} (venv / .venv / python_embeded, or one with "
+                            "torch); set RTVP_COMFY_LAUNCH to the command that starts your ComfyUI")
+    return cands[0]
 
 
 def _alive(proc):
@@ -116,6 +122,9 @@ def launch(data_root):
             log = os.path.join(log_dir, f"comfyui_{time.strftime('%Y%m%d_%H%M%S')}.log")
             env = dict(os.environ)
             env.pop("RT_VP_STANDALONE", None)  # the plugin inside that ComfyUI must register its nodes
+            # stdout goes to the log file: Windows would encode it in the ANSI code page (GBK), and a print() of a
+            # character it lacks (an emoji in a node name) raises in that ComfyUI. Only stdio changes, not open().
+            env["PYTHONIOENCODING"] = "utf-8"
             try:
                 with open(log, "ab") as lf:
                     proc = _pu.popen_detached(argv, cwd=cwd, stdout=lf, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,

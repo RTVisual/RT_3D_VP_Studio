@@ -243,11 +243,19 @@ python3 -m venv .venv
 
 Skip this step if you only use the standalone studio.
 
+Windows:
+
 ```shell
 .venv\Scripts\python rtvp.py setup "<path to your ComfyUI folder>"
 ```
 
-On macOS / Linux, use `.venv/bin/python` instead of `.venv\Scripts\python`. Replace `<path to your ComfyUI folder>` with the folder where your ComfyUI is (the one that contains `main.py`; for the portable build, the level containing `ComfyUI\` and `python_embeded\`), on any drive, for example `"F:\ComfyUI"` or `"~/ComfyUI"`. Keep the quotes if the path contains spaces.
+macOS / Linux:
+
+```shell
+.venv/bin/python rtvp.py setup "<path to your ComfyUI folder>"
+```
+
+Replace `<path to your ComfyUI folder>` with the folder where your ComfyUI is (the one that contains `main.py`; for the portable build, the level containing `ComfyUI\` and `python_embeded\`), on any drive, for example `"F:\ComfyUI"` or `"~/ComfyUI"`. Keep the quotes if the path contains spaces.
 
 `setup`:
 
@@ -259,20 +267,36 @@ Then restart ComfyUI and the nodes are there. Once connected, the studio keeps i
 
 ### Start the studio
 
+Windows:
+
 ```shell
 .venv\Scripts\rtvp studio
 ```
 
-On macOS / Linux, use `.venv/bin/rtvp studio`. The browser opens `http://127.0.0.1:8199/studio`. Keep this window open: closing it stops the studio. If you connected ComfyUI, you can also double-click `rtvp.cmd` (or run `./rtvp.sh`). To check the environment: `.venv\Scripts\rtvp doctor --render`.
+macOS / Linux:
+
+```shell
+.venv/bin/rtvp studio
+```
+
+The browser opens `http://127.0.0.1:8199/studio`. Keep this window open: closing it stops the studio. If you connected ComfyUI, you can also double-click `rtvp.cmd` (or run `./rtvp.sh`). To check the environment: `.venv\Scripts\rtvp doctor --render` (macOS / Linux: `.venv/bin/rtvp doctor --render`).
 
 The first start needs the internet: a few front-end libraries (used by post effects and the finished-look preview, AO, particles and Gaussian splats) are not in git. The studio downloads them from npm when it starts, checks them against pinned hashes and prints the result in its window. If the download fails, the page says so and those features do not work. To retry, optionally through an npm mirror:
+
+Windows:
 
 ```bat
 set RTVP_NPM_REGISTRY=https://registry.npmmirror.com
 .venv\Scripts\python download_vendor.py
 ```
 
-On macOS / Linux: `RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/python download_vendor.py`. A mirror cannot change what gets installed: every file is still checked against the pinned hashes and refused if it differs.
+macOS / Linux:
+
+```shell
+RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/python download_vendor.py
+```
+
+A mirror cannot change what gets installed: every file is still checked against the pinned hashes and refused if it differs.
 
 <details>
 <summary><b>More install options and notes</b></summary>
@@ -288,11 +312,19 @@ On macOS / Linux: `RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/py
 
 ### Agent / MCP
 
+Windows:
+
 ```shell
 .venv\Scripts\python tools\setup_agent_hosts.py --codex
 ```
 
-On macOS / Linux, use `.venv/bin/python tools/setup_agent_hosts.py --codex`. Replace `--codex` with `--claude`, `--antigravity` or `--all` as needed; the script checks the MCP connection at the end (`--check` checks on its own). If you connected ComfyUI, run this after `setup`, so the agent and ComfyUI use the same Python. Restart the agent afterwards.
+macOS / Linux:
+
+```shell
+.venv/bin/python tools/setup_agent_hosts.py --codex
+```
+
+Replace `--codex` with `--claude`, `--antigravity` or `--all` as needed; the script checks the MCP connection at the end (`--check` checks on its own). If you connected ComfyUI, run this after `setup`, so the agent and ComfyUI use the same Python. Restart the agent afterwards.
 
 23 MCP tools; the most used are `rt_inspect_stage`, `rt_apply_stage_ops`, `rt_validate_ops`, `rt_capture_preview`, `rt_render_shot`, `rt_configure_shots_out_and_queue`, `rt_generate` and `rt_get_review_feedback`. See [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md) for setting up each agent and [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md) for the operations reference.
 

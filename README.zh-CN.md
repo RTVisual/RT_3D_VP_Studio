@@ -243,11 +243,19 @@ python3 -m venv .venv
 
 只用独立工作室就跳过这一步。
 
+Windows：
+
 ```shell
 .venv\Scripts\python rtvp.py setup "<你的 ComfyUI 文件夹>"
 ```
 
-macOS / Linux 把 `.venv\Scripts\python` 换成 `.venv/bin/python`。`<你的 ComfyUI 文件夹>` 换成 ComfyUI 所在的文件夹（里面有 `main.py` 的那一层；便携版填含 `ComfyUI\` 和 `python_embeded\` 的那一层），在哪个盘都可以，例如 `"F:\ComfyUI"`、`"~/ComfyUI"`。路径里有空格时要保留引号。
+macOS / Linux：
+
+```shell
+.venv/bin/python rtvp.py setup "<你的 ComfyUI 文件夹>"
+```
+
+`<你的 ComfyUI 文件夹>` 换成 ComfyUI 所在的文件夹（里面有 `main.py` 的那一层；便携版填含 `ComfyUI\` 和 `python_embeded\` 的那一层），在哪个盘都可以，例如 `"F:\ComfyUI"`、`"~/ComfyUI"`。路径里有空格时要保留引号。
 
 `setup` 会：
 
@@ -259,20 +267,36 @@ macOS / Linux 把 `.venv\Scripts\python` 换成 `.venv/bin/python`。`<你的 Co
 
 ### 启动工作室
 
+Windows：
+
 ```shell
 .venv\Scripts\rtvp studio
 ```
 
-macOS / Linux 用 `.venv/bin/rtvp studio`。浏览器会打开 `http://127.0.0.1:8199/studio`。这个窗口要一直开着，关掉就停止工作室。挂了 ComfyUI 的话，也可以双击 `rtvp.cmd`（或运行 `./rtvp.sh`）。检查环境：`.venv\Scripts\rtvp doctor --render`。
+macOS / Linux：
+
+```shell
+.venv/bin/rtvp studio
+```
+
+浏览器会打开 `http://127.0.0.1:8199/studio`。这个窗口要一直开着，关掉就停止工作室。挂了 ComfyUI 的话，也可以双击 `rtvp.cmd`（或运行 `./rtvp.sh`）。检查环境：`.venv\Scripts\rtvp doctor --render`（macOS / Linux：`.venv/bin/rtvp doctor --render`）。
 
 第一次启动要联网：几个前端库（后期和成片预览、AO、粒子、高斯泼溅要用）不在 git 里，工作室启动时从 npm 下载，按固定的校验值核对，窗口里会显示下载结果。下载失败时页面上会提示，这些功能用不了。补下载（连不上 npm 或很慢时可以换镜像）：
+
+Windows：
 
 ```bat
 set RTVP_NPM_REGISTRY=https://registry.npmmirror.com
 .venv\Scripts\python download_vendor.py
 ```
 
-macOS / Linux：`RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/python download_vendor.py`。换镜像不影响安全：文件仍按固定的校验值核对，对不上就不装。
+macOS / Linux：
+
+```shell
+RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/python download_vendor.py
+```
+
+换镜像不影响安全：文件仍按固定的校验值核对，对不上就不装。
 
 <details>
 <summary><b>更多安装方式和说明</b></summary>
@@ -288,11 +312,19 @@ macOS / Linux：`RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/pyth
 
 ### Agent / MCP
 
+Windows：
+
 ```shell
 .venv\Scripts\python tools\setup_agent_hosts.py --codex
 ```
 
-macOS / Linux 用 `.venv/bin/python tools/setup_agent_hosts.py --codex`。`--codex` 可以换成 `--claude`、`--antigravity` 或 `--all`；脚本最后会检查 MCP 连接（单独检查用 `--check`）。挂了 ComfyUI 的话，在 `setup` 之后运行，这样 Agent 和 ComfyUI 用同一个 Python。装好后重开 Agent。
+macOS / Linux：
+
+```shell
+.venv/bin/python tools/setup_agent_hosts.py --codex
+```
+
+`--codex` 可以换成 `--claude`、`--antigravity` 或 `--all`；脚本最后会检查 MCP 连接（单独检查用 `--check`）。挂了 ComfyUI 的话，在 `setup` 之后运行，这样 Agent 和 ComfyUI 用同一个 Python。装好后重开 Agent。
 
 23 个 MCP 工具，常用的有 `rt_inspect_stage`、`rt_apply_stage_ops`、`rt_validate_ops`、`rt_capture_preview`、`rt_render_shot`、`rt_configure_shots_out_and_queue`、`rt_generate`、`rt_get_review_feedback`。各 Agent 的接入细节见 [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md)，指令手册见 [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md)。
 

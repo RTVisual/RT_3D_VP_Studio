@@ -243,11 +243,19 @@ python3 -m venv .venv
 
 スタンドアロン版だけを使う場合は、この手順は不要です。
 
+Windows：
+
 ```shell
 .venv\Scripts\python rtvp.py setup "<ComfyUI のフォルダ>"
 ```
 
-macOS / Linux では `.venv\Scripts\python` の代わりに `.venv/bin/python` を使います。`<ComfyUI のフォルダ>` は、お使いの ComfyUI があるフォルダ（`main.py` がある階層。ポータブル版は `ComfyUI\` と `python_embeded\` がある階層）に置き換えてください。どのドライブでも構いません。例：`"F:\ComfyUI"`、`"~/ComfyUI"`。パスに空白が含まれる場合は引用符を残してください。
+macOS / Linux：
+
+```shell
+.venv/bin/python rtvp.py setup "<ComfyUI のフォルダ>"
+```
+
+`<ComfyUI のフォルダ>` は、お使いの ComfyUI があるフォルダ（`main.py` がある階層。ポータブル版は `ComfyUI\` と `python_embeded\` がある階層）に置き換えてください。どのドライブでも構いません。例：`"F:\ComfyUI"`、`"~/ComfyUI"`。パスに空白が含まれる場合は引用符を残してください。
 
 `setup` は次のことを行います。
 
@@ -259,20 +267,36 @@ macOS / Linux では `.venv\Scripts\python` の代わりに `.venv/bin/python` �
 
 ### スタジオを起動する
 
+Windows：
+
 ```shell
 .venv\Scripts\rtvp studio
 ```
 
-macOS / Linux では `.venv/bin/rtvp studio` を使います。ブラウザで `http://127.0.0.1:8199/studio` が開きます。このウィンドウは開いたままにしてください。閉じるとスタジオが止まります。ComfyUI に接続した場合は、`rtvp.cmd` をダブルクリック（または `./rtvp.sh` を実行）しても起動できます。環境の確認：`.venv\Scripts\rtvp doctor --render`。
+macOS / Linux：
+
+```shell
+.venv/bin/rtvp studio
+```
+
+ブラウザで `http://127.0.0.1:8199/studio` が開きます。このウィンドウは開いたままにしてください。閉じるとスタジオが止まります。ComfyUI に接続した場合は、`rtvp.cmd` をダブルクリック（または `./rtvp.sh` を実行）しても起動できます。環境の確認：`.venv\Scripts\rtvp doctor --render`（macOS / Linux：`.venv/bin/rtvp doctor --render`）。
 
 初回の起動にはインターネット接続が必要です。いくつかのフロントエンドライブラリ（ポストエフェクトと仕上がりプレビュー、AO、パーティクル、ガウシアンスプラットで使用）は git に含まれていません。スタジオの起動時に npm からダウンロードし、固定のハッシュ値で照合して、結果をウィンドウに表示します。ダウンロードに失敗するとページに表示され、これらの機能は使えません。再ダウンロードするとき、必要なら npm のミラーを使えます：
+
+Windows：
 
 ```bat
 set RTVP_NPM_REGISTRY=https://registry.npmmirror.com
 .venv\Scripts\python download_vendor.py
 ```
 
-macOS / Linux：`RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/python download_vendor.py`。ミラーを使っても安全性は変わりません。各ファイルは固定のハッシュ値で照合され、一致しなければインストールされません。
+macOS / Linux：
+
+```shell
+RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/python download_vendor.py
+```
+
+ミラーを使っても安全性は変わりません。各ファイルは固定のハッシュ値で照合され、一致しなければインストールされません。
 
 <details>
 <summary><b>そのほかのインストール方法と注意点</b></summary>
@@ -288,11 +312,19 @@ macOS / Linux：`RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/pyth
 
 ### Agent / MCP
 
+Windows：
+
 ```shell
 .venv\Scripts\python tools\setup_agent_hosts.py --codex
 ```
 
-macOS / Linux では `.venv/bin/python tools/setup_agent_hosts.py --codex` を使います。`--codex` は必要に応じて `--claude`、`--antigravity`、`--all` に置き換えてください。スクリプトは最後に MCP の接続を確認します（確認だけなら `--check`）。ComfyUI に接続した場合は `setup` のあとに実行すると、エージェントと ComfyUI が同じ Python を使います。設定後はエージェントを再起動してください。
+macOS / Linux：
+
+```shell
+.venv/bin/python tools/setup_agent_hosts.py --codex
+```
+
+`--codex` は必要に応じて `--claude`、`--antigravity`、`--all` に置き換えてください。スクリプトは最後に MCP の接続を確認します（確認だけなら `--check`）。ComfyUI に接続した場合は `setup` のあとに実行すると、エージェントと ComfyUI が同じ Python を使います。設定後はエージェントを再起動してください。
 
 MCP ツールは 23 個あり、よく使うのは `rt_inspect_stage`、`rt_apply_stage_ops`、`rt_validate_ops`、`rt_capture_preview`、`rt_render_shot`、`rt_configure_shots_out_and_queue`、`rt_generate`、`rt_get_review_feedback` です。各エージェントの設定は [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md)、操作のリファレンスは [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md) を参照してください。
 

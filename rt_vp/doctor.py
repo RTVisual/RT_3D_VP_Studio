@@ -72,7 +72,7 @@ def _get_json(url, timeout=3.0):
 
 def _first_line(argv, timeout=10):
     try:
-        r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
         return ((r.stdout or r.stderr or "").strip().splitlines() or [""])[0]
     except Exception as e:
         return f"({e.__class__.__name__})"
@@ -322,7 +322,7 @@ def check_mcp():
     script = os.path.join(PLUGIN_DIR, "mcp_server.py")
     msg = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}) + "\n"
     try:
-        p = subprocess.run([sys.executable, script], input=msg, capture_output=True, text=True, timeout=20)
+        p = subprocess.run([sys.executable, "-X", "utf8", script], input=msg, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
         n = len(json.loads(p.stdout.splitlines()[0])["result"]["tools"])
     except Exception as e:
         return [_c("mcp", "智能体", "MCP 服务", "fail", f"mcp_server.py 没有正常应答：{e}",

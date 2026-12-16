@@ -1032,7 +1032,7 @@ def _encode_mp4(src_dir, out_path, fps, crf, log):
         return None
     cmd = [ffmpeg, "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(src_dir, "%05d.png"),
            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", str(crf), "-movflags", "+faststart", out_path]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         log(f"[rtvp] ffmpeg failed for {os.path.basename(out_path)}: {r.stderr.strip()[:300]}")
         return None

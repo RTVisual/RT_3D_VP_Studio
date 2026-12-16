@@ -125,7 +125,7 @@ def link_skill(dst, dry, remove=False):
 
 def hook_cmd(py, agent):
     """Prompt hook: unread RT Monitor messages for this agent are added to the next prompt (like Claude's UserPromptSubmit)."""
-    return f'"{py}" "{RT_CTL}" --agent {agent} hook'
+    return f'"{py}" -X utf8 "{RT_CTL}" --agent {agent} hook'
 
 
 # ---------------------------------------------------------------- Codex (~/.codex/config.toml, AGENTS.md, skills/)
@@ -245,9 +245,9 @@ def do_claude_hooks(args, py):
         print(f"  ! {path} is not valid JSON ({e}); hooks not installed")
         return
     hooks = data.setdefault("hooks", {})
-    want = {"Stop": {"type": "command", "command": f'"{py}" "{RT_CTL}" wake', "async": True, "asyncRewake": True,
+    want = {"Stop": {"type": "command", "command": f'"{py}" -X utf8 "{RT_CTL}" wake', "async": True, "asyncRewake": True,
                      "timeout": 86400},
-            "UserPromptSubmit": {"type": "command", "command": f'"{py}" "{RT_CTL}" hook', "timeout": 10}}
+            "UserPromptSubmit": {"type": "command", "command": f'"{py}" -X utf8 "{RT_CTL}" hook', "timeout": 10}}
     for event, entry in want.items():
         groups = hooks.setdefault(event, [])
         groups[:] = [g for g in groups if not any(RT_CTL in str(h.get("command", "")) for h in (g.get("hooks") or []))]
@@ -345,7 +345,7 @@ def mcp_smoke(py):
             {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "rt_inspect_stage", "arguments": {}}}]
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     p = subprocess.run([py, MCP_SERVER], input="\n".join(json.dumps(m) for m in msgs) + "\n", capture_output=True,
-                       text=True, timeout=120, env=env)
+                       text=True, encoding="utf-8", errors="replace", timeout=120, env=env)
     out = {}
     for line in p.stdout.splitlines():
         try:
@@ -369,7 +369,7 @@ def do_check(py):
     ok = mcp_smoke(py)
     for name, cmd in (("codex", ["codex", "mcp", "get", SERVER_NAME]),):
         if shutil.which(cmd[0]):
-            p = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+            p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
             txt = (p.stdout + p.stderr).strip()
             hit = [l for l in txt.splitlines() if SERVER_NAME in l or "command" in l or "enabled" in l][:8]
             print(f"  {name}: " + ("\n    ".join([""] + hit) if hit else f"rtvp not listed ({txt[:200]})"))

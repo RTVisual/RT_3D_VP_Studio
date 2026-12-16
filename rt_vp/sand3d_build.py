@@ -55,7 +55,8 @@ def run_program(code, timeout=TIMEOUT_S):
         with open(prog, "w", encoding="utf-8") as f:
             f.write(code)
         try:
-            r = subprocess.run([py, "-I", RUNNER, prog, out], cwd=tmp, capture_output=True, text=True, timeout=timeout)
+            r = subprocess.run([py, "-I", "-X", "utf8", RUNNER, prog, out], cwd=tmp, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=timeout)
         except subprocess.TimeoutExpired:
             raise RuntimeError(f"sand3d: the program ran longer than {timeout} s")
         if r.returncode != 0 or not os.path.isfile(out):

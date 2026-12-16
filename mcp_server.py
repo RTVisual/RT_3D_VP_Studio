@@ -642,11 +642,11 @@ def handle_request(msg):
                                                      "(or `rtvp studio --headless` for no UI)"}
         elif name == "rt_doctor":
             import subprocess
-            cmd = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "rtvp.py"), "doctor", "--json"]
+            cmd = [sys.executable, "-X", "utf8", os.path.join(os.path.dirname(os.path.abspath(__file__)), "rtvp.py"), "doctor", "--json"]
             if args.get("render"):
                 cmd.append("--render")
             try:
-                p = subprocess.run(cmd, capture_output=True, text=True, timeout=MAX_WAIT)
+                p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=MAX_WAIT)
                 res = json.loads(p.stdout)
             except Exception as e:
                 res = {"status": "error", "message": f"rtvp doctor failed: {e}"}

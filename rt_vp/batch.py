@@ -104,7 +104,7 @@ def _probe(path):
     try:
         from .platform_util import find_ffprobe
         r = subprocess.run([find_ffprobe() or "ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height,r_frame_rate:format=duration",
-                            "-of", "json", path], capture_output=True, text=True, timeout=60)
+                            "-of", "json", path], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         d = json.loads(r.stdout or "{}")
     except Exception:
         return {}
@@ -140,7 +140,7 @@ def stitch(clips, out_path, width=None, height=None, fps=None, log=print):
                     "-map", "0:v:0", "-map", "0:a:0" if inf.get("audio") else "1:a:0",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-c:a", "aac", "-ar", "48000", "-ac", "2",
                     "-shortest", p]
-            rr = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+            rr = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
             if rr.returncode != 0:
                 raise RuntimeError(f"ffmpeg failed on {os.path.basename(c)}: {rr.stderr.strip()[:300]}")
             parts.append(p)
@@ -149,7 +149,7 @@ def stitch(clips, out_path, width=None, height=None, fps=None, log=print):
             f.writelines(f"file '{p}'\n" for p in parts)
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
         rr = subprocess.run([ff, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy",
-                             "-movflags", "+faststart", out_path], capture_output=True, text=True, timeout=1800)
+                             "-movflags", "+faststart", out_path], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
         if rr.returncode != 0:
             raise RuntimeError(f"ffmpeg concat failed: {rr.stderr.strip()[:300]}")
     finally:

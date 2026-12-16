@@ -51,7 +51,7 @@ def probe_video(path):
     try:
         out = subprocess.run([fp, "-v", "error", "-select_streams", "v:0", "-count_frames", "-show_entries",
                               "stream=nb_read_frames,r_frame_rate,width,height", "-of", "csv=p=0", path],
-                             capture_output=True, text=True, timeout=120).stdout.strip().split(",")
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120).stdout.strip().split(",")
         w, h, rate, n = int(out[0]), int(out[1]), out[2], int(out[3])
         num, den = rate.split("/")
         return n, float(num) / float(den), w, h

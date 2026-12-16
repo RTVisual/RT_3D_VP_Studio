@@ -125,7 +125,7 @@ class ProjectStore:
                 self.name = safe_name(data.get("name") or os.path.basename(path)[: -len(SUFFIX)])
                 self.file_revision = pl.revision_of(data)
                 self.scene = rt_unpack_scene_obj(data["scene"])
-                if os.path.dirname(path) == self.projects_dir:
+                if self._in_projects(path):
                     pl.stamp(self.scene, path, self.file_revision)
                 self.created_at = data.get("created_at") or _now()
                 self.modified_at = data.get("modified_at")
@@ -154,7 +154,15 @@ class ProjectStore:
         from .stage import rt_unpack_scene_obj
         with self._lock:
             self.scene = rt_unpack_scene_obj(scene)
+            if self.path and self._in_projects(self.path):
+                # the editor's copy may predate the save (no link, or no dir): the link is the project's, not the editor's
+                from . import project_link as pl
+                pl.stamp(self.scene, self.path, self.file_revision)
             self.revision += 1
+
+    def _in_projects(self, path):
+        # Windows: the same folder can come as D:\x or d:/x
+        return os.path.normcase(os.path.dirname(os.path.abspath(path))) == os.path.normcase(os.path.abspath(self.projects_dir))
 
     def save(self, path=None):
         from . import project_link as pl
@@ -182,7 +190,7 @@ class ProjectStore:
                     raise pl.LinkError("conflict", f"the project changed on disk (revision {prev_rev}, studio has "
                                                    f"{self.file_revision}); reload it first", revision=prev_rev)
             new_rev = prev_rev + 1 if same_file else (1 if not os.path.isfile(target) else prev_rev + 1)
-            in_projects = os.path.dirname(target) == self.projects_dir
+            in_projects = self._in_projects(target)
             if in_projects:
                 pl.stamp(self.scene, target, new_rev)
             self.modified_at = _now()

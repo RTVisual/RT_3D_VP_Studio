@@ -1,0 +1,2 @@
+# vendored libraries are pinned by sha256 (vendor_modules/*/MANIFEST.json): keep their bytes, no CRLF on Windows
+vendor_modules/** -text

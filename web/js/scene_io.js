@@ -1496,7 +1496,8 @@ class SceneIOModule {
 
     // S1 (0.8.2): keep the project link (meta.rtvp_project = {file, revision}) so exports carry it back
     this._projectLink = (sceneDict.meta && sceneDict.meta.rtvp_project && sceneDict.meta.rtvp_project.file)
-      ? { file: String(sceneDict.meta.rtvp_project.file), revision: parseInt(sceneDict.meta.rtvp_project.revision, 10) || 0 }
+      ? { file: String(sceneDict.meta.rtvp_project.file), revision: parseInt(sceneDict.meta.rtvp_project.revision, 10) || 0,
+          ...(sceneDict.meta.rtvp_project.dir ? { dir: String(sceneDict.meta.rtvp_project.dir) } : {}) }  // 0.9.0 dir: the project folder
       : null;
 
     // Restore meta settings (total_frames, fps, target_resolution)

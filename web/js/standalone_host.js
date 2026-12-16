@@ -691,7 +691,8 @@ export function startStandaloneStudio(iframe) {
   (async function checkVendor(n = 0) {
     const v = await fetch('/rt_3d_vp/standalone/info', { cache: 'no-store' }).then(r => r.json()).then(r => r.vendor).catch(() => null);
     if (v && v.state !== 'done' && n < 60) { setTimeout(() => checkVendor(n + 1), 3000); return; }
-    if (v?.failed?.length) toast(`前端依赖下载失败（${v.failed.join(', ')}）：成片预览、AO、LUT、粒子和高斯泼溅不可用。在插件文件夹运行 python download_vendor.py；国内网络先设置环境变量 ${v.hint || 'RTVP_NPM_REGISTRY'}`, true, 20000);
+    if (v?.failed?.length) toast(`前端依赖不完整（${v.failed.join(', ')}）：成片预览、AO、LUT、粒子和高斯泼溅不可用。在插件文件夹运行 python download_vendor.py`
+      + (v.net?.length ? `；连不上 npm 时先设置环境变量 ${v.hint}` : ''), true, 20000);
   })();
   $('rGo').onclick = () => (st.rendering ? stopRender() : runRender());
   $('cGo').onclick = sendToComfy;

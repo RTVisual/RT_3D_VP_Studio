@@ -45,8 +45,8 @@ def _ensure_vendor():
         VENDOR.update(res, hint=dv.MIRROR_HINT)
         if res["failed"]:
             print(f"[rtvp] front-end libraries missing ({', '.join(res['failed'])}): post / AO / LUT preview, particles and "
-                  f"splats will not work. Run `python download_vendor.py` in {PLUGIN_DIR}; behind a slow or blocked "
-                  f"network set {dv.MIRROR_HINT} first", flush=True)
+                  f"splats will not work. Run `python download_vendor.py` in {PLUGIN_DIR}"
+                  + (f"; if npm cannot be reached, set {dv.MIRROR_HINT} first" if res["net"] else ""), flush=True)
         elif res["restored"]:
             print(f"[rtvp] front-end libraries ready (downloaded: {', '.join(res['restored'])})", flush=True)
     except Exception as e:

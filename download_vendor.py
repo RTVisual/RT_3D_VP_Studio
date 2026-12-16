@@ -100,9 +100,19 @@ def ensure_three_modules(name=DEFAULT_THREE_MODULES, log=print):
         log(f"[✗] {man_path} missing — cannot know which files to install")
         return False
     manifest = json.load(open(man_path, encoding="utf-8"))
-    bad = [f for f, h in manifest["files"].items()
-           if not os.path.isfile(os.path.join(dst, f))
-           or hashlib.sha256(open(os.path.join(dst, f), "rb").read()).hexdigest() != h]
+    bad = []
+    for f, h in manifest["files"].items():
+        p = os.path.join(dst, f)
+        data = open(p, "rb").read() if os.path.isfile(p) else None
+        if data is not None and hashlib.sha256(data).hexdigest() != h and b"\r\n" in data:
+            # Git for Windows (core.autocrlf) checks text out with CRLF: the pinned file is the LF one
+            lf = data.replace(b"\r\n", b"\n")
+            if hashlib.sha256(lf).hexdigest() == h:
+                with open(p, "wb") as fh:
+                    fh.write(lf)
+                data = lf
+        if data is None or hashlib.sha256(data).hexdigest() != h:
+            bad.append(f)
     if not bad:
         log(f"[✓] {name}: {len(manifest['files'])} files verified")
         return True
@@ -227,7 +237,7 @@ def ensure_all(log=print, optional=False, repatch=False):
     (always with repatch=True, as the script does).
     -> {"failed": [names], "restored": [names]}. Never raises."""
     import json
-    failed, restored = [], []
+    failed, restored, net = [], [], []
     for name, spec in THREE_MODULE_SETS.items():
         if spec.get("optional") and not optional:
             continue
@@ -243,10 +253,12 @@ def ensure_all(log=print, optional=False, repatch=False):
                 restored.append(name)
             if not ok:
                 failed.append(name)
+                if any("download failed" in m for m in msgs):
+                    net.append(name)
         except Exception as e:
             log(f"[✗] {name}: check failed: {e}")
             failed.append(name)
-    return {"failed": failed, "restored": restored}
+    return {"failed": failed, "restored": restored, "net": net}
 
 
 def ensure_three_modules_quiet():
@@ -255,7 +267,7 @@ def ensure_three_modules_quiet():
     res = ensure_all(log=lambda m: print(f"[RT 3D VP Studio] three.js modules {m}") if m.startswith("[✗]") else None)
     if res["failed"]:
         print(f"[RT 3D VP Studio] front-end libraries incomplete ({', '.join(res['failed'])}): run download_vendor.py "
-              f"in the plugin folder; behind a slow or blocked network set {MIRROR_HINT} first")
+              f"in the plugin folder" + (f"; if npm cannot be reached, set {MIRROR_HINT} first" if res["net"] else ""))
     return res
 
 
@@ -263,5 +275,6 @@ if __name__ == "__main__":
     _res = ensure_all(optional=True, repatch=True)
     ok = not _res["failed"]
     print("[*] three.js 依赖已就绪，可完全离线运行" if ok else
-          f"[✗] three.js 依赖不完整（{', '.join(_res['failed'])}），见上方日志；国内网络可先设置环境变量 {MIRROR_HINT} 再运行")
+          f"[✗] three.js 依赖不完整（{', '.join(_res['failed'])}），见上方日志" +
+          (f"；连不上 npm 时可先设置环境变量 {MIRROR_HINT} 再运行" if _res["net"] else ""))
     raise SystemExit(0 if ok else 1)

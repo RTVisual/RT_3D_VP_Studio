@@ -452,7 +452,7 @@
 "别处": "Elsewhere",
 "刷新编辑器": "Refresh editor",
 "刻刀 (Blade)：点击轨道条把它切成同一条轨道上首尾相接的片段，保留相机与运镜（同一条轨道上的片段不会重叠）": "Blade: click a track bar to cut it into end-to-end clips on the same track, keeping the camera and camera motion (clips on the same track never overlap)",
-"前端依赖下载失败（{0}）：成片预览、AO、LUT、粒子和高斯泼溅不可用。在插件文件夹运行 python download_vendor.py；国内网络先设置环境变量 {1}": "Front-end libraries could not be downloaded ({0}): finished-look preview, AO, LUTs, particles and Gaussian splats will not work. Run python download_vendor.py in the plugin folder; on a slow or blocked network set the environment variable {1} first",
+"前端依赖不完整（{0}）：成片预览、AO、LUT、粒子和高斯泼溅不可用。在插件文件夹运行 python download_vendor.py": "Front-end libraries are incomplete ({0}): finished-look preview, AO, LUTs, particles and Gaussian splats will not work. Run python download_vendor.py in the plugin folder",
 "办公室白模 (Office)": "Office blockout (Office)",
 "加一盏太阳光或环境光（编辑器里的“工作室补光”不会进成片）": "Add a sun or ambient light (the editor's \"studio fill light\" does not go into the final render)",
 "加速{0}x": "Speed up {0}x",
@@ -1225,5 +1225,6 @@
 "：请回它的对话框说“看反馈”": ": reply in its chat window with \"check feedback\"",
 "；{0} 条提示见控制台": "; {0} notes in the console",
 "；地区限制：{0}": "; region restriction: {0}",
+"；连不上 npm 时先设置环境变量 {0}": "; if npm cannot be reached, first set the environment variable {0}",
 "👁 查看": "👁 View"
 }

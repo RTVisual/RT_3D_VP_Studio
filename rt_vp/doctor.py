@@ -127,7 +127,7 @@ def check_three():
         st = "ok" if not bad else ("fail" if name in required else "warn")
         out.append(_c(f"three:{name}", "three.js", name, st,
                       f"{len(files)} 个文件校验通过" if not bad else f"{len(bad)} 个文件缺失或被改动（例如 {bad[0]}）",
-                      None if not bad else f"在插件目录运行：{sys.executable} download_vendor.py（会从 npm 下载固定版本并校验；国内网络先设置环境变量 RTVP_NPM_REGISTRY=https://registry.npmmirror.com）"))
+                      None if not bad else f"在插件目录运行：{sys.executable} download_vendor.py（会从 npm 下载固定版本并校验；连不上 npm 时可先设置环境变量 RTVP_NPM_REGISTRY=https://registry.npmmirror.com）"))
     return out
 
 

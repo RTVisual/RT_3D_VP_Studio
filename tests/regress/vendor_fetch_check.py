@@ -6,6 +6,7 @@ when RTVP_NPM_REGISTRY is set, and a failure is reported instead of raised. No i
   1. RTVP_NPM_REGISTRY rewrites the npm tarball URL (other URLs untouched)
   2. a mirror serving a different tarball is refused by the pinned integrity; nothing is written
   3. an unreachable mirror: ensure_all reports the set as failed, no exception
+     3b. a set checked out with CRLF (Git for Windows) is repaired; a missing built file gets no mirror hint
   4. the studio checks at startup and reports it in /rt_3d_vp/standalone/info (state done, nothing failed here)
 
     python3 tests/regress/vendor_fetch_check.py
@@ -101,9 +102,25 @@ def main():
         except Exception as e:
             raised = e
         check("an unreachable mirror is reported, not raised",
-              raised is None and res["failed"] == [name] and any("download failed" in m and "RTVP_NPM_REGISTRY" in m for m in logs),
+              raised is None and res["failed"] == [name] and res["net"] == [name] and any("download failed" in m and "RTVP_NPM_REGISTRY" in m for m in logs),
               str(raised or logs[-1:]))
         del os.environ["RTVP_NPM_REGISTRY"]
+
+        # 3b. Git for Windows (autocrlf) checked a built set out with CRLF: repaired in place, verified against the pin
+        rx = "radix-86e8b40"
+        shutil.copytree(os.path.join(PLUGIN, "vendor_modules", rx), os.path.join(tmp, "vendor_modules", rx))
+        js = os.path.join(tmp, "vendor_modules", rx, "radix.module.js")
+        lf = open(js, "rb").read()
+        open(js, "wb").write(lf.replace(b"\n", b"\r\n"))
+        dv = load(os.path.join(tmp, "download_vendor.py"))
+        dv.THREE_MODULE_SETS = {rx: dv.THREE_MODULE_SETS[rx]}
+        res = dv.ensure_all(log=lambda m: None)
+        check("CRLF checkout (Windows) of a built set is repaired, not reported", res["failed"] == [] and open(js, "rb").read() == lf, str(res))
+        os.remove(js)
+        logs = []
+        res = dv.ensure_all(log=logs.append)
+        check("a missing built file fails without a mirror hint (not a network problem)",
+              res["failed"] == [rx] and res["net"] == [] and not any("RTVP_NPM_REGISTRY" in m for m in logs), str(logs))
 
         # 4
         port = free_port()

@@ -235,7 +235,7 @@ async def main_async(tmp):
                 mt = await ev("""(async () => {
                   sm.viewportLayout = 'single'; sm.paneViews[0] = 'director'; sm.paneCameraIds[0] = 'gcam'; sm.activeCameraMode = 'director';
                   await w.__run([{ action: 'set_reference_image', enabled: false }, { action: 'set_environment', preset: 'day' }]);
-                  const shot = () => { sm.render(); const c = w.document.getElementById('three-canvas'); const gl = c.getContext('webgl2') || c.getContext('webgl');
+                  const shot = () => { sm.renderNow(); const c = w.document.getElementById('three-canvas'); const gl = c.getContext('webgl2') || c.getContext('webgl');
                     const px = new Uint8Array(c.width * c.height * 4); gl.readPixels(0, 0, c.width, c.height, gl.RGBA, gl.UNSIGNED_BYTE, px); let s = 0; for (let i = 0; i < px.length; i += 61) s += px[i]; return s; };
                   const a = shot();
                   const r = await w.__run([{ action: 'set_material', match: 'Ground', preset: 'concrete', maps: { color: 'wc_checker.png' }, tile: 1 }]);

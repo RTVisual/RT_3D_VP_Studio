@@ -95,7 +95,7 @@ async def main_async(tmp):
                 # 1. viewport preview
                 vp = await ev("""(async () => {
                   sm.viewportLayout = 'single'; sm.paneViews[0] = 'director'; sm.paneCameraIds[0] = 'gcam'; sm.activeCameraMode = 'director';
-                  const grab = () => { sm.render(); const c = w.document.getElementById('three-canvas');
+                  const grab = () => { sm.renderNow(); const c = w.document.getElementById('three-canvas');
                     const g = c.getContext('webgl2') || c.getContext('webgl'); const W = c.width, H = c.height; const px = new Uint8Array(W * H * 4);
                     g.readPixels(0, 0, W, H, g.RGBA, g.UNSIGNED_BYTE, px); let s = 0; for (let i = 0; i < px.length; i += 97) s += px[i]; return s; };
                   const off = grab();
@@ -143,7 +143,7 @@ async def main_async(tmp):
                   const idx = b.systemToBatchIndex.get(fire.ps); const fb = b.batches[idx];
                   const maskOn = fb.visible && fb.material === fire.mask && /rtMaskColor/.test(fb.material.fragmentShader);
                   // pixels: the mask pass with the fire in it differs from the one without
-                  const px = () => { sm.panePassModes = ['mask', 'mask', 'mask', 'mask']; sm.viewportDisplayMode = 'mask'; sm.render();
+                  const px = () => { sm.panePassModes = ['mask', 'mask', 'mask', 'mask']; sm.viewportDisplayMode = 'mask'; sm.renderNow();
                     const c = w.document.getElementById('three-canvas'); const g = c.getContext('webgl2') || c.getContext('webgl');
                     const a = new Uint8Array(c.width * c.height * 4); g.readPixels(0, 0, c.width, c.height, g.RGBA, g.UNSIGNED_BYTE, a);
                     let s = 0; for (let i = 0; i < a.length; i += 4) s += a[i] + a[i + 1] + a[i + 2]; return s; };
@@ -199,7 +199,7 @@ async def main_async(tmp):
                   const bs = layer ? new THREE.Box3().setFromObject(layer).getSize(new THREE.Vector3()) : null;
                   const fs = new THREE.Box3().setFromObject(g.mesh).getSize(new THREE.Vector3());
                   sm.viewportLayout = 'single'; sm.paneViews[0] = 'director'; sm.paneCameraIds[0] = 'gcam'; sm.activeCameraMode = 'director';
-                  const shot = () => { sm.render(); const c = w.document.getElementById('three-canvas');
+                  const shot = () => { sm.renderNow(); const c = w.document.getElementById('three-canvas');
                     const gl = c.getContext('webgl2') || c.getContext('webgl'); const px = new Uint8Array(c.width * c.height * 4);
                     gl.readPixels(0, 0, c.width, c.height, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
                   // the reflection render (nested in the main one) must see the same light intensities (legacy ×PI once)

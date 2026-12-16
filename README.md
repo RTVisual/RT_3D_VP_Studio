@@ -265,6 +265,15 @@ Then restart ComfyUI and the nodes are there. Once connected, the studio keeps i
 
 On macOS / Linux, use `.venv/bin/rtvp studio`. The browser opens `http://127.0.0.1:8199/studio`. Keep this window open: closing it stops the studio. If you connected ComfyUI, you can also double-click `rtvp.cmd` (or run `./rtvp.sh`). To check the environment: `.venv\Scripts\rtvp doctor --render`.
 
+The first start needs the internet: a few front-end libraries (used by post effects and the finished-look preview, AO, particles and Gaussian splats) are not in git. The studio downloads them from npm when it starts, checks them against pinned hashes and prints the result in its window. If the download fails, the page says so and those features do not work. To retry, optionally through an npm mirror:
+
+```bat
+set RTVP_NPM_REGISTRY=https://registry.npmmirror.com
+.venv\Scripts\python download_vendor.py
+```
+
+On macOS / Linux: `RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/python download_vendor.py`. A mirror cannot change what gets installed: every file is still checked against the pinned hashes and refused if it differs.
+
 <details>
 <summary><b>More install options and notes</b></summary>
 

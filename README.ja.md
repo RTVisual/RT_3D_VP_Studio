@@ -265,6 +265,15 @@ macOS / Linux では `.venv\Scripts\python` の代わりに `.venv/bin/python` �
 
 macOS / Linux では `.venv/bin/rtvp studio` を使います。ブラウザで `http://127.0.0.1:8199/studio` が開きます。このウィンドウは開いたままにしてください。閉じるとスタジオが止まります。ComfyUI に接続した場合は、`rtvp.cmd` をダブルクリック（または `./rtvp.sh` を実行）しても起動できます。環境の確認：`.venv\Scripts\rtvp doctor --render`。
 
+初回の起動にはインターネット接続が必要です。いくつかのフロントエンドライブラリ（ポストエフェクトと仕上がりプレビュー、AO、パーティクル、ガウシアンスプラットで使用）は git に含まれていません。スタジオの起動時に npm からダウンロードし、固定のハッシュ値で照合して、結果をウィンドウに表示します。ダウンロードに失敗するとページに表示され、これらの機能は使えません。再ダウンロードするとき、必要なら npm のミラーを使えます：
+
+```bat
+set RTVP_NPM_REGISTRY=https://registry.npmmirror.com
+.venv\Scripts\python download_vendor.py
+```
+
+macOS / Linux：`RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/python download_vendor.py`。ミラーを使っても安全性は変わりません。各ファイルは固定のハッシュ値で照合され、一致しなければインストールされません。
+
 <details>
 <summary><b>そのほかのインストール方法と注意点</b></summary>
 

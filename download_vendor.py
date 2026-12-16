@@ -7,10 +7,23 @@ verifies all builds, restores missing or modified files from the pinned tarball,
 (THREE_MODULE_PATCHES). The plugin runs the same check quietly at startup.
 
     python download_vendor.py
+
+The tarballs come from registry.npmjs.org; set RTVP_NPM_REGISTRY to use a mirror instead (for example
+https://registry.npmmirror.com). Every file is still checked against the pinned integrity / sha256, so a mirror cannot
+change what gets installed.
 """
 
 import os
 import urllib.request
+
+NPM_REGISTRY = "https://registry.npmjs.org"
+MIRROR_HINT = "RTVP_NPM_REGISTRY=https://registry.npmmirror.com"  # what the error messages suggest
+
+
+def _url(u):
+    """npm tarball URL, rewritten to RTVP_NPM_REGISTRY when set (same /<pkg>/-/<file>.tgz layout on mirrors)."""
+    mirror = os.environ.get("RTVP_NPM_REGISTRY", "").strip().rstrip("/")
+    return mirror + u[len(NPM_REGISTRY):] if mirror and u.startswith(NPM_REGISTRY + "/") else u
 
 # ---------------------------------------------------------------------------------------------------------------
 # three.js ES-module builds (U0; r187 default since U4), pinned by npm integrity, kept OUTSIDE web/
@@ -55,6 +68,7 @@ THREE_MODULE_SETS = {
     # comes from the commit itself and is checked against its sha256 in MANIFEST.json (no tarball integrity).
     "three-r188dev": {
         "files_base": "https://raw.githubusercontent.com/mrdoob/three.js/f517b2b5538196a251cf86c5539bac9c4cf29314/",
+        "optional": True,  # opt-in per project: the startup check skips it (525 single files); download_vendor.py fetches it
     },
     # 0.8.9: Gaussian splats (web/js/splat_backends.js): Spark on the WebGL2 renderer, Radix on the WebGPU renderer
     "spark-2.4.0": {
@@ -100,8 +114,12 @@ def ensure_three_modules(name=DEFAULT_THREE_MODULES, log=print):
         log(f"[-] {name}: {len(bad)} files missing/changed, downloading from {spec['files_base']} ...")
         for f in bad:
             req = urllib.request.Request(spec["files_base"] + f, headers={"User-Agent": "rt-3d-vp-vendor"})
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                content = resp.read()
+            try:
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    content = resp.read()
+            except OSError as e:
+                log(f"[✗] {name}: download failed ({e})")
+                return False
             if hashlib.sha256(content).hexdigest() != manifest["files"][f]:
                 log(f"[✗] {f}: sha256 differs from MANIFEST — refusing")
                 return False
@@ -110,10 +128,15 @@ def ensure_three_modules(name=DEFAULT_THREE_MODULES, log=print):
                 fh.write(content)
         log(f"[✓] {name}: restored {len(bad)} files")
         return True
-    log(f"[-] {name}: {len(bad)} files missing/changed, downloading {spec['tarball']} ...")
-    req = urllib.request.Request(spec["tarball"], headers={"User-Agent": "rt-3d-vp-vendor"})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = resp.read()
+    url = _url(spec["tarball"])
+    log(f"[-] {name}: {len(bad)} files missing/changed, downloading {url} ...")
+    req = urllib.request.Request(url, headers={"User-Agent": "rt-3d-vp-vendor"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = resp.read()
+    except OSError as e:  # URLError, timeouts, connection resets: report, never a traceback in a startup thread
+        log(f"[✗] {name}: download failed ({e}); behind a slow or blocked network set {MIRROR_HINT} and retry")
+        return False
     algo, b64 = spec["integrity"].split("-", 1)
     if base64.b64encode(hashlib.new(algo, data).digest()).decode() != b64:
         log("[✗] tarball integrity mismatch — refusing to install")
@@ -199,26 +222,46 @@ def apply_three_patches(name=DEFAULT_THREE_MODULES, log=print):
     return True
 
 
-def ensure_three_modules_quiet():
-    """Startup check (plugin __init__): verify every module set, restore and re-patch silently when needed."""
+def ensure_all(log=print, optional=False, repatch=False):
+    """Verify every module set (the opt-in ones only with optional=True), restore what is missing and re-patch
+    (always with repatch=True, as the script does).
+    -> {"failed": [names], "restored": [names]}. Never raises."""
     import json
-    for name in THREE_MODULE_SETS:
+    failed, restored = [], []
+    for name, spec in THREE_MODULE_SETS.items():
+        if spec.get("optional") and not optional:
+            continue
         try:
             base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor_modules", name)
-            restored = []
-            ok = ensure_three_modules(name, log=restored.append)
+            msgs = []
+            ok = ensure_three_modules(name, log=lambda m: (msgs.append(m), log(m)))
             patched = json.load(open(os.path.join(base, "MANIFEST.json"), encoding="utf-8")).get("patched", {})
-            stale = [d for d, meta in patched.items() if not os.path.isfile(os.path.join(base, d))]
-            if ok and (stale or any("restored" in m for m in restored)):
-                apply_three_patches(name, log=lambda *_: None)
+            stale = [d for d in patched if not os.path.isfile(os.path.join(base, d))]
+            if ok and (repatch or stale or any("restored" in m for m in msgs)):
+                ok = apply_three_patches(name, log=log)
+            if any("restored" in m for m in msgs):
+                restored.append(name)
             if not ok:
-                print(f"[RT 3D VP Studio] three.js modules {name}: " + "; ".join(restored))
+                failed.append(name)
         except Exception as e:
-            print(f"[RT 3D VP Studio] three.js modules {name}: check failed: {e}")
+            log(f"[✗] {name}: check failed: {e}")
+            failed.append(name)
+    return {"failed": failed, "restored": restored}
+
+
+def ensure_three_modules_quiet():
+    """Startup check (plugin __init__): verify every module set, restore and re-patch silently when needed; only
+    problems are printed."""
+    res = ensure_all(log=lambda m: print(f"[RT 3D VP Studio] three.js modules {m}") if m.startswith("[✗]") else None)
+    if res["failed"]:
+        print(f"[RT 3D VP Studio] front-end libraries incomplete ({', '.join(res['failed'])}): run download_vendor.py "
+              f"in the plugin folder; behind a slow or blocked network set {MIRROR_HINT} first")
+    return res
 
 
 if __name__ == "__main__":
-    ok = True
-    for _name in THREE_MODULE_SETS:
-        ok = ensure_three_modules(_name) and apply_three_patches(_name) and ok
-    print("[*] three.js 依赖已就绪，可完全离线运行" if ok else "[✗] three.js 依赖不完整，见上方日志")
+    _res = ensure_all(optional=True, repatch=True)
+    ok = not _res["failed"]
+    print("[*] three.js 依赖已就绪，可完全离线运行" if ok else
+          f"[✗] three.js 依赖不完整（{', '.join(_res['failed'])}），见上方日志；国内网络可先设置环境变量 {MIRROR_HINT} 再运行")
+    raise SystemExit(0 if ok else 1)

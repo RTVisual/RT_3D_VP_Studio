@@ -89,14 +89,40 @@ def select(path, name):
     return create(path, name or "untitled")
 
 
-def remember(root):
-    """The studio's current project folder (None: back to the data folder's user/rtvp_projects). ComfyUI reads it too."""
+def _state():
+    try:
+        with open(STATE_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_state(**kw):
     try:
         os.makedirs(os.path.dirname(STATE_FILE), exist_ok=True)
+        st = {**_state(), **kw}
         with open(STATE_FILE, "w", encoding="utf-8") as f:
-            json.dump({"project_dir": root}, f, ensure_ascii=False)
+            json.dump(st, f, ensure_ascii=False)
     except OSError:
         pass
+
+
+def remember(root):
+    """The studio's current project folder (None: back to the data folder's user/rtvp_projects). ComfyUI reads it too."""
+    _write_state(project_dir=root)
+
+
+def remember_data_root(root):
+    """The data folder the running studio uses (input/ output/ user/). ComfyUI also reads asset files and project files
+    from it: with the plugin outside ComfyUI the two may use different folders (~/rtvp_data before `rtvp setup`, or a
+    studio started before it), and a scene sent to ComfyUI would lose every model it references."""
+    _write_state(data_root=os.path.abspath(root))
+
+
+def studio_data_root():
+    d = _state().get("data_root")
+    return d if isinstance(d, str) and os.path.isdir(d) else None
 
 
 def legacy_projects_dir():
@@ -116,18 +142,16 @@ def link_dir(d, current):
     legacy = legacy_projects_dir()
     if isinstance(d, str) and d.strip():
         ad = os.path.abspath(d)
-        if is_project(ad) or ad in (os.path.abspath(legacy), os.path.abspath(current or legacy)):
+        sd = studio_data_root()
+        ok = [legacy, current or legacy] + ([os.path.join(sd, "user", "rtvp_projects")] if sd else [])
+        if is_project(ad) or os.path.normcase(ad) in {os.path.normcase(os.path.abspath(x)) for x in ok}:
             return ad
     return legacy
 
 
 def last():
-    try:
-        with open(STATE_FILE, encoding="utf-8") as f:
-            p = json.load(f).get("project_dir")
-        return p if is_project(p) else None
-    except (OSError, ValueError, AttributeError):
-        return None
+    p = _state().get("project_dir")
+    return p if isinstance(p, str) and is_project(p) else None
 
 
 def list_dirs(path=None):

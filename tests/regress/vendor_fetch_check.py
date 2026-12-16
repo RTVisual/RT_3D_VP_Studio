@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Front-end libraries left out of git (download_vendor.py) are fetched by the standalone studio too, through a mirror
+when RTVP_NPM_REGISTRY is set, and a failure is reported instead of raised. No internet needed: a local server is the
+"mirror".
+
+  1. RTVP_NPM_REGISTRY rewrites the npm tarball URL (other URLs untouched)
+  2. a mirror serving a different tarball is refused by the pinned integrity; nothing is written
+  3. an unreachable mirror: ensure_all reports the set as failed, no exception
+  4. the studio checks at startup and reports it in /rt_3d_vp/standalone/info (state done, nothing failed here)
+
+    python3 tests/regress/vendor_fetch_check.py
+"""
+import http.server
+import importlib.util
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PLUGIN = os.path.abspath(os.path.join(HERE, "..", ".."))
+RESULTS = []
+
+
+def check(name, ok, detail=""):
+    RESULTS.append(bool(ok))
+    print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f"  {detail}" if detail else ""), flush=True)
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def load(path):
+    spec = importlib.util.spec_from_file_location("dv_copy", path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def main():
+    tmp = tempfile.mkdtemp(prefix="rtvp_vendor_")
+    hits = []
+
+    class Mirror(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            hits.append(self.path)
+            body = b"not the real tarball"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    httpd = http.server.HTTPServer(("127.0.0.1", 0), Mirror)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    proc = None
+    try:
+        # a copy of the script with one library whose files are missing (MANIFEST and licence only, like a git clone)
+        shutil.copy(os.path.join(PLUGIN, "download_vendor.py"), tmp)
+        name = "n8ao-2.1.0"
+        src = os.path.join(PLUGIN, "vendor_modules", name)
+        dst = os.path.join(tmp, "vendor_modules", name)
+        os.makedirs(dst)
+        for f in ("MANIFEST.json", "LICENSE"):
+            shutil.copy(os.path.join(src, f), dst)
+        dv = load(os.path.join(tmp, "download_vendor.py"))
+        dv.THREE_MODULE_SETS = {name: dv.THREE_MODULE_SETS[name]}
+        mirror = f"http://127.0.0.1:{httpd.server_port}/"
+
+        # 1
+        os.environ["RTVP_NPM_REGISTRY"] = mirror
+        url = dv._url(dv.THREE_MODULE_SETS[name]["tarball"])
+        check("mirror rewrites the npm URL", url == mirror.rstrip("/") + "/n8ao/-/n8ao-2.1.0.tgz", url)
+        check("other URLs are left alone", dv._url("https://raw.githubusercontent.com/x") == "https://raw.githubusercontent.com/x")
+
+        # 2
+        logs = []
+        res = dv.ensure_all(log=logs.append)
+        check("the mirror was asked for the tarball", hits == ["/n8ao/-/n8ao-2.1.0.tgz"], str(hits))
+        check("a wrong tarball is refused by the pinned integrity", res["failed"] == [name] and any("integrity" in m for m in logs),
+              str(res))
+        check("nothing was written", not os.path.exists(os.path.join(dst, "dist")))
+
+        # 3
+        os.environ["RTVP_NPM_REGISTRY"] = f"http://127.0.0.1:{free_port()}"
+        logs = []
+        try:
+            res = dv.ensure_all(log=logs.append)
+            raised = None
+        except Exception as e:
+            raised = e
+        check("an unreachable mirror is reported, not raised",
+              raised is None and res["failed"] == [name] and any("download failed" in m and "RTVP_NPM_REGISTRY" in m for m in logs),
+              str(raised or logs[-1:]))
+        del os.environ["RTVP_NPM_REGISTRY"]
+
+        # 4
+        port = free_port()
+        env = dict(os.environ, HOME=os.path.join(tmp, "home"), USERPROFILE=os.path.join(tmp, "home"))
+        proc = subprocess.Popen([sys.executable, os.path.join(PLUGIN, "rtvp.py"), "--data-dir", os.path.join(tmp, "data"), "serve",
+                                 "--port", str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+        v = None
+        for _ in range(120):
+            try:
+                v = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/rt_3d_vp/standalone/info", timeout=2)).get("vendor")
+                if v and v.get("state") == "done":
+                    break
+            except Exception:
+                pass
+            time.sleep(0.5)
+        check("the studio checks the libraries at startup and reports it", v and v.get("state") == "done" and v.get("failed") == [],
+              json.dumps(v))
+    finally:
+        httpd.shutdown()
+        if proc:
+            proc.terminate()
+            try:
+                proc.wait(10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"\n{sum(RESULTS)}/{len(RESULTS)} passed")
+    return 0 if all(RESULTS) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

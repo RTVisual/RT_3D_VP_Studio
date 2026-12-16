@@ -54,9 +54,9 @@ JS = """
   sm.viewportLayout = 'single'; sm.paneViews[0] = 'director'; sm.paneCameraIds[0] = cam.data.id; sm.activeCameraMode = 'director';
   app.engine.currentFrame = 0;
   sm.setHelpersVisible(false); if (sm.grid) sm.grid.visible = false;  // the picture, not the editor overlays (as view_lut_check)
-  const ready = async () => { for (let i = 0; i < 100; i++) { sm.render(); const f = fx0(); const l = f && f.looks && [...f.looks.values()][0];
-    if (f && f.rt && l && l.pipe && !f._building) { sm.render(); return true; } await new Promise(r => setTimeout(r, 100)); } return false; };
-  const grab = async () => { sm.render(); const f = fx0(); const px = await sm.renderer.readRenderTargetPixelsAsync(f.rt, 0, 0, f.rt.width, f.rt.height);
+  const ready = async () => { for (let i = 0; i < 100; i++) { sm.renderNow(); const f = fx0(); const l = f && f.looks && [...f.looks.values()][0];
+    if (f && f.rt && l && l.pipe && !f._building) { sm.renderNow(); return true; } await new Promise(r => setTimeout(r, 100)); } return false; };
+  const grab = async () => { sm.renderNow(); const f = fx0(); const px = await sm.renderer.readRenderTargetPixelsAsync(f.rt, 0, 0, f.rt.width, f.rt.height);
     return { px: new Uint8Array(px.buffer, px.byteOffset, px.byteLength), W: f.rt.width, H: f.rt.height }; };
   const decode = async (url, W, H) => { const im = new w.Image(); im.src = url; await im.decode();
     const cv = w.document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
@@ -166,9 +166,9 @@ async def main_async(tmp, scene_path):
                       and r.get("mean", 0) > 5, json.dumps(r, ensure_ascii=False)[:500])
                 if os.environ.get("RTVP_VIEW_SHOT"):
                     # the WebGPU canvas, read in the same task as the render (headless screenshots show it empty)
-                    url = await ev("(sm.render(), w.document.getElementById('three-canvas').toDataURL('image/png'))")
+                    url = await ev("(sm.renderNow(), w.document.getElementById('three-canvas').toDataURL('image/png'))")
                     open(os.environ["RTVP_VIEW_SHOT"], "wb").write(base64.b64decode(url.split(",", 1)[1]))
-                r = await ev("(async () => { const res = await app.setViewportFx({ enabled: false, lut: 'none' }); sm.render(); return res; })()")
+                r = await ev("(async () => { const res = await app.setViewportFx({ enabled: false, lut: 'none' }); sm.renderNow(); return res; })()")
                 check("off again", r.get("enabled") is False, json.dumps(r))
                 bad = [e for e in cdp.events if e["kind"] == "exception"]
                 check("no page exceptions", not bad, json.dumps(bad[:3], ensure_ascii=False)[:500])

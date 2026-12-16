@@ -28,6 +28,31 @@ import uuid
 from . import server_core as core
 
 PLUGIN_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+# front-end libraries the git checkout leaves out (download_vendor.py): checked / fetched in the background at startup,
+# shown on the studio page through /standalone/info when they could not be fetched
+VENDOR = {"state": "idle", "failed": [], "restored": []}
+
+
+def _ensure_vendor():
+    import importlib.util
+    VENDOR["state"] = "checking"
+    try:
+        spec = importlib.util.spec_from_file_location("rtvp_download_vendor", os.path.join(PLUGIN_DIR, "download_vendor.py"))
+        dv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dv)
+        # quiet when everything is there; downloads and failures are printed, so the first start shows its progress
+        res = dv.ensure_all(log=lambda m: print(f"[rtvp] front-end libraries {m}", flush=True) if not m.startswith("[✓]") else None)
+        VENDOR.update(res, hint=dv.MIRROR_HINT)
+        if res["failed"]:
+            print(f"[rtvp] front-end libraries missing ({', '.join(res['failed'])}): post / AO / LUT preview, particles and "
+                  f"splats will not work. Run `python download_vendor.py` in {PLUGIN_DIR}; behind a slow or blocked "
+                  f"network set {dv.MIRROR_HINT} first", flush=True)
+        elif res["restored"]:
+            print(f"[rtvp] front-end libraries ready (downloaded: {', '.join(res['restored'])})", flush=True)
+    except Exception as e:
+        VENDOR.update(failed=["?"], error=str(e))
+        print(f"[rtvp] front-end library check failed: {e}", flush=True)
+    VENDOR["state"] = "done"
 WEB_DIR = os.path.join(PLUGIN_DIR, "web")
 
 
@@ -230,7 +255,7 @@ class StandaloneServer:
                                       "editors_connected": len(host._sockets),
                                       "visible_editors": len(host.visible_sockets()),
                                       "background_editor": bool(host._bg), "headless": server.headless,
-                                      "projects_dir": host.projects_dir()})
+                                      "projects_dir": host.projects_dir(), "vendor": VENDOR})
 
         async def _ws(request):
             ws = web.WebSocketResponse(heartbeat=25)
@@ -1116,7 +1141,10 @@ def _cmd_serve(a):
             project.save()
     elif last and project.list_projects():
         project.open(project.list_projects()[0]["path"])
+    threading.Thread(target=_ensure_vendor, daemon=True).start()
     srv = StandaloneServer(host, bind=a.bind, port=a.port, project=project).start()
+    if not (a.data_dir or os.environ.get("RT_VP_DATA_DIR")):  # same rule as the project folder (pd.last above)
+        pd.remember_data_root(host._base_data_root)  # ComfyUI reads assets / project files from it too
     if getattr(a, "headless", False):
         srv.enable_headless()
     snap = project.snapshot()

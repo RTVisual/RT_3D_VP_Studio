@@ -68,7 +68,7 @@ def make_scene():
 
 PANE_JS = """
   const pane = () => { sm.setHelpersVisible(false); if (sm.grid) sm.grid.visible = false;  // the picture, not the editor overlays
-    sm.render(); const c = w.document.getElementById('three-canvas'); const g = c.getContext('webgl2');
+    sm.renderNow(); const c = w.document.getElementById('three-canvas'); const g = c.getContext('webgl2');
     const p = sm.getPaneRects(c.width, c.height)[0]; const r = p.renderRect || p; const glY = c.height - (r.y + r.h);
     const W = Math.round(r.w), H = Math.round(r.h); const px = new Uint8Array(W * H * 4);
     g.readPixels(Math.round(r.x), Math.round(glY), W, H, g.RGBA, g.UNSIGNED_BYTE, px);

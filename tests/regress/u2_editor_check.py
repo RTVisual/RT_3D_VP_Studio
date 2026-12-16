@@ -264,7 +264,7 @@ async def run_build(three, gl, data_dir, img_dir, log):
                     await loop.run_in_executor(None, post, base, "/rt_3d_vp/live_command",
                                                {"ops": [{"action": "set_viewport", "display_mode": mode}], "timeout": 60})
                     await asyncio.sleep(0.4)
-                    url_ = await cdp.ev("(() => { sm.render(); return sm.renderer.domElement.toDataURL('image/png'); })()")
+                    url_ = await cdp.ev("(() => { sm.renderNow(); return sm.renderer.domElement.toDataURL('image/png'); })()")
                     arr = decode_png(url_)
                     if arr is not None:
                         Image.fromarray(arr).save(os.path.join(img_dir, f"{three}_viewport_{mode}.png"))
@@ -276,11 +276,11 @@ async def run_build(three, gl, data_dir, img_dir, log):
                 log(f"[{three}] ui")
                 R["ui"] = await cdp.ev("""(() => { const res = {};
                   const t = (k, f) => { try { f(); res[k] = 'ok'; } catch (e) { res[k] = 'ERROR ' + String(e && e.message || e).slice(0, 200); } };
-                  t('gizmo', () => { app.gizmoManager?.attachToObject('u2_cube'); sm.render(); app.gizmoManager?.detach?.(); });
+                  t('gizmo', () => { app.gizmoManager?.attachToObject('u2_cube'); sm.renderNow(); app.gizmoManager?.detach?.(); });
                   t('outliner', () => app.updateOutliner());
                   t('inspector', () => { sm.selectedObjectId = 'u2_spot'; app.updateInspector(); sm.selectedObjectId = 'u2_cam'; app.updateInspector(); });
                   t('curve_editor', () => { app.curveEditor?.renderTabs?.(); app.curveEditor?.renderChannels?.(); app.curveEditor?.draw?.(); });
-                  t('playback_seek', () => { for (const f of [0, 12, 24, 47]) { app.engine.currentFrame = f; app.updateModelAnimations?.(f, false); sm.render(); } });
+                  t('playback_seek', () => { for (const f of [0, 12, 24, 47]) { app.engine.currentFrame = f; app.updateModelAnimations?.(f, false); sm.renderNow(); } });
                   return res; })()""")
                 R["ops_b"] = op_summary(await loop.run_in_executor(None, post, base, "/rt_3d_vp/live_command", {"ops": OPS_B, "timeout": 120}))
                 R["undo_redo_state"] = await cdp.ev("({ tmp: sm.sceneObjects.has('u2_tmp'), cube: sm.sceneObjects.has('u2_cube') })")

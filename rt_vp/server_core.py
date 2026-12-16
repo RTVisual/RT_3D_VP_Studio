@@ -29,10 +29,12 @@ STATIC_PREFIXES = ("/extensions/RT_3D_VP_Studio", "/extensions/rt_3d_vp_studio")
 # ============================================================================ hosts
 def project_asset_dirs():
     """0.9.0: under ComfyUI, files of the studio's current project folder: its input/ (reference material) and the
-    shared <plugin>/3d_assets (models, library downloads, LUTs) its input/3d_assets links to."""
-    from .project_dir import last, SHARED_ASSETS
-    p = last()
-    return ([os.path.join(p, "input")] if p else []) + [SHARED_ASSETS]
+    shared <plugin>/3d_assets (models, library downloads, LUTs) its input/3d_assets links to. Also the input/ of the
+    data folder the running studio uses (project_dir.remember_data_root), when it is not ComfyUI's own."""
+    from .project_dir import last, studio_data_root, SHARED_ASSETS
+    p, d = last(), studio_data_root()
+    dirs = ([os.path.join(p, "input")] if p else []) + ([os.path.join(d, "input")] if d else []) + [SHARED_ASSETS]
+    return list(dict.fromkeys(dirs))
 
 
 class Host:
@@ -519,8 +521,11 @@ def build_route_table(host):
         from .project_dir import SHARED_ASSETS
         rel = re.sub(r"^@\d+/", "", request.match_info.get("path", ""))  # 0.8.8 load token (scene_modules.js)
         fp = None
-        # the shared <plugin>/3d_assets/scenes too: ComfyUI's input/ has no 3d_assets link to it (a project folder has)
-        for root in (os.path.join(host.input_dir(), "3d_assets", "scenes"), os.path.join(SHARED_ASSETS, "scenes"), BUNDLED_SCENES):
+        # the shared <plugin>/3d_assets/scenes too: ComfyUI's input/ has no 3d_assets link to it (a project folder has);
+        # and the studio's project folder / data folder input/ (project_asset_dirs), which may not be ComfyUI's
+        extra = [os.path.join(d, "3d_assets", "scenes") for d in project_asset_dirs() if d != SHARED_ASSETS]
+        for root in (os.path.join(host.input_dir(), "3d_assets", "scenes"), *extra, os.path.join(SHARED_ASSETS, "scenes"),
+                     BUNDLED_SCENES):
             root = os.path.realpath(root)
             cand = os.path.realpath(os.path.join(root, rel))
             if os.path.commonpath([root, cand]) == root and os.path.isfile(cand):

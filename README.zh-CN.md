@@ -265,6 +265,15 @@ macOS / Linux 把 `.venv\Scripts\python` 换成 `.venv/bin/python`。`<你的 Co
 
 macOS / Linux 用 `.venv/bin/rtvp studio`。浏览器会打开 `http://127.0.0.1:8199/studio`。这个窗口要一直开着，关掉就停止工作室。挂了 ComfyUI 的话，也可以双击 `rtvp.cmd`（或运行 `./rtvp.sh`）。检查环境：`.venv\Scripts\rtvp doctor --render`。
 
+第一次启动要联网：几个前端库（后期和成片预览、AO、粒子、高斯泼溅要用）不在 git 里，工作室启动时从 npm 下载，按固定的校验值核对，窗口里会显示下载结果。下载失败时页面上会提示，这些功能用不了；国内网络可以换镜像再补下载：
+
+```bat
+set RTVP_NPM_REGISTRY=https://registry.npmmirror.com
+.venv\Scripts\python download_vendor.py
+```
+
+macOS / Linux：`RTVP_NPM_REGISTRY=https://registry.npmmirror.com .venv/bin/python download_vendor.py`。换镜像不影响安全：文件仍按固定的校验值核对，对不上就不装。
+
 <details>
 <summary><b>更多安装方式和说明</b></summary>
 

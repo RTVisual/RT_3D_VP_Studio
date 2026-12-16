@@ -63,7 +63,7 @@ STATE = """(() => {
           splitter: vis('viewport-splitter-bar'), splitterV: vis('viewport-splitter-bar-v'),
           splitterVLeft: d.getElementById('viewport-splitter-bar-v')?.style.left,
           bar3Top: d.getElementById('pane3-overlay-bar')?.style.top,
-          oldSplitV: !!d.getElementById('btn-layout-split-v'), title: tri ? tri.title : null};
+          oldSplitV: !!d.getElementById('btn-layout-split-v'), title: tri ? tri.title : null, triLayout: tri ? tri.dataset.layout : null};
 })()"""
 CLICK = """(() => { const fr = __FRAME__; const d = fr ? fr.contentWindow.document : document;
   d.getElementById('%s').click(); return 1; })()"""
@@ -128,7 +128,9 @@ async def run_page(url, label, out, cport, prof, reload_check=None, setup=None, 
                     open(p, "wb").write(base64.b64decode((r.get("result") or r)["data"]))
                     return p
 
-                check(f"{label}: old top/bottom button replaced by the three-pane button", st and not st["oldSplitV"] and "三分屏" in (st["title"] or ""))
+                # the title is translated into the page language (0.9.0 i18n): check the button itself, and that it has a tooltip
+                check(f"{label}: old top/bottom button replaced by the three-pane button", st and not st["oldSplitV"] and st["triLayout"] == "tri"
+                      and bool(st["title"]), str(st and [st["triLayout"], st["title"]]))
                 s1 = await click("btn-layout-split-h")
                 p1 = s1["panes"]
                 check(f"{label}: split button -> left / right", s1["layout"] == "split-h" and len(p1) == 2 and near(p1[0]["w"], 0.5) and p1[1]["x"] > 0.4

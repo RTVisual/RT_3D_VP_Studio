@@ -11,6 +11,7 @@
 import glob
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -95,8 +96,13 @@ def main():
             time.sleep(0.5)
         time.sleep(3)
         a = mcp("rt_list_assets")
-        check("rt_list_assets: blockouts, 12 materials, environments, files",
-              len(a.get("blockouts") or []) >= 10 and len(a.get("materials") or []) == 12 and "dusk" in (a.get("environments") or [])
+        # every preset of web/js/materials.js (the list grows: 12 in 0.8.2, floors and more since 0.8.6)
+        src = open(os.path.join(PLUGIN, "web", "js", "materials.js"), encoding="utf-8").read()
+        body = src[src.index("export const MATERIAL_PRESETS = {"):]
+        presets = re.findall(r"^  ([a-z_]+):", body[: body.index("\n};")], re.M)
+        check(f"rt_list_assets: blockouts, the {len(presets)} material presets, environments, files",
+              len(a.get("blockouts") or []) >= 10 and sorted(m.get("key") for m in a.get("materials") or []) == sorted(presets)
+              and "dusk" in (a.get("environments") or [])
               and any(f["file"] == "3d_assets/prop.glb" for f in a.get("files") or []),
               f"{len(a.get('blockouts') or [])} blockouts, {len(a.get('materials') or [])} materials, files {[f['file'] for f in a.get('files') or []]}")
         base = render("base")

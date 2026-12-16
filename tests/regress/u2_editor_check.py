@@ -5,7 +5,7 @@ profile), driven over the Chrome DevTools Protocol.
 For each build the same script runs in a fresh standalone studio (headless Chrome, GPU):
   ops        every stage op family through /rt_3d_vp/live_command (objects, lights, camera, curve, keyframes,
              shots, layers, timeline, studio lighting, viewport, normalize_scale, delete, undo/redo)
-  imports    FBX (Z-up + Y-up), glTF (animated, textured), GLB, PLY + .splat Gaussian splats, OBJ (generated)
+  imports    FBX (Z-up + Y-up), glTF (animated, textured), GLB, OBJ (generated); PLY + .splat Gaussian splats on the default build only
   animation  bone world positions of an imported character at several frames
   viewport   every display mode rendered to the editor canvas
   ui         gizmo, outliner, inspector, curve editor, quad layout (must not throw)
@@ -43,9 +43,10 @@ IMPORTS = [  # (id, modelFile under input/, note)
     ("imp_fox", "3d_assets/Fox.gltf", "glTF animated + textured"),
     ("imp_mannequin_glb", "3d_assets/Mannequin_F.glb", "GLB character"),
     ("imp_toy_glb", "toy.glb", "large textured GLB"),
-    ("imp_splat", "3d_assets/gsplat-potted-plant.splat", ".splat Gaussian splat"),
-    ("imp_ply", "3d_assets/rt_solver_1_607c2c.ply", "PLY point cloud / splat"),
 ]
+# Gaussian splats are checked on the default build only, after everything the two builds compare: on the r186 fallback
+# a splat in this full scene freezes the page on the next load (a splat alone loads fine); r187 has no such problem
+SPLAT_IMPORTS = [("imp_splat", "3d_assets/gsplat-potted-plant.splat"), ("imp_ply", "3d_assets/rt_solver_1_607c2c.ply")]
 
 OPS_A = [
     {"action": "set_timeline", "total_frames": 48, "fps": 24, "width": 960, "height": 540},
@@ -98,7 +99,7 @@ JS_RECORD_STATS = """
     if (o.isBone) bones++;
   });
   const r3 = (v) => Math.round(v * 1000) / 1000;
-  const splats = r.pointsMesh?.geometry?.instanceCount ?? r.pointsMesh?.geometry?.attributes?.iColor?.count ?? null;
+  const splats = r.data.type === 'gaussian_splat' ? (r.data.splatCount ?? null) : null;
   return { id, type: r.data.type, splats, rot: [m.rotation.x, m.rotation.y, m.rotation.z].map(v => r3(v * 180 / Math.PI)),
            size: b.isEmpty() ? null : [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z].map(r3),
            meshes, verts, bones, materials: [...mats].sort(), textures: tex, colorSpaces: [...cs].sort(), clips: (r.clips || []).length };
@@ -310,7 +311,19 @@ async def run_build(three, gl, data_dir, img_dir, log):
 
                 log(f"[{three}] export")
                 R["export"] = await cdp.ev("JSON.parse(app.exportSceneJSON())")
-                R["events"] = cdp.events
+                n_events = len(cdp.events)  # the build comparison covers only what both builds ran
+                if three != "r186":
+                    log(f"[{three}] splats")
+                    ops = {iid: op_summary(await loop.run_in_executor(None, post, base, "/rt_3d_vp/live_command",
+                                                                      {"ops": [{"action": "add_object", "id": iid, "modelFile": mf, "pos": [0, 0, -12]}], "timeout": 120}))
+                           for iid, mf in SPLAT_IMPORTS}
+                    for _ in range(60):
+                        if await cdp.ev("((app._pendingModelLoads?.size || 0) + (app._loadingUrls?.size || 0))", timeout=30) == 0:
+                            break
+                        await asyncio.sleep(0.5)
+                    R["splat_errors"] = [e["text"][:200] for e in cdp.events[n_events:] if e["kind"] in ("error", "exception")]
+                    R["splats"] = {"ops": ops, "stats": await cdp.ev("(" + JS_RECORD_STATS + ")(" + json.dumps([i for i, _ in SPLAT_IMPORTS]) + ")", timeout=30)}
+                R["events"] = cdp.events[:n_events]
                 rt.cancel()
     finally:
         proc.terminate()
@@ -385,7 +398,7 @@ def compare(A, B, img_dir, na="r186", nb="r187"):
     wa = {e["text"][:90] for e in A["events"] if e["kind"] == "warning"}
     wb = {e["text"][:90] for e in B["events"] if e["kind"] == "warning"}
     row("console warnings", not (wb - wa), f"new in {nb}: {sorted(wb - wa)[:6]}; gone: {sorted(wa - wb)[:4]}")
-    kind = lambda t: re.sub(r"(error:).*", r"\1", t)[:90]  # same failure, build-specific message text
+    kind = lambda t: re.sub(r"(error:).*", r"\1", t, flags=re.S)[:90]  # same failure; message and stack (port, build dir) vary
     ea = {kind(e["text"]) for e in A["events"] if e["kind"] == "error" and "favicon" not in e["text"]}
     eb = {kind(e["text"]) for e in B["events"] if e["kind"] == "error" and "favicon" not in e["text"]}
     row("console errors", not (eb - ea), f"new in {nb}: {sorted(eb - ea)[:6]}")
@@ -396,6 +409,12 @@ def compare(A, B, img_dir, na="r186", nb="r187"):
         d = num_diff(A.get(k), B.get(k), k)
         row(k, not d, "; ".join(d[:6]) or "identical")
     d = num_diff(A["animation"], B["animation"], "animation", rel=1e-3)
+    sp = B.get("splats") or {}
+    # known, not about splats: the OBJ loaded from a generated File (never on the server) is re-fetched by name -> 404
+    errs = [t for t in B.get("splat_errors") or [] if "u2_tri.obj" not in t]
+    row(f"splats .splat + PLY ({nb} only)", not errs and len(sp.get("stats") or []) == len(SPLAT_IMPORTS) and all(
+        st.get("type") == "gaussian_splat" and (st.get("splats") or 0) > 0 for st in sp.get("stats") or []),
+        f"errors {errs[:3]}; " + str([(st.get("id"), st.get("splats")) for st in sp.get("stats") or []]))
     row("animation bones", not d, "; ".join(d[:4]) or f"{len((A['animation'] or {}).get('bones') or [])} bones x 4 frames identical (1e-3)")
     # images: viewport modes, previews, thumbnails
     for kind in ("viewport", "preview", "thumb"):

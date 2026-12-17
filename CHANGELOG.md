@@ -1,5 +1,16 @@
 ## [未发布]
 
+- **高画质出片快很多，画面不变**：同一台机器（Intel 核显 + RTX 4090）、同样设置，`scst1_2_2` 的 361 帧 cinema + SMAA 从 2,636 秒降到 126 秒；`cyber_night` 60 帧 cinema 从 59 秒降到 5.5 秒。同一块显卡上和旧版比较：普通通道逐像素一致，高画质通道最多差 2/255。
+  - **默认用独显**（`rt_vp/headless.py`、`rt_vp/standalone.py`）：以前只有路径追踪用独显，其余 WebGL 项目在混合显卡的电脑上跑在核显上。没有独显或驱动不可用时自动换默认显卡，再不行用软件渲染。显存要留给 ComfyUI 时设 `RT_VP_CHROME_GL=gpu`。换了显卡，画面会有肉眼看不出的细微差别。
+  - **运动模糊 / 超采样在显卡上累加**（`web/js/render_quality.js`）：每帧只读回一次像素。显卡不支持时仍用原来的 CPU 累加；自动曝光的测光帧也照旧。
+  - **图片编码放到 Worker**（新文件 `web/js/frame_encoder.js`、`web/js/scene_io.js`）：不再卡住渲染；不能用 Worker 时在页面里编码。
+  - **写深度图、编码视频、ComfyUI 解码图片改成并行**（`rt_vp/standalone.py`、`nodes.py`）。
+- **没有显卡也能正常出片和编辑**（`rt_vp/headless.py`、`rt_vp/standalone.py`）：启动后台 Chrome 前先用一个极小的页面探测显卡（不到 1 秒，每个进程每种模式一次）。没有可用显卡时直接用软件渲染，以前每次出片先空等 120 秒，WebGPU 项目直接失败，后台编辑器（`studio --headless`）能连上但编辑全部报错。独显驱动损坏时同样直接换默认显卡。页面初始化失败也会马上报告原因。测试 `tests/regress/gpu_fallback_check.py`。
+- **SMAA 和后期不再出黑帧**（`web/js/render_fx.js`、`web/js/post_chain.js`）：在 NVIDIA 显卡上从 WebGL 画布取图偶尔拿到黑帧或旧画面，改成直接读像素。路径追踪默认用独显，也受影响。
+- **`rtvp doctor` 显示实际使用的显卡**（`rt_vp/doctor.py`）：WebGL 项目和 WebGPU 项目分开列出。
+
+- **代码清理，净减约 690 行**：删掉没人调用的函数和样式；把重复的相机姿态计算、相机状态字段、曲线点高亮、泼溅数据、视口布局、ComfyUI 节点端口等合并成一处。行为不变：随机相机、界面样式和 ComfyUI 节点状态都和清理前对比过，没有差异。
+- **高画质出片后恢复视口的阴影开关**（`web/js/scene_io.js`）：以前这一步出错但没有提示。
 - **没有相机的场景也能“打开 ComfyUI”**（`rt_vp/comfy_export.py`、`web/js/standalone_host.js`）：场景里还没有相机时导出直接失败（the scene has no Shot Edit shots），工作室只打开一个空的 ComfyUI，看起来像“没有关联、要手动选”。现在只导出 🏛️3D Stage（带场景和项目关联），提示加相机后再发送会带上 🎬Shots out；完整导出（非 minimal）照旧要求有镜头。
 - **发到 ComfyUI 的场景自动关联项目**（`rt_vp/project.py`、`web/js/scene_io.js`）：工作室编辑器把场景发回服务器时，带的是它载入时的场景，没有项目关联（或旧格式、没有 `dir`）；保存后只要再编辑一下，项目里的场景就丢了关联，发到 ComfyUI 后 🏛️3D Stage 节点要手动选项目。现在工作室收到编辑器的场景时按项目本身重新写入关联；浏览器编辑器重新序列化时也保留 `dir`；判断“文件在项目文件夹里”时忽略 Windows 上的大小写和斜杠差异。测试 `tests/regress/project_link_keep_check.py`。
 - **Windows：Git 换行转换不再让前端库校验失败**（`download_vendor.py`、`.gitattributes`）：Git for Windows 默认把文本文件检出成 CRLF，`vendor_modules` 里的文件因此和固定的校验值对不上；能从 npm 重新下载的会被悄悄重下，从源码构建的 radix 则一直报缺失。现在检查时发现只差 CRLF 的文件就按 LF 写回（仍按校验值核对），`.gitattributes` 让新 clone 不再转换这些文件。下载镜像的提示只在确实下载失败时出现，不再写“国内网络”。

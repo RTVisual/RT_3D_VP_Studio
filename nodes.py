@@ -13,6 +13,7 @@ import base64
 import io
 import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 import time
 
 # 0.8.1: the stage scene pipeline lives in the kernel (rt_vp/stage.py), shared with the standalone host
@@ -24,8 +25,7 @@ from .rt_vp.stage import (  # noqa: E402,F401  (re-exported: other modules and o
 
 # 0.8.1: the Shots out render protocol lives in the kernel (rt_vp/shots.py), shared with the standalone host
 from .rt_vp.shots import (  # noqa: E402,F401  (re-exported)
-    _PENDING_WEBGL_RENDER_EVENTS, _PENDING_WEBGL_RENDER_RESULTS, _PENDING_WEBGL_LOCK, _DATAURL_NP_CACHE,
-    _DATAURL_NP_CACHE_MAX, _LAST_SHOT_SPECS, _RT_LAYER_MASK_PALETTE, _RT_DECODE_CACHE,
+    _PENDING_WEBGL_RENDER_EVENTS, _PENDING_WEBGL_RENDER_RESULTS, _PENDING_WEBGL_LOCK,     _DATAURL_NP_CACHE_MAX, _LAST_SHOT_SPECS, _RT_LAYER_MASK_PALETTE, _RT_DECODE_CACHE,
     receive_webgl_shots_render_payload, get_last_shot_specs, _rt_wait_for_render_result, _rt_norm_pass,
     _rt_pass_slot_span, _rt_scene_layers, _rt_resolve_layer, _rt_layer_mask, _rt_resolve_quality,
     _rt_request_pathtraces, _rt_decode_render_item, _rt_augment_camera_data, _rt_remember_shot_spec,
@@ -2386,26 +2386,6 @@ class RTShotsOutNode:
             except Exception:
                 return batch_np
 
-        def _decode_dataurl_cached(d_url):
-            cache_key = (width, height, high_quality, len(d_url), hash(d_url))
-            cached = _DATAURL_NP_CACHE.get(cache_key)
-            if cached is not None:
-                return cached
-            b64_str = d_url.split(",", 1)[1]
-            raw_bytes = base64.b64decode(b64_str)
-            pil_im = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
-            if pil_im.size != (width, height):
-                resample_mode = Image.Resampling.LANCZOS if high_quality else Image.Resampling.BILINEAR
-                pil_im = pil_im.resize((width, height), resample_mode)
-            arr_np = np.asarray(pil_im, dtype=np.float32) / 255.0
-            if len(_DATAURL_NP_CACHE) >= _DATAURL_NP_CACHE_MAX:
-                try:
-                    _DATAURL_NP_CACHE.pop(next(iter(_DATAURL_NP_CACHE)))
-                except Exception:
-                    _DATAURL_NP_CACHE.clear()
-            _DATAURL_NP_CACHE[cache_key] = arr_np
-            return arr_np
-
         # For each Camera group:
         # 1. Output 1 single-frame IMAGE tensor (`[1, H, W, 3]`) for that group's `frame` row (aligned to the `frame` row immediately under `Camera` dropdown)
         # 2. Output 1 sequence IMAGE tensor (`[F, H, W, 3]`) for each pass row in `grp["passes"]`
@@ -2470,11 +2450,9 @@ class RTShotsOutNode:
                     decoded_tensors.append(skip_placeholder_tensor)
                     continue
                 pass_name = seq_pass_names[seq_i] if seq_i < len(seq_pass_names) else "shader"
-                seq_np = []
-                for item in seq_items:
-                    arr_np = _rt_decode_render_item(item, pass_name, depth_enc, width, height, high_quality)
-                    if arr_np is not None:
-                        seq_np.append(arr_np)
+                with ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
+                    seq_np = [a for a in pool.map(lambda item: _rt_decode_render_item(
+                        item, pass_name, depth_enc, width, height, high_quality), seq_items) if a is not None]
                 if not seq_np:
                     decoded_tensors = []
                     break

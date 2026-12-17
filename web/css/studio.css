@@ -423,11 +423,6 @@ input[type="color"]::-webkit-color-swatch {
   cursor: pointer !important;
   accent-color: var(--accent-cyan);
 }
-.track-label-item.selected {
-  background: var(--bg-hover);
-  color: var(--accent-cyan);
-  font-weight: 600;
-}
 .btn-primary {
   background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
   border: none;
@@ -694,11 +689,6 @@ select:focus, input:focus {
 .asset-grid-card.selected {
   border-color: #38bdf8;
   background: rgba(56, 189, 248, 0.12);
-}
-.asset-grid-card.selected .asset-grid-icon {
-  font-size: 26px;
-  line-height: 1;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
 }
 .asset-grid-info {
   display: flex;
@@ -973,7 +963,7 @@ select:focus, input[type="text"]:focus, input[type="number"]:focus, .num-input:f
   color: #ffffff !important;
   box-shadow: none !important;
 }
-.btn-comfy-target.picking, button.btn-comfy-target.picking, #btn-cam-pick-target.picking {
+#btn-cam-pick-target.picking {
   background: rgba(56, 189, 248, 0.25) !important;
   background-color: rgba(56, 189, 248, 0.25) !important;
   border-color: #38bdf8 !important;
@@ -1175,14 +1165,6 @@ select:focus, input[type="text"]:focus, input[type="number"]:focus, .num-input:f
 .pane-view-select:hover, .pane-view-select:focus {
   border-color: #38bdf8;
 }
-.viewport-splitter-bar.split-h .viewport-splitter-grip {
-  width: 2px;
-  height: 28px;
-}
-.viewport-splitter-bar.split-v .viewport-splitter-grip {
-  width: 28px;
-  height: 2px;
-}
 .left-toolbar {
   width: 44px !important;
   background: var(--bg-dark);
@@ -1314,7 +1296,7 @@ button.vp-layout-btn.active {
   border-color: #00d2ff !important;
   color: #00d2ff !important;
 }
-button, .tool-btn, .btn-primary, .btn-secondary, .vp-layout-btn, .play-btn, .tab-btn, .asset-tool-icon-btn, .btn-comfy-target, .shot-block-btn, .tree-toggle, .outliner-cam-btn {
+button, .tool-btn, .btn-primary, .btn-secondary, .vp-layout-btn, .play-btn, .tab-btn, .asset-tool-icon-btn, .shot-block-btn, .tree-toggle {
   background: transparent !important;
   border: 1px solid #334155 !important;
   color: var(--text-secondary) !important;
@@ -1324,27 +1306,16 @@ button, .tool-btn, .btn-primary, .btn-secondary, .vp-layout-btn, .play-btn, .tab
 .left-toolbar .tool-btn, .vp-layout-btn, .tree-toggle {
   border-color: transparent !important;
 }
-button:hover:not(:disabled), .tool-btn:hover:not(:disabled), .btn-primary:hover:not(:disabled), .btn-secondary:hover:not(:disabled), .vp-layout-btn:hover:not(:disabled), .play-btn:hover:not(:disabled), .tab-btn:hover:not(:disabled), .asset-tool-icon-btn:hover:not(:disabled), .btn-comfy-target:hover:not(:disabled), .shot-block-btn:hover:not(:disabled), .tree-toggle:hover:not(:disabled), .outliner-cam-btn:hover:not(:disabled) {
+button:hover:not(:disabled), .tool-btn:hover:not(:disabled), .btn-primary:hover:not(:disabled), .btn-secondary:hover:not(:disabled), .vp-layout-btn:hover:not(:disabled), .play-btn:hover:not(:disabled), .tab-btn:hover:not(:disabled), .asset-tool-icon-btn:hover:not(:disabled), .shot-block-btn:hover:not(:disabled), .tree-toggle:hover:not(:disabled) {
   background: var(--bg-hover) !important;
   color: var(--text-primary) !important;
   border-color: var(--border-color) !important;
 }
-button:active:not(:disabled), button.active, button.active-play, button.picking, .tool-btn:active:not(:disabled), .tool-btn.active, .btn-primary:active:not(:disabled), .btn-primary.active, .btn-secondary:active:not(:disabled), .btn-secondary.active, .vp-layout-btn:active:not(:disabled), .vp-layout-btn.active, .play-btn:active:not(:disabled), .play-btn.active, .play-btn.active-play, .tab-btn:active:not(:disabled), .tab-btn.active, .asset-tool-icon-btn:active:not(:disabled), .asset-tool-icon-btn.active, .btn-comfy-target:active:not(:disabled), .btn-comfy-target.active, .btn-comfy-target.picking, .shot-block-btn:active:not(:disabled), .shot-block-btn.active, .outliner-cam-btn:active:not(:disabled), .outliner-cam-btn.active {
+button:active:not(:disabled), button.active, button.active-play, button.picking, .tool-btn:active:not(:disabled), .tool-btn.active, .btn-primary:active:not(:disabled), .btn-primary.active, .btn-secondary:active:not(:disabled), .btn-secondary.active, .vp-layout-btn:active:not(:disabled), .vp-layout-btn.active, .play-btn:active:not(:disabled), .play-btn.active, .play-btn.active-play, .tab-btn:active:not(:disabled), .tab-btn.active, .asset-tool-icon-btn:active:not(:disabled), .asset-tool-icon-btn.active, .shot-block-btn:active:not(:disabled), .shot-block-btn.active {
   background: rgba(56, 189, 248, 0.25) !important;
   border-color: #38bdf8 !important;
   color: #ffffff !important;
   box-shadow: none !important;
-}
-.sidebar-tabs .tab-btn {
-  padding: 4px 0 !important;
-  min-height: 29px !important;
-  height: 29px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  font-size: 11.5px !important;
-  font-weight: 700 !important;
-  border-radius: 0 !important;
 }
 .inspector-compact-hierarchy-group {
   display: flex !important;
@@ -1585,7 +1556,7 @@ button:active:not(:disabled), button.active, button.active-play, button.picking,
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   line-height: 1;
 }
-button.track-header-btn, button.track-header-btn:hover, button.track-header-btn:active, button.track-header-btn.active, button.track-bar-btn, button.track-bar-btn:hover, button.track-bar-btn:active, button.track-bar-btn.active, button.track-bar-btn.picking, button.track-pick-btn, button.track-pick-btn:hover, button.track-pick-btn:active, button.track-pick-btn.active, button.track-pick-btn.picking, button.track-cc-trigger, button.track-cc-trigger:hover, button.track-cc-trigger:active, button.track-cc-trigger.active {
+button.track-header-btn, button.track-header-btn:hover, button.track-header-btn:active, button.track-header-btn.active, button.track-bar-btn, button.track-bar-btn:hover, button.track-bar-btn:active, button.track-bar-btn.active, button.track-bar-btn.picking, button.track-cc-trigger, button.track-cc-trigger:hover, button.track-cc-trigger:active, button.track-cc-trigger.active {
   background: transparent !important;
   border: none !important;
   border-color: transparent !important;
@@ -1637,13 +1608,13 @@ button.track-bar-btn, button.track-cc-trigger {
   color: #f8fafc !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
 }
-button.track-header-btn:hover:not(:disabled), button.track-bar-btn:hover:not(:disabled), button.track-pick-btn:hover:not(:disabled), button.track-cc-trigger:hover:not(:disabled) {
+button.track-header-btn:hover:not(:disabled), button.track-bar-btn:hover:not(:disabled), button.track-cc-trigger:hover:not(:disabled) {
   color: #38bdf8 !important;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
 }
-button.track-header-btn:active:not(:disabled), button.track-bar-btn:active:not(:disabled), button.track-bar-btn.active, button.track-bar-btn.picking, button.track-pick-btn:active:not(:disabled), button.track-pick-btn.active, button.track-pick-btn.picking, button.track-cc-trigger:active:not(:disabled), button.track-cc-trigger.active {
+button.track-header-btn:active:not(:disabled), button.track-bar-btn:active:not(:disabled), button.track-bar-btn.active, button.track-bar-btn.picking, button.track-cc-trigger:active:not(:disabled), button.track-cc-trigger.active {
   color: #00d2ff !important;
   text-shadow: none !important;
   background: transparent !important;
@@ -2120,11 +2091,6 @@ button.track-push-btn:active:not(:disabled) {
   font-size: 11px !important;
   font-weight: 600 !important;
   font-family: monospace, sans-serif !important;
-  line-height: 1 !important;
-}
-.shots-timeline-tracks-container .shot-track-bar button.track-pick-btn {
-  font-size: 11px !important;
-  font-weight: 700 !important;
   line-height: 1 !important;
 }
 .shots-timeline-tracks-container .shot-track-bar .track-upstream-cam-tag {

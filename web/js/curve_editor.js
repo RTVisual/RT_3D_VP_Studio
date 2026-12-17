@@ -1109,35 +1109,37 @@ export class CurveEditorComponent {
       }
     };
 
-    if (this.selectedKnot && this.selectedKnot.conf) {
-      const chKey = this.selectedKnot.conf.keyName;
-      const conf = applicable[chKey] || this.selectedKnot.conf;
-      const scalarTrack = this.ensureScalarChannelTrack(rec, chKey, conf);
-      if (scalarTrack) {
-        const targetK = scalarTrack.find(item => item.frame === this.selectedKnot.key?.frame) || scalarTrack[this.selectedKnot.keyIndex];
-        if (targetK) {
-          setScalarKnotTangent(targetK, mode);
-          this.selectedKnot = { objId: rec.data.id, conf, key: targetK, keyIndex: scalarTrack.indexOf(targetK), isScalar: true };
-        }
-        this.syncAfterChannelEdit(rec, [chKey]);
-      }
-    } else {
-      const selectedKeys = this.getSelectedChannelKeys(rec);
-      if (selectedKeys.length === 0) return; // Strictly only apply to selected curves!
-      for (const chKey of selectedKeys) {
-        const conf = applicable[chKey];
-        if (!conf) continue;
-        const scalarTrack = this.ensureScalarChannelTrack(rec, chKey, conf);
-        if (Array.isArray(scalarTrack)) {
-          scalarTrack.forEach(k => setScalarKnotTangent(k, mode));
-        }
-      }
-      this.syncAfterChannelEdit(rec, selectedKeys);
-    }
+    if (!this._editSelectedKnots(rec, applicable, k => setScalarKnotTangent(k, mode))) return;
 
     this.renderTabs();
     this.draw();
     if (this.onCurveChange) this.onCurveChange();
+  }
+
+  /** Runs `edit` on the selected knot, or on every knot of the selected curves; false when nothing is selected. */
+  _editSelectedKnots(rec, applicable, edit) {
+    if (this.selectedKnot && this.selectedKnot.conf) {
+      const chKey = this.selectedKnot.conf.keyName;
+      const conf = applicable[chKey] || this.selectedKnot.conf;
+      const track = this.ensureScalarChannelTrack(rec, chKey, conf);
+      if (track) {
+        const key = track.find(item => item.frame === this.selectedKnot.key?.frame) || track[this.selectedKnot.keyIndex];
+        if (key) {
+          edit(key);
+          this.selectedKnot = { objId: rec.data.id, conf, key, keyIndex: track.indexOf(key), isScalar: true };
+        }
+        this.syncAfterChannelEdit(rec, [chKey]);
+      }
+      return true;
+    }
+    const keys = this.getSelectedChannelKeys(rec);
+    if (keys.length === 0) return false;  // only selected curves are ever changed
+    for (const chKey of keys) {
+      const track = applicable[chKey] && this.ensureScalarChannelTrack(rec, chKey, applicable[chKey]);
+      if (Array.isArray(track)) track.forEach(edit);
+    }
+    this.syncAfterChannelEdit(rec, keys);
+    return true;
   }
 
   applyEasingModeToSelection(easingMode) {
@@ -1146,31 +1148,7 @@ export class CurveEditorComponent {
     if (!rec || (!rec.data.keyframes && !rec.data.denseCurves)) return;
     const applicable = this.getApplicableChannels(rec);
 
-    if (this.selectedKnot && this.selectedKnot.conf) {
-      const chKey = this.selectedKnot.conf.keyName;
-      const conf = applicable[chKey] || this.selectedKnot.conf;
-      const scalarTrack = this.ensureScalarChannelTrack(rec, chKey, conf);
-      if (scalarTrack) {
-        const targetK = scalarTrack.find(item => item.frame === this.selectedKnot.key?.frame) || scalarTrack[this.selectedKnot.keyIndex];
-        if (targetK) {
-          targetK.interpolation = easingMode;
-          this.selectedKnot = { objId: rec.data.id, conf, key: targetK, keyIndex: scalarTrack.indexOf(targetK), isScalar: true };
-        }
-        this.syncAfterChannelEdit(rec, [chKey]);
-      }
-    } else {
-      const selectedKeys = this.getSelectedChannelKeys(rec);
-      if (selectedKeys.length === 0) return; // Strictly only apply to selected curves!
-      for (const chKey of selectedKeys) {
-        const conf = applicable[chKey];
-        if (!conf) continue;
-        const scalarTrack = this.ensureScalarChannelTrack(rec, chKey, conf);
-        if (Array.isArray(scalarTrack)) {
-          scalarTrack.forEach(k => { k.interpolation = easingMode; });
-        }
-      }
-      this.syncAfterChannelEdit(rec, selectedKeys);
-    }
+    if (!this._editSelectedKnots(rec, applicable, k => { k.interpolation = easingMode; })) return;
 
     this.draw();
     if (this.onCurveChange) this.onCurveChange();

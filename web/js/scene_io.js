@@ -1,38 +1,12 @@
 /* RT 3D VP Studio v0.5.8.8 */
-import { normalizeQuality, mergeQuality, qualitySignature, renderBeautyQuality, buildSkyEnvironment } from './render_quality.js?v=0.8.9&r=2';
+import { createFrameEncoder } from './frame_encoder.js?v=0.9.1&r=1';
+import { cleanControlChannels, mergeObjectCameras } from './scene_codec.js?v=0.9.1&r=1';
+import { normalizeQuality, mergeQuality, qualitySignature, renderBeautyQuality, buildSkyEnvironment } from './render_quality.js?v=0.8.9&r=5';
 
 class SceneIOModule {
   _sanitizeControlPacketForExport(cc, portName = null, shotStart = undefined, shotEnd = undefined) {
     if (!cc || typeof cc !== 'object') return null;
-    const cleanChannels = {};
-    const rawChannels = (cc.channels && typeof cc.channels === 'object') ? cc.channels : {};
-    const chNames = ['cam_pos_x', 'cam_pos_y', 'cam_pos_z', 'cam_rot_x', 'cam_rot_y', 'cam_rot_z', 'cam_fov', 'cam_focus', 'Focus'];
-    for (const chName of chNames) {
-      const chVal = rawChannels[chName] || cc[chName];
-      if (!chVal || typeof chVal !== 'object') continue;
-      const normKey = (chName === 'Focus') ? 'cam_focus' : chName;
-      const chType = chVal.type || 'slider';
-      const entry = { type: chType };
-      if (typeof chVal.sliderValue === 'number') {
-        entry.sliderValue = chVal.sliderValue;
-      }
-      if ((chType === 'curve' || chType === 'array') && Array.isArray(chVal.values)) {
-        entry.values = chVal.values;
-      } else if (entry.sliderValue === undefined && Array.isArray(chVal.values) && chVal.values.length > 0) {
-        entry.sliderValue = parseFloat(chVal.values[0]) || 0;
-      }
-      cleanChannels[normKey] = entry;
-    }
-    if (Object.keys(cleanChannels).length === 0 && Array.isArray(cc.spawned_items)) {
-      for (const it of cc.spawned_items) {
-        if (!it || !it.name) continue;
-        const normKey = (it.name === 'Focus') ? 'cam_focus' : it.name;
-        cleanChannels[normKey] = {
-          type: 'slider',
-          sliderValue: Number(it.value !== undefined ? it.value : 0) || 0
-        };
-      }
-    }
+    const cleanChannels = cleanControlChannels(cc);
     const rawTid = String(cc.target?.id || cc.target_id || '').trim();
     const rawTname = String(cc.target?.name || cc.target_name || 'target').trim();
     let liveTargetPos = null;
@@ -101,25 +75,7 @@ class SceneIOModule {
     if (Array.isArray(sceneDict.cameras)) sceneDict.cameras.forEach(stripCamTransient);
     if (sceneDict.camera) stripCamTransient(sceneDict.camera);
     // Reconstruct sceneDict.cameras and sceneDict.camera from sceneDict.objects if deduplicated for compact persistence
-    if (Array.isArray(sceneDict.objects)) {
-      const objCams = sceneDict.objects.filter(o => o && (o.type === 'camera' || o.type === 'camera_ref'));
-      const existingCams = Array.isArray(sceneDict.cameras) ? sceneDict.cameras : [];
-      const mergedCams = [...objCams];
-      const seenIds = new Set(objCams.map(c => c.id));
-      for (const ec of existingCams) {
-        if (ec && ec.id && !seenIds.has(ec.id)) {
-          mergedCams.push(ec);
-          seenIds.add(ec.id);
-        }
-      }
-      if (mergedCams.length > 0) {
-        sceneDict.cameras = mergedCams;
-      }
-      if (!sceneDict.camera && sceneDict.cameras && sceneDict.cameras.length > 0) {
-        const actId = sceneDict.active_camera_id;
-        sceneDict.camera = (actId && sceneDict.cameras.find(c => c && c.id === actId)) || sceneDict.cameras[0];
-      }
-    }
+    mergeObjectCameras(sceneDict);
     if (Array.isArray(sceneDict.camera_shots)) {
       for (const s of sceneDict.camera_shots) {
         if (!s || typeof s !== 'object') continue;
@@ -623,6 +579,10 @@ class SceneIOModule {
       this.syncViewportLayoutUI();
     }
 
+    this._finishSceneImport();
+  }
+
+  _finishSceneImport() {
     this.sceneManager.applyStudioLightingToScene?.();
     this.sceneManager.applyViewportWireframeState?.();
     this.updateOutliner();
@@ -1442,20 +1402,7 @@ class SceneIOModule {
     }
 
     this.sceneManager.sweepOrphanedSceneObjects?.();
-    this.sceneManager.applyStudioLightingToScene?.();
-    this.sceneManager.applyViewportWireframeState?.();
-    this.updateOutliner();
-    this.updateInspector();
-    if (this.curveEditor) {
-      this.curveEditor.ensureCameraTab();
-      this.curveEditor.renderTabs?.();
-      this.curveEditor.draw();
-    }
-    this.updateDirectorHudOverlay();
-    this.sceneManager.render();
-    this._isImportingSceneIn = false;
-    this.isRestoringScene = false;
-    this.notifyChange({ isCascadeSync: true, suppressUndo: true });
+    this._finishSceneImport();
   }
 
   loadSceneData(sceneDict, isExternalSceneIn = false, isInPlaceUndoRedo = false) {
@@ -2779,6 +2726,7 @@ class SceneIOModule {
     capCanvas.width = W;
     capCanvas.height = H;
     const capCtx = capCanvas.getContext("2d", { willReadFrequently: true });
+    const frameEncoder = createFrameEncoder(), inflight = [];
 
     // Freeze visible 3D Stage viewport with a static snapshot overlay so offscreen rendering NEVER flashes or plays in the 3D Stage UI!
     let freezeOverlayCanvas = null;
@@ -2811,6 +2759,7 @@ class SceneIOModule {
     const savedShadowPlaneVis = this.sceneManager.shadowPlane ? this.sceneManager.shadowPlane.visible : false;
     const savedGizmoVis = this.gizmoManager?.gizmoGroup ? this.gizmoManager.gizmoGroup.visible : false;
     const savedFog = this.sceneManager.scene.fog;
+    const savedShadowEnabled = this.sceneManager.renderer.shadowMap ? this.sceneManager.renderer.shadowMap.enabled : false;
     const savedObjVis = new Map();
     const savedWireVis = [];
     const savedOtherHelperLinesVis = [];
@@ -2955,16 +2904,6 @@ class SceneIOModule {
         return rt;
       };
 
-      const stageCanvas = document.createElement("canvas");
-      const stageCtx = stageCanvas.getContext("2d", { willReadFrequently: true });
-      // canvases a WebGL pass is finished on while the next one renders (renderSingleFramePasses), made like the two above
-      const finishCanvases = [], inflight = [];
-      const newFinishCanvases = () => {
-        const cap = document.createElement("canvas"), stage = document.createElement("canvas");
-        cap.width = W; cap.height = H;
-        return { cap, stage, capCtx: cap.getContext("2d", { willReadFrequently: true }), stageCtx: stage.getContext("2d", { willReadFrequently: true }) };
-      };
-      const savedShadowEnabled = this.sceneManager.renderer.shadowMap ? this.sceneManager.renderer.shadowMap.enabled : false;
       if (this.sceneManager.renderer.shadowMap && isHighQuality) {
         this.sceneManager.renderer.shadowMap.enabled = true;
         this.sceneManager.renderer.shadowMap.needsUpdate = true;
@@ -3276,17 +3215,20 @@ class SceneIOModule {
 
         // v0.7.1: data passes (depth/normal/color/mask/pose/skeleton) are ALWAYS lossless PNG;
         // only beauty-style passes may use JPEG in fast mode. transport "blob" skips base64 entirely.
-        const encodeCanvasForPass = async (modeKey, canvas = capCanvas) => {
+        // 0.9.1: the image is encoded in a worker while the next one renders: outDataUrls holds promises, callers await
+        const deliver = async (pName, modeKey, cacheKey, job) => {
           const lossy = !isHighQuality && !Q && (modeKey === "shader" || modeKey === "graybox" || modeKey === "checker" || modeKey === "wireframe");
-          const mime = lossy ? "image/jpeg" : "image/png";
-          const url = lossy ? canvas.toDataURL(mime, 0.9) : canvas.toDataURL(mime);
-          if (!useBlobTransport) return url;
-          // same bytes as toBlob, but toBlob waits for idle time (~17 ms/image headless) vs ~3 ms here
-          const bin = atob(url.slice(url.indexOf(",") + 1));
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          return new Blob([bytes], { type: mime });
+          const out = { W, H, mime: lossy ? "image/jpeg" : "image/png", dataUrl: !useBlobTransport };
+          const image = Promise.resolve(job).then(px => frameEncoder.encode({ ...out, ...px }));
+          const cache = this._shotsOutFrameCache;
+          outDataUrls[pName] = image;
+          if (cache.size > 600) cache.delete(cache.keys().next().value);
+          cache.set(cacheKey, image);  // a later frame hitting this key waits for the same image
+          image.catch(() => { if (cache.get(cacheKey) === image) cache.delete(cacheKey); });
+          inflight.push(image);
+          if (inflight.length > 16) await inflight.shift();  // bounds the pixel buffers in flight
         };
+        const capJob = () => ({ buf: capCtx.getImageData(0, 0, W, H).data.buffer, rW: W, rH: H });
 
         const outDataUrls = {};
         for (const pName of passList) {
@@ -3310,15 +3252,7 @@ class SceneIOModule {
             } else {
               renderPoseSkeletonToCtx(camMesh);
             }
-            const encodedUrl = await encodeCanvasForPass(modeKey);
-            outDataUrls[pName] = encodedUrl;
-            if (this._shotsOutFrameCache) {
-              if (this._shotsOutFrameCache.size > 600) {
-                const oldestKey = this._shotsOutFrameCache.keys().next().value;
-                this._shotsOutFrameCache.delete(oldestKey);
-              }
-              this._shotsOutFrameCache.set(cacheKey, encodedUrl);
-            }
+            await deliver(pName, modeKey, cacheKey, capJob());
             continue;
           }
 
@@ -3358,12 +3292,7 @@ class SceneIOModule {
                 qualityInfo.pathtrace = { ...info.pathtrace, total_seconds: Math.round(tot * 100) / 100 };
               }
             }
-            const encodedQ = await encodeCanvasForPass(modeKey);
-            outDataUrls[pName] = encodedQ;
-            if (this._shotsOutFrameCache) {
-              if (this._shotsOutFrameCache.size > 600) this._shotsOutFrameCache.delete(this._shotsOutFrameCache.keys().next().value);
-              this._shotsOutFrameCache.set(cacheKey, encodedQ);
-            }
+            await deliver(pName, modeKey, cacheKey, capJob());
             continue;
           }
 
@@ -3432,15 +3361,13 @@ class SceneIOModule {
           // 0.8.9: splats built, in this pass's look and sorted for this camera before the frame is drawn
           await this.sceneManager.prepareGaussianSplats?.(camMesh);
 
-          this.sceneManager.renderer.setSize(rW, rH, false);
+          const size = this.sceneManager.renderer.getSize(new THREE.Vector2());
+          if (size.x !== rW || size.y !== rH) this.sceneManager.renderer.setSize(rW, rH, false);  // reallocates the canvas
           this.sceneManager.renderer.setViewport(0, 0, rW, rH);
           // v0.7.1: data passes must use their own clear colour (scene.background would paint navy into color/normal/mask)
           const isDataPass = (modeKey === "color" || modeKey === "depth" || modeKey === "normal" || modeKey === "mask");
           const savedSceneBg = this.sceneManager.scene.background, savedSceneBgNode = this.sceneManager.scene.backgroundNode;
-          if (stageCanvas.width !== rW || stageCanvas.height !== rH) {
-            stageCanvas.width = rW;
-            stageCanvas.height = rH;
-          }
+          const smooth = isHighQuality && isVisualAAPass;
           const R = this.sceneManager.renderer;
           if (R.isWebGPURenderer) {
             // 0.8.7 WebGPU: output colour space / tone mapping are applied only to the output target, so every pass renders
@@ -3448,7 +3375,7 @@ class SceneIOModule {
             let look = null;
             const modPosts = modeKey === "shader" ? (this.sceneModules?.posts || []) : [];
             if ((gpuQ || modPosts.length) && modeKey === "shader") {
-              if (!this._gpuLook) { const { GpuLook } = await import('./webgpu_look.js?v=0.8.7&r=7'); this._gpuLook = new GpuLook(THREE, R); }
+              if (!this._gpuLook) { const { GpuLook } = await import('./webgpu_look.js?v=0.8.7&r=8'); this._gpuLook = new GpuLook(THREE, R); }
               look = this._gpuLook;
               await look.ensure(gpuQ, this.sceneManager.scene, camMesh, modPosts);
               if (qualityInfo) { qualityInfo.frames += 1; if (look.skipped.length) qualityInfo.webgpu_skipped = look.skipped; }
@@ -3463,18 +3390,9 @@ class SceneIOModule {
             try { if (look) look.render(); else R.render(this.sceneManager.scene, camMesh); }
             finally { R.setOutputRenderTarget(null); }
             const px = await R.readRenderTargetPixelsAsync(outRT, 0, 0, rW, rH);  // sRGB bytes, rows top-first
-            stageCtx.putImageData(new ImageData(new Uint8ClampedArray(px.buffer, px.byteOffset, px.byteLength), rW, rH), 0, 0);
             if (isDataPass) { this.sceneManager.scene.background = savedSceneBg; this.sceneManager.scene.backgroundNode = savedSceneBgNode; }
             R.outputColorSpace = savedOCS; R.toneMapping = savedTM;
-            if (rW === W && rH === H) {
-              capCtx.clearRect(0, 0, W, H);
-              capCtx.drawImage(stageCanvas, 0, 0);
-            } else {
-              capCtx.imageSmoothingEnabled = isHighQuality && isVisualAAPass;
-              if (capCtx.imageSmoothingEnabled) capCtx.imageSmoothingQuality = "high";
-              capCtx.clearRect(0, 0, W, H);
-              capCtx.drawImage(stageCanvas, 0, 0, rW, rH, 0, 0, W, H);
-            }
+            await deliver(pName, modeKey, cacheKey, { buf: px.slice().buffer, rW, rH, smooth });
           } else {
           R.setRenderTarget(offscreenRT);
           if (isDataPass) { this.sceneManager.scene.background = null; this.sceneManager.scene.backgroundNode = null; }
@@ -3485,56 +3403,14 @@ class SceneIOModule {
           try { this.sceneManager.renderer.render(this.sceneManager.scene, camMesh); } finally { R.shadowMap.autoUpdate = shadowAuto; }
           if (isDataPass) { this.sceneManager.scene.background = savedSceneBg; this.sceneManager.scene.backgroundNode = savedSceneBgNode; }
           // 0.9: the pixels are copied into a GPU buffer right here (before the first await) and come back while the
-          // next pass renders; flip / scale / encode then run on canvases of their own (not capCtx, the next image's)
+          // next pass renders; flip / scale / encode then run in a worker (frame_encoder.js)
           const rawPixelBuf = new Uint8Array(rW * rH * 4);
           const readback = this.sceneManager.renderer.readRenderTargetPixelsAsync(offscreenRT, 0, 0, rW, rH, rawPixelBuf);
           this.sceneManager.renderer.setRenderTarget(null);
-          const done = readback.then(async () => {
-            const fc = finishCanvases.pop() || newFinishCanvases();
-            try {
-              const flippedImgData = fc.stageCtx.createImageData(rW, rH);
-              const flippedData = flippedImgData.data;
-              const rowBytes = rW * 4;
-              for (let y = 0; y < rH; y++) {
-                const srcOff = (rH - 1 - y) * rowBytes;
-                flippedData.set(rawPixelBuf.subarray(srcOff, srcOff + rowBytes), y * rowBytes);
-              }
-              if (rW === W && rH === H) {
-                fc.capCtx.putImageData(flippedImgData, 0, 0);
-              } else {
-                if (fc.stage.width !== rW || fc.stage.height !== rH) { fc.stage.width = rW; fc.stage.height = rH; }
-                fc.stageCtx.putImageData(flippedImgData, 0, 0);
-                fc.capCtx.imageSmoothingEnabled = isHighQuality && isVisualAAPass;
-                if (fc.capCtx.imageSmoothingEnabled) fc.capCtx.imageSmoothingQuality = "high";
-                fc.capCtx.clearRect(0, 0, W, H);
-                fc.capCtx.drawImage(fc.stage, 0, 0, rW, rH, 0, 0, W, H);
-              }
-              return await encodeCanvasForPass(modeKey, fc.cap);
-            } finally {
-              finishCanvases.push(fc);
-            }
-          });
-          outDataUrls[pName] = done;
-          if (this._shotsOutFrameCache) {  // a later frame hitting this key waits for the same image
-            if (this._shotsOutFrameCache.size > 600) this._shotsOutFrameCache.delete(this._shotsOutFrameCache.keys().next().value);
-            this._shotsOutFrameCache.set(cacheKey, done);
-            done.catch(() => { if (this._shotsOutFrameCache?.get(cacheKey) === done) this._shotsOutFrameCache.delete(cacheKey); });
-          }
-          inflight.push(done);
-          if (inflight.length > 12) await inflight.shift();  // bounds the pixel buffers in flight
-          continue;
-          }  // WebGL
-          const encodedUrl = await encodeCanvasForPass(modeKey);
-          outDataUrls[pName] = encodedUrl;
-          if (this._shotsOutFrameCache) {
-            if (this._shotsOutFrameCache.size > 600) {
-              const oldestKey = this._shotsOutFrameCache.keys().next().value;
-              this._shotsOutFrameCache.delete(oldestKey);
-            }
-            this._shotsOutFrameCache.set(cacheKey, encodedUrl);
+          await deliver(pName, modeKey, cacheKey, readback.then(() => ({ buf: rawPixelBuf.buffer, rW, rH, flip: true, smooth })));
           }
         }
-        return outDataUrls;  // 0.9: a WebGL pass's value may still be a promise (readback pipeline): callers await it
+        return outDataUrls;
       };
 
       const outputs = [];
@@ -3722,6 +3598,7 @@ class SceneIOModule {
       if (cameraWarnings.length) outputs.encodings.camera_warnings = cameraWarnings;
       return outputs;
     } finally {
+      frameEncoder.close();
       this._isRenderingShotsOutOffscreen = false;
       this.sceneManager._lockedDepthRange = null;
       if (depthU && savedDepthUniforms) {

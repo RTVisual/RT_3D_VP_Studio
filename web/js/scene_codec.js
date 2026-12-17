@@ -1,7 +1,7 @@
 /* RT 3D VP Studio v0.7.1 — scene codec & sanitizers (pure functions, no side effects)
  * Split out of rt_3d_vp_studio.js. Lossless "$rtpack" v2 save format + legacy sanitizers. */
-export function sanitizeControlPacketLight(cc, portName = null, shotStart = undefined, shotEnd = undefined) {
-    if (!cc || typeof cc !== "object") return null;
+/** Camera Control value channels of a packet: slider values, or curves / arrays with their values. */
+export function cleanControlChannels(cc) {
     const cleanChannels = {};
     const rawChannels = (cc.channels && typeof cc.channels === "object") ? cc.channels : {};
     const chNames = ["cam_pos_x", "cam_pos_y", "cam_pos_z", "cam_rot_x", "cam_rot_y", "cam_rot_z", "cam_fov", "cam_focus", "Focus"];
@@ -31,6 +31,35 @@ export function sanitizeControlPacketLight(cc, portName = null, shotStart = unde
             };
         }
     }
+    return cleanChannels;
+}
+
+/** Rebuilds `cameras` / `camera` from the camera objects (saved scenes keep each camera once). */
+export function mergeObjectCameras(sceneDict) {
+    if (Array.isArray(sceneDict.objects)) {
+        const objCams = sceneDict.objects.filter(o => o && (o.type === "camera" || o.type === "camera_ref"));
+        const existingCams = Array.isArray(sceneDict.cameras) ? sceneDict.cameras : [];
+        const mergedCams = [...objCams];
+        const seenIds = new Set(objCams.map(c => c.id));
+        for (const ec of existingCams) {
+            if (ec && ec.id && !seenIds.has(ec.id)) {
+                mergedCams.push(ec);
+                seenIds.add(ec.id);
+            }
+        }
+        if (mergedCams.length > 0) {
+            sceneDict.cameras = mergedCams;
+        }
+        if (!sceneDict.camera && sceneDict.cameras && sceneDict.cameras.length > 0) {
+            const actId = sceneDict.active_camera_id;
+            sceneDict.camera = (actId && sceneDict.cameras.find(c => c && c.id === actId)) || sceneDict.cameras[0];
+        }
+    }
+}
+
+export function sanitizeControlPacketLight(cc, portName = null, shotStart = undefined, shotEnd = undefined) {
+    if (!cc || typeof cc !== "object") return null;
+    const cleanChannels = cleanControlChannels(cc);
     return {
         _portName: portName || cc._portName || null,
         node_id: cc.node_id !== undefined ? cc.node_id : null,
@@ -183,25 +212,7 @@ export function sanitizeSceneDictInPlace(sceneDict) {
     if (Array.isArray(sceneDict.objects)) sceneDict.objects.forEach(stripCamTransient);
     if (Array.isArray(sceneDict.cameras)) sceneDict.cameras.forEach(stripCamTransient);
     if (sceneDict.camera) stripCamTransient(sceneDict.camera);
-    if (Array.isArray(sceneDict.objects)) {
-        const objCams = sceneDict.objects.filter(o => o && (o.type === "camera" || o.type === "camera_ref"));
-        const existingCams = Array.isArray(sceneDict.cameras) ? sceneDict.cameras : [];
-        const mergedCams = [...objCams];
-        const seenIds = new Set(objCams.map(c => c.id));
-        for (const ec of existingCams) {
-            if (ec && ec.id && !seenIds.has(ec.id)) {
-                mergedCams.push(ec);
-                seenIds.add(ec.id);
-            }
-        }
-        if (mergedCams.length > 0) {
-            sceneDict.cameras = mergedCams;
-        }
-        if (!sceneDict.camera && sceneDict.cameras && sceneDict.cameras.length > 0) {
-            const actId = sceneDict.active_camera_id;
-            sceneDict.camera = (actId && sceneDict.cameras.find(c => c && c.id === actId)) || sceneDict.cameras[0];
-        }
-    }
+    mergeObjectCameras(sceneDict);
     if (Array.isArray(sceneDict.camera_shots)) {
         for (const s of sceneDict.camera_shots) {
             if (!s || typeof s !== "object") continue;

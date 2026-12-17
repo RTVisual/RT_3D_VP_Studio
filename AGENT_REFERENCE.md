@@ -242,7 +242,7 @@ Shots out 渲染时，舞台会把**实际渲染用的**逐帧相机矩阵和场
 有 ComfyUI 浏览器页面连接时优先用浏览器渲染；没有页面连接（API 排队、远程调用、Agent 无人值守）时，后端会自动启动无头 Chrome，用同一套 Three.js 代码渲染。环境变量：
 - `RT_VP_RENDER_BACKEND`：`auto` / `browser` / `headless`
 - `RT_VP_CHROME`：浏览器路径
-- `RT_VP_CHROME_GL`：`gpu` / `swiftshader`
+- `RT_VP_CHROME_GL`：`discrete`（默认，有独显时用独显；没有可用显卡会自动降级）/ `gpu`（系统默认显卡，混合显卡的机器上是核显，把独显显存留给 ComfyUI；Linux 上只影响 WebGL 项目）/ `swiftshader`（软件渲染）
 
 ## 13. RT 监视器的批注笔画
 用户在 RT 监视器里画的批注随 `rt_get_review_feedback` 的事件返回：

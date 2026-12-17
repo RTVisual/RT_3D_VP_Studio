@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/525e879b-edf9-48de-8423-e6c952e1eee3
 [![ComfyUI](https://img.shields.io/badge/ComfyUI-custom%20node-8a2be2)](#与-comfyui-整合把通道交给视频模型)
 [![MCP](https://img.shields.io/badge/MCP-23%20tools-ff6b35)](#agent--mcp)
 
-[简介](#简介) · [功能](#功能一览) · [mcp](#rt-3d-vp-studio--mcp) · [架构](#技术结构) · [流程](#使用流程) · [安装](#安装) · [声明](#声明与免责)
+[简介](#简介) · [教程](#教程) · [功能](#功能一览) · [mcp](#rt-3d-vp-studio--mcp) · [架构](#技术结构) · [流程](#使用流程) · [安装](#安装) · [声明](#声明与免责)
 
 </div>
 
@@ -35,6 +35,18 @@ RT 3D VP Studio 是一个**基于 three.js 的轻量 3D 软件**，专门为三�
 但它不是一个“交给 AI 就看不见”的黑盒。同一个场景随时可以在编辑器里打开，**你亲手拖相机、改关键帧、剪镜头**，Agent 下一步直接读到你的修改；意见和批注通过 RT 监视器发给它。控制权始终在你手里。
 
 > 一句话：**Agent 负责体力活，你负责导演决定。**
+
+---
+
+## 教程
+
+图文基础教程，每个按钮都有小图。第一次用，从第一篇开始。
+
+| 教程 | 做什么 | 步骤 |
+|---|---|---|
+| [**独立版工作室**](docs/TUTORIAL_STANDALONE.zh-CN.md) | 搭一个小场景，摆好相机，渲染一张图，不需要 ComfyUI | 新建项目 → 放相机、地面和灯 → 放物体 → 图层 → 摆相机 → 放角色 → 调气氛 → 渲染 → 保存 |
+| [**ComfyUI 版**](docs/TUTORIAL_COMFYUI.zh-CN.md) | 把这个场景带到 ComfyUI，加运镜并出图 | 带过来 → 接管编辑 → Camera Control → Shot Edit → 选运镜 → 渲染 |
+| [**用 Agent 搭场景**](docs/TUTORIAL_AGENT.zh-CN.md) | 只靠对话搭场景、做镜头、改图，附一次真实对话 | 接入 Agent → 新建空场景 → 说出想要的场景 → 镜头运动 → 监视器预览 → 圈出来改 |
 
 ---
 

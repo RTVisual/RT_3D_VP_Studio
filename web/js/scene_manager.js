@@ -727,29 +727,8 @@ export class SceneManager {
       if (selId === curveId) curveRec.centerLine.material.color.setHex(0xffea00);
       else curveRec.centerLine.material.color.copy(baseCurveColor);
     }
-    for (const cpR of cpRecs) {
-      if (cpR.mesh) {
-        cpR.mesh.visible = isCurveOrCpSelected && this.helpersVisible;
-        if (cpR.mesh.material) {
-          const isCpSel = (selId === cpR.data.id);
-          cpR.mesh.material.color.setHex(isCpSel ? 0xffea00 : (cpR.baseColorHex || 0xf59e0b));
-          const sc = isCpSel ? 1.38 : 1.0;
-          cpR.mesh.scale.set(sc, sc, sc);
-        }
-      }
-    }
-    for (const hid of hids) {
-      const hR = this.sceneObjects.get(hid);
-      if (hR && hR.mesh) {
-        hR.mesh.visible = isCurveOrCpSelected && this.helpersVisible;
-        if (hR.mesh.material) {
-          const isHSel = (selId === hid);
-          hR.mesh.material.color.setHex(isHSel ? 0xffea00 : (hR.baseColorHex || 0xf59e0b));
-          const sc = isHSel ? 1.45 : 1.0;
-          hR.mesh.scale.set(sc, sc, sc);
-        }
-      }
-    }
+    for (const cpR of cpRecs) this._showCurvePoint(cpR, selId, isCurveOrCpSelected, 1.38);
+    for (const hid of hids) this._showCurvePoint(this.sceneObjects.get(hid), selId, isCurveOrCpSelected, 1.45, hid);
 
     const serializedBt = {
       curveId: curveId,
@@ -1222,31 +1201,18 @@ export class SceneManager {
         if (selId === id) rec.centerLine.material.color.setHex(0xffea00);
         else rec.centerLine.material.color.copy(baseCurveColor);
       }
-      for (const cid of cids) {
-        const cpR = this.sceneObjects.get(cid);
-        if (cpR && cpR.mesh) {
-          cpR.mesh.visible = isCurveOrCpSelected && this.helpersVisible;
-          if (cpR.mesh.material) {
-            const isCpSel = (selId === cid);
-            cpR.mesh.material.color.setHex(isCpSel ? 0xffea00 : (cpR.baseColorHex || 0xf59e0b));
-            const sc = isCpSel ? 1.38 : 1.0;
-            cpR.mesh.scale.set(sc, sc, sc);
-          }
-        }
-      }
-      for (const hid of hids) {
-        const hR = this.sceneObjects.get(hid);
-        if (hR && hR.mesh) {
-          hR.mesh.visible = isCurveOrCpSelected && this.helpersVisible;
-          if (hR.mesh.material) {
-            const isHSel = (selId === hid);
-            hR.mesh.material.color.setHex(isHSel ? 0xffea00 : (hR.baseColorHex || 0xf59e0b));
-            const sc = isHSel ? 1.45 : 1.0;
-            hR.mesh.scale.set(sc, sc, sc);
-          }
-        }
-      }
+      for (const cid of cids) this._showCurvePoint(this.sceneObjects.get(cid), selId, isCurveOrCpSelected, 1.38, cid);
+      for (const hid of hids) this._showCurvePoint(this.sceneObjects.get(hid), selId, isCurveOrCpSelected, 1.45, hid);
     }
+  }
+
+  /** A control point or bezier handle of a curve: shown while its curve is selected, highlighted when it is selected itself. */
+  _showCurvePoint(rec, selId, visible, selectedScale, id = rec?.data?.id) {
+    if (!rec?.mesh) return;
+    rec.mesh.visible = visible && this.helpersVisible;
+    if (!rec.mesh.material) return;
+    rec.mesh.material.color.setHex(selId === id ? 0xffea00 : (rec.baseColorHex || 0xf59e0b));
+    rec.mesh.scale.setScalar(selId === id ? selectedScale : 1.0);
   }
 
   getCheckerboardTexture() {
@@ -1420,18 +1386,6 @@ export class SceneManager {
     this._lastAppliedOffscreenMaterialMode = validMode;
     this.wireframeMode = (validMode === 'wireframe');
     this.applyViewportWireframeState(validMode);
-  }
-
-  getDistinctEntityColorHex(index) {
-    const PALETTE = [
-      '#38bdf8', '#f43f5e', '#10b981', '#f59e0b', '#a855f7', '#06b6d4',
-      '#ec4899', '#84cc16', '#f97316', '#6366f1', '#14b8a6', '#eab308',
-      '#ef4444', '#3b82f6', '#22c55e', '#d946ef', '#fb7185', '#2dd4bf'
-    ];
-    if (index < PALETTE.length) return PALETTE[index];
-    const hue = Math.round((index * 137.508) % 360);
-    const col = new this.THREE.Color(`hsl(${hue}, 74%, 56%)`);
-    return '#' + col.getHexString();
   }
 
   _resetColorPassCache() {
@@ -5087,6 +5041,24 @@ export class SceneManager {
     this.requestRender();
   }
 
+  /** Skeleton helpers and joint spheres show only for the character being posed. */
+  _updatePoseHelpers() {
+    for (const [id, rec] of this.sceneObjects.entries()) {
+      if (rec.skeletonHelper) {
+        rec.skeletonHelper.visible = this.helpersVisible && (this.app?.isPoseMode || false) && (id === this.app?.activePoseCharacterId);
+        if (rec.skeletonHelper.visible) {
+          rec.skeletonHelper.update();
+        }
+      }
+      if (rec.jointGroup) {
+        rec.jointGroup.visible = this.helpersVisible && (this.app?.isPoseMode || false) && (id === this.app?.activePoseCharacterId);
+      }
+      if (rec.boneMarkers && rec.jointGroup?.visible) {
+        this.updateJointMarkers(rec);
+      }
+    }
+  }
+
   renderNow() {
     if (!this._gpuReady) return;  // 0.8.7 WebGPU: before init() resolves
     if (this.skipViewport) return;  // 0.9: headless job page (headless_runner.js): nothing is shown, renders are offscreen
@@ -5104,21 +5076,7 @@ export class SceneManager {
       this.defaultSunHelper.visible = false;
     }
 
-    // Update active skeleton helpers and joint spheres
-    for (const [id, rec] of this.sceneObjects.entries()) {
-      if (rec.skeletonHelper) {
-        rec.skeletonHelper.visible = this.helpersVisible && (this.app?.isPoseMode || false) && (id === this.app?.activePoseCharacterId);
-        if (rec.skeletonHelper.visible) {
-          rec.skeletonHelper.update();
-        }
-      }
-      if (rec.jointGroup) {
-        rec.jointGroup.visible = this.helpersVisible && (this.app?.isPoseMode || false) && (id === this.app?.activePoseCharacterId);
-      }
-      if (rec.boneMarkers && rec.jointGroup?.visible) {
-        this.updateJointMarkers(rec);
-      }
-    }
+    this._updatePoseHelpers();
 
     this.updateCameraBackgroundPlanes();
     this.updateGaussianSplats();
@@ -5404,21 +5362,7 @@ export class SceneManager {
       this.defaultSunHelper.visible = false;
     }
 
-    // Update active skeleton helpers and joint spheres
-    for (const [id, rec] of this.sceneObjects.entries()) {
-      if (rec.skeletonHelper) {
-        rec.skeletonHelper.visible = this.helpersVisible && (this.app?.isPoseMode || false) && (id === this.app?.activePoseCharacterId);
-        if (rec.skeletonHelper.visible) {
-          rec.skeletonHelper.update();
-        }
-      }
-      if (rec.jointGroup) {
-        rec.jointGroup.visible = this.helpersVisible && (this.app?.isPoseMode || false) && (id === this.app?.activePoseCharacterId);
-      }
-      if (rec.boneMarkers && rec.jointGroup?.visible) {
-        this.updateJointMarkers(rec);
-      }
-    }
+    this._updatePoseHelpers();
 
     this.renderer.setSize(width, height, false);
     this.render();

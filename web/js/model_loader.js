@@ -163,25 +163,21 @@ class ModelLoaderModule {
     }
 
     if (validCount <= 0) return null;
-    const posSlice = validCount === rawCount ? positions : positions.subarray(0, validCount * 3);
-    const colSlice = validCount === rawCount ? colors : colors.subarray(0, validCount * 3);
-    const opSlice = validCount === rawCount ? opacities : opacities.subarray(0, validCount);
-    const scSlice = validCount === rawCount ? scales : scales.subarray(0, validCount);
-    const sc3Slice = validCount === rawCount ? scalesVec3 : scalesVec3.subarray(0, validCount * 3);
-    const qSlice = validCount === rawCount ? quats : quats.subarray(0, validCount * 4);
-    const meta = this._computeSplatCenterAndRadius(posSlice, validCount);
+    return this._splatResult(validCount, { positions, colors, opacities, scales, scalesVec3, quats }, { defaultFlipY: true });
+  }
 
+  /** Splat data of the first `count` points of the (larger) parse buffers `b`. */
+  _splatResult(count, b, extra) {
+    const positions = b.positions.subarray(0, count * 3);
+    const { centerOffset, sceneRadius } = this._computeSplatCenterAndRadius(positions, count);
     return {
-      count: validCount,
-      positions: posSlice,
-      colors: colSlice,
-      opacities: opSlice,
-      scales: scSlice,
-      scalesVec3: sc3Slice,
-      quats: qSlice,
-      centerOffset: meta.centerOffset,
-      sceneRadius: meta.sceneRadius,
-      defaultFlipY: true
+      count, positions,
+      colors: b.colors.subarray(0, count * 3),
+      opacities: b.opacities.subarray(0, count),
+      scales: b.scales.subarray(0, count),
+      scalesVec3: b.scalesVec3.subarray(0, count * 3),
+      quats: b.quats.subarray(0, count * 4),
+      centerOffset, sceneRadius, ...extra
     };
   }
 
@@ -395,31 +391,14 @@ class ModelLoaderModule {
       }
 
       if (validCount <= 0) return null;
-      const posSlice = validCount === vertexCount ? positions : positions.subarray(0, validCount * 3);
-      const colSlice = validCount === vertexCount ? colors : colors.subarray(0, validCount * 3);
-      const opSlice = validCount === vertexCount ? opacities : opacities.subarray(0, validCount);
-      const scSlice = validCount === vertexCount ? scales : scales.subarray(0, validCount);
-      const sc3Slice = validCount === vertexCount ? scalesVec3 : scalesVec3.subarray(0, validCount * 3);
-      const qSlice = validCount === vertexCount ? quats : quats.subarray(0, validCount * 4);
-      const meta = this._computeSplatCenterAndRadius(posSlice, validCount);
-
-      return {
-        count: validCount,
-        positions: posSlice,
-        colors: colSlice,
-        opacities: opSlice,
-        scales: scSlice,
-        scalesVec3: sc3Slice,
-        quats: qSlice,
-        centerOffset: meta.centerOffset,
-        sceneRadius: meta.sceneRadius,
+      return this._splatResult(validCount, { positions, colors, opacities, scales, scalesVec3, quats }, {
         defaultFlipY: hasSH || hasRot,
         worldAligned,
         shDegree: shDC ? shDegree : 0,
         shCoeffs: shDC ? shCoeffs : 0,
-        shDC: shDC ? (validCount === vertexCount ? shDC : shDC.subarray(0, validCount * 3)) : null,
-        shRest: shRest ? (validCount === vertexCount ? shRest : shRest.subarray(0, validCount * shCoeffs * 3)) : null
-      };
+        shDC: shDC ? shDC.subarray(0, validCount * 3) : null,
+        shRest: shRest ? shRest.subarray(0, validCount * shCoeffs * 3) : null
+      });
     } else {
       const bodyText = new TextDecoder("utf-8").decode(u8.subarray(headerByteLen));
       const lines = bodyText.split(/\r?\n/);
@@ -495,27 +474,7 @@ class ModelLoaderModule {
       }
 
       if (validCount <= 0) return null;
-      const posSlice = positions.subarray(0, validCount * 3);
-      const colSlice = colors.subarray(0, validCount * 3);
-      const opSlice = opacities.subarray(0, validCount);
-      const scSlice = scales.subarray(0, validCount);
-      const sc3Slice = scalesVec3.subarray(0, validCount * 3);
-      const qSlice = quats.subarray(0, validCount * 4);
-      const meta = this._computeSplatCenterAndRadius(posSlice, validCount);
-
-      return {
-        count: validCount,
-        positions: posSlice,
-        colors: colSlice,
-        opacities: opSlice,
-        scales: scSlice,
-        scalesVec3: sc3Slice,
-        quats: qSlice,
-        centerOffset: meta.centerOffset,
-        sceneRadius: meta.sceneRadius,
-        defaultFlipY: hasSH || hasRot,
-        worldAligned
-      };
+      return this._splatResult(validCount, { positions, colors, opacities, scales, scalesVec3, quats }, { defaultFlipY: hasSH || hasRot, worldAligned });
     }
   }
 
@@ -2362,25 +2321,24 @@ class ModelLoaderModule {
     this.notifyChange();
   }
 
-  resetAllBones(rootId) {
-    const rec = rootId ? this.sceneManager.sceneObjects.get(rootId) : null;
-    if (!rec || !rec.bones) return;
+  _bonesToRestPose(rec) {
     rec.bones.forEach(b => {
       const rest = this.getBoneRestPose(rec, b);
-      if (rest?.position) {
-        b.position.copy(rest.position);
-      }
+      if (rest?.position) b.position.copy(rest.position);
       if (rest?.quaternion) {
         b.quaternion.copy(rest.quaternion);
         b.rotation.setFromQuaternion(b.quaternion, rest.rotation?.order || b.rotation.order || 'XYZ');
-      } else if (rest?.rotation) {
-        b.rotation.copy(rest.rotation);
-      } else {
-        b.rotation.set(0, 0, 0);
-      }
-      b.updateMatrixWorld(true);
+      } else if (rest?.rotation) b.rotation.copy(rest.rotation);
+      else b.rotation.set(0, 0, 0);
+      b.updateMatrix();
     });
     if (rec.mesh) rec.mesh.updateMatrixWorld(true);
+  }
+
+  resetAllBones(rootId) {
+    const rec = rootId ? this.sceneManager.sceneObjects.get(rootId) : null;
+    if (!rec || !rec.bones) return;
+    this._bonesToRestPose(rec);
     this.recordCharacterBonePose(rec);
     this.renderEntitySpecificParams(rec);
     this.sceneManager.render();
@@ -2637,22 +2595,7 @@ class ModelLoaderModule {
     if (rec.data) rec.data.activePosePreset = presetName;
 
     // 1. Reset all bones to their exact T-Pose bind rest position & quaternion first
-    rec.bones.forEach(b => {
-      const rest = this.getBoneRestPose(rec, b);
-      if (rest?.position) {
-        b.position.copy(rest.position);
-      }
-      if (rest?.quaternion) {
-        b.quaternion.copy(rest.quaternion);
-        b.rotation.setFromQuaternion(b.quaternion, rest.rotation?.order || b.rotation.order || 'XYZ');
-      } else if (rest?.rotation) {
-        b.rotation.copy(rest.rotation);
-      } else {
-        b.rotation.set(0, 0, 0);
-      }
-      b.updateMatrix();
-    });
-    if (rec.mesh) rec.mesh.updateMatrixWorld(true);
+    this._bonesToRestPose(rec);
 
     const rig = this.mapHumanoidRigBones(rec);
     const axisX = new THREE.Vector3(1, 0, 0);

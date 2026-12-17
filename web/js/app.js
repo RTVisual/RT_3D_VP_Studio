@@ -1,17 +1,17 @@
 /* RT 3D VP Studio v0.7.1 */
 import { KeyframeEngine } from './keyframe_engine.js?v=0.8.6&r=1';
-import { SceneManager } from './scene_manager.js?v=0.9.0&r=6';
-import { CurveEditorComponent } from './curve_editor.js?v=0.8.6&r=1';
+import { SceneManager } from './scene_manager.js?v=0.9.0&r=7';
+import { CurveEditorComponent } from './curve_editor.js?v=0.8.6&r=2';
 import { GizmoManager } from './gizmo_manager.js?v=0.8.6&r=1';
-import { applySceneIOMixin } from './scene_io.js?v=0.9.0&r=1';
-import { mergeQuality } from './render_quality.js?v=0.8.9&r=2';
+import { applySceneIOMixin } from './scene_io.js?v=0.9.0&r=3';
+import { mergeQuality } from './render_quality.js?v=0.8.9&r=5';
 import { applyEnvironment, normalizeEnvironment, matchEnvPreset, ENV_PRESETS } from './environment.js?v=0.8.6&r=1';
 import { applyMaterial, normalizeMaterial, MATERIAL_PRESETS, MATERIAL_KEYS, texturesReady } from './materials.js?v=0.8.6&r=1';
 import { applyInspectorUIMixin } from './inspector_ui.js?v=0.8.9&r=1';
 import { applyShotMotion, shotMotion, MOTION_PRESETS, MOTION_KEYS } from './motion_panel.js?v=0.8.6&r=1';
 import { TrackAudioPlayer } from './audio_tracks.js?v=0.8.7&r=1';
-import { applyModelLoaderMixin } from './model_loader.js?v=0.8.6&r=1';
-import { applyTrackManagerMixin } from './track_manager.js?v=0.8.9&r=7';
+import { applyModelLoaderMixin } from './model_loader.js?v=0.8.6&r=2';
+import { applyTrackManagerMixin } from './track_manager.js?v=0.8.9&r=8';
 import { applyVPConditioningMixin } from './vp_conditioning.js?v=0.8.9&r=2';
 import { applyWorldGenMixin, WORLDGEN_OPS } from './worldgen.js?v=0.8.6&r=1';
 // Grid object (type 'plane'): agent object_type aliases
@@ -3312,12 +3312,12 @@ export class SceneKeyframeApp {
       let r;
       if (sm.renderer?.isWebGPURenderer) {
         // WebGPU: the render look itself (webgpu_look.js GpuLook) at the pane's size
-        const { GpuViewportFx } = await import('./webgpu_look.js?v=0.8.7&r=7');
+        const { GpuViewportFx } = await import('./webgpu_look.js?v=0.8.7&r=8');
         r = new GpuViewportFx(THREE, sm.renderer);
         r.colorSource = () => this._renderProfile?.quality?.color || null;
         r.modulesSource = () => this.sceneModules?.posts || [];
       } else {
-        const { ViewportFx } = await import('./render_fx.js?v=0.8.7&r=5');
+        const { ViewportFx } = await import('./render_fx.js?v=0.8.7&r=6');
         r = new ViewportFx(THREE);
         r.frameSource = () => [this.engine?.currentFrame || 0, this.engine?.fps || 24];
       }
@@ -5796,132 +5796,32 @@ export class SceneKeyframeApp {
     syncOnePaneSelect(pane3Select, 2);
     syncOnePaneSelect(pane4Select, 3);
 
-    if (layout === 'single') {
-      if (pane1Bar) {
-        pane1Bar.style.top = '8px';
-        pane1Bar.style.right = '10px';
-      }
-      if (pane1Badge) pane1Badge.style.display = 'none';
-      if (pane2Bar) pane2Bar.style.display = 'none';
-      if (pane3Bar) pane3Bar.style.display = 'none';
-      if (pane4Bar) pane4Bar.style.display = 'none';
-      if (splitter) splitter.style.display = 'none';
-      if (splitterV) splitterV.style.display = 'none';
-    } else if (layout === 'split-h') {
-      if (pane1Bar) {
-        pane1Bar.style.top = '8px';
-        pane1Bar.style.right = `calc(${invPct} + 10px)`;
-      }
-      if (pane1Badge) pane1Badge.style.display = 'inline-block';
-      if (pane2Bar) {
-        pane2Bar.style.display = 'flex';
-        pane2Bar.style.top = '8px';
-        pane2Bar.style.right = '10px';
-      }
-      if (pane3Bar) pane3Bar.style.display = 'none';
-      if (pane4Bar) pane4Bar.style.display = 'none';
-      if (splitter) {
-        splitter.style.display = 'flex';
-        splitter.className = 'viewport-splitter-bar split-h';
-        splitter.style.left = pct;
-        splitter.style.top = '0';
-        splitter.style.bottom = '0';
-        splitter.style.right = 'auto';
-      }
-      if (splitterV) splitterV.style.display = 'none';
-    } else if (layout === 'split-v') {
-      if (pane1Bar) {
-        pane1Bar.style.top = '8px';
-        pane1Bar.style.right = '10px';
-      }
-      if (pane1Badge) pane1Badge.style.display = 'inline-block';
-      if (pane2Bar) {
-        pane2Bar.style.display = 'flex';
-        pane2Bar.style.top = `calc(${pct} + 8px)`;
-        pane2Bar.style.right = '10px';
-      }
-      if (pane3Bar) pane3Bar.style.display = 'none';
-      if (pane4Bar) pane4Bar.style.display = 'none';
-      if (splitter) {
-        splitter.style.display = 'flex';
-        splitter.className = 'viewport-splitter-bar split-v';
-        splitter.style.top = pct;
-        splitter.style.left = '0';
-        splitter.style.right = '0';
-        splitter.style.bottom = 'auto';
-      }
-      if (splitterV) splitterV.style.display = 'none';
-    } else if (layout === 'tri') {
-      if (pane1Bar) {
-        pane1Bar.style.top = '8px';
-        pane1Bar.style.right = `calc(${invPct} + 10px)`;
-      }
-      if (pane1Badge) pane1Badge.style.display = 'inline-block';
-      if (pane2Bar) {
-        pane2Bar.style.display = 'flex';
-        pane2Bar.style.top = '8px';
-        pane2Bar.style.right = '10px';
-      }
-      if (pane3Bar) {
-        pane3Bar.style.display = 'flex';
-        pane3Bar.style.top = `calc(${pctV} + 8px)`;
-        pane3Bar.style.right = '10px';
-      }
-      if (pane4Bar) pane4Bar.style.display = 'none';
-      if (splitter) {
-        splitter.style.display = 'flex';
-        splitter.className = 'viewport-splitter-bar split-h';
-        splitter.style.left = pct;
-        splitter.style.top = '0';
-        splitter.style.bottom = '0';
-        splitter.style.right = 'auto';
-      }
-      if (splitterV) {
-        splitterV.style.display = 'flex';
-        splitterV.className = 'viewport-splitter-bar split-v';
-        splitterV.style.top = pctV;
-        splitterV.style.left = pct;
-        splitterV.style.right = '0';
-        splitterV.style.bottom = 'auto';
-      }
-    } else if (layout === 'quad') {
-      if (pane1Bar) {
-        pane1Bar.style.top = '8px';
-        pane1Bar.style.right = `calc(${invPct} + 10px)`;
-      }
-      if (pane1Badge) pane1Badge.style.display = 'inline-block';
-      if (pane2Bar) {
-        pane2Bar.style.display = 'flex';
-        pane2Bar.style.top = '8px';
-        pane2Bar.style.right = '10px';
-      }
-      if (pane3Bar) {
-        pane3Bar.style.display = 'flex';
-        pane3Bar.style.top = `calc(${pctV} + 8px)`;
-        pane3Bar.style.right = `calc(${invPct} + 10px)`;
-      }
-      if (pane4Bar) {
-        pane4Bar.style.display = 'flex';
-        pane4Bar.style.top = `calc(${pctV} + 8px)`;
-        pane4Bar.style.right = '10px';
-      }
-      if (splitter) {
-        splitter.style.display = 'flex';
-        splitter.className = 'viewport-splitter-bar split-h';
-        splitter.style.left = pct;
-        splitter.style.top = '0';
-        splitter.style.bottom = '0';
-        splitter.style.right = 'auto';
-      }
-      if (splitterV) {
-        splitterV.style.display = 'flex';
-        splitterV.className = 'viewport-splitter-bar split-v';
-        splitterV.style.top = pctV;
-        splitterV.style.left = '0';
-        splitterV.style.right = '0';
-        splitterV.style.bottom = 'auto';
-      }
-    }
+    // per layout: [top, right] of each pane's toolbar, then CSS of the two splitters
+    const far = `calc(${invPct} + 10px)`, below = (p) => `calc(${p} + 8px)`;
+    const vertical = { left: pct, top: '0', bottom: '0', right: 'auto' };
+    const horizontal = (top, left) => ({ top, left, right: '0', bottom: 'auto' });
+    const spec = {
+      single: { bars: [['8px', '10px']] },
+      'split-h': { bars: [['8px', far], ['8px', '10px']], v: vertical },
+      'split-v': { bars: [['8px', '10px'], [below(pct), '10px']], h: horizontal(pct, '0') },
+      tri: { bars: [['8px', far], ['8px', '10px'], [below(pctV), '10px']], v: vertical, h2: horizontal(pctV, pct) },
+      quad: { bars: [['8px', far], ['8px', '10px'], [below(pctV), far], [below(pctV), '10px']], v: vertical, h2: horizontal(pctV, '0') }
+    }[layout];
+    if (!spec) return;
+    [pane1Bar, pane2Bar, pane3Bar, pane4Bar].forEach((bar, i) => {
+      if (!bar) return;
+      const at = spec.bars[i];
+      if (at) { bar.style.top = at[0]; bar.style.right = at[1]; }
+      if (i > 0) bar.style.display = at ? 'flex' : 'none';
+    });
+    if (pane1Badge) pane1Badge.style.display = layout === 'single' ? 'none' : 'inline-block';
+    const place = (el, css, cls) => {
+      if (!el) return;
+      el.style.display = css ? 'flex' : 'none';
+      if (css) { el.className = `viewport-splitter-bar ${cls}`; Object.assign(el.style, css); }
+    };
+    place(splitter, spec.v || spec.h, spec.v ? 'split-h' : 'split-v');
+    place(splitterV, spec.h2, 'split-v');
   }
 
   // =========================================================================

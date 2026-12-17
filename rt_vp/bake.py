@@ -161,8 +161,3 @@ def describe(rep):
     if rep.get("time"):
         parts.append("时间设置")
     return "、".join(parts) if parts else "没有需要烘焙的内容"
-
-
-def is_baked_from_stage_in(o):
-    b = o.get("baked") if isinstance(o, dict) else None
-    return isinstance(b, dict) and b.get("from") == "stage_in"

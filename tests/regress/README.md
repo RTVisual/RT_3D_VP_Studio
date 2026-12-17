@@ -138,6 +138,7 @@ g2 引用的两个 Camera Solver 点云文件在磁盘上已经不存在，所�
 - `server_guard_check.py`（0.8.7，不开浏览器）：9 项。`serve_3d` 只发数据目录里的文件（绝对路径、`../` 出去都是 404）；
   别的 Origin（text/plain、multipart 这类不需预检的请求）和外来 Host（DNS 重绑定）是 403，同源和不带 Origin 的客户端照常。
 - `lut_file_check.mjs`（0.8.7，Node 22+，不开浏览器）：LUT 键的路径检查、.cube（含 DOMAIN）/ .3dl 解析、错误信息。
+- `gpu_fallback_check.py`：选显卡和回退：屏蔽显卡驱动后 WebGL / WebGPU 项目仍能出片、后台编辑器能编辑，不再空等 2 分钟；独显上 SMAA + 后期没有黑帧（屏蔽驱动只在 Linux 上有效）。
 - `frames_check.py`（0.8.7，不开服务器）：单帧帧号解析（`render_request.resolve_frames`）：逗号 / 中文逗号、first / mid / last（首 / 中 / 尾）、越界、小数和看不懂的帧号报错；范围跳过停用镜头、截到工程总帧数；限定名相机可用短名。
 - `module_reload_check.py`（0.8.8，开无头 Chrome）：1 项。写一个两文件的临时模块（scene.js 导入 ./src/part.js，跑完删掉），重载后子文件必须是新导入的模块对象。
 - `height_fog_check.py`（0.8.8，开无头 Chrome）：7 项。兼容层给雾着色器打了高度补丁；`set_environment` 的 `fog.height` 保存并补默认值（top "auto"、top_amount 0.1）；白色 FogExp2 下 50 米外的黑平面，y=0 雾量不变、y=100 只剩十分之一；`height: null` 后两处都是原来的雾；经 `window.THREE`（和 `app.THREE` 不是同一个对象，无头出片页就是这样）设置结果一样；top "auto" 取舞台上受雾影响的可见网格的最高点（隐藏的、不受雾影响的不算）；top 低于 base 时按 base 算。

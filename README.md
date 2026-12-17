@@ -18,7 +18,7 @@ https://github.com/user-attachments/assets/525e879b-edf9-48de-8423-e6c952e1eee3
 [![ComfyUI](https://img.shields.io/badge/ComfyUI-custom%20node-8a2be2)](#comfyui-integration-passes-for-video-models)
 [![MCP](https://img.shields.io/badge/MCP-23%20tools-ff6b35)](#agent--mcp)
 
-[Overview](#overview) · [Features](#features) · [MCP](#rt-3d-vp-studio--mcp) · [Architecture](#architecture) · [Workflow](#workflow) · [Install](#install) · [License](#license-and-disclaimer)
+[Overview](#overview) · [Tutorials](#tutorials) · [Features](#features) · [MCP](#rt-3d-vp-studio--mcp) · [Architecture](#architecture) · [Workflow](#workflow) · [Install](#install) · [License](#license-and-disclaimer)
 
 </div>
 
@@ -35,6 +35,18 @@ RT 3D VP Studio is a **lightweight 3D application built on three.js**, designed 
 It is not a black box that the AI works in out of sight. The same scene can be opened in the editor at any time: **you drag cameras, edit keyframes and cut shots yourself**, and the agent reads your changes on its next step; comments and annotations reach it through the RT Monitor. You stay in control.
 
 > In short: **the agent does the legwork, you make the directing decisions.**
+
+---
+
+## Tutorials
+
+Step-by-step basic tutorials with pictures of every button. New here? Start with the first one.
+
+| Tutorial | What you do | Steps |
+|---|---|---|
+| [**Standalone studio**](docs/TUTORIAL_STANDALONE.md) | Build a small scene, set up the camera and render an image; no ComfyUI needed | Create a project → add a camera, a ground and a light → add objects → layers → camera → character → mood → render → save |
+| [**ComfyUI**](docs/TUTORIAL_COMFYUI.md) | Bring that scene into ComfyUI, add a camera move and render | Bring the scene over → take over editing → Camera Control → Shot Edit → choose a move → render |
+| [**Build a scene with an agent**](docs/TUTORIAL_AGENT.md) | Build, shoot and revise just by talking, with a real conversation | Connect the agent → empty scene → describe the scene → camera move → preview in the monitor → circle and revise |
 
 ---
 

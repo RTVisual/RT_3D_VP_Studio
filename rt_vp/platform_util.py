@@ -135,7 +135,7 @@ def webgpu_flags(mode="gpu"):
 def gl_env(mode):
     env = dict(os.environ)
     if IS_LINUX and mode == "discrete" and os.path.isfile(NVIDIA_EGL_VENDOR):
-        env["__EGL_VENDOR_LIBRARY_FILENAMES"] = NVIDIA_EGL_VENDOR
+        env.setdefault("__EGL_VENDOR_LIBRARY_FILENAMES", NVIDIA_EGL_VENDOR)  # the user's own driver choice wins
     return env
 
 

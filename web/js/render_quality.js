@@ -37,8 +37,7 @@
  */
 
 import { normalizeLutKey, ensureLut, getFilmLut, sampleLut, linearToFilmLog, srgbToLinear, applyLutToImageData } from './film_luts.js?v=0.8.7&r=1';
-import { normalizeAO, normalizeSoftShadows, getAOPass, renderWithAO, jitterShadowLights, lightSample, applySMAAToCanvas,
-         disposeAOPasses } from './render_fx.js?v=0.8.7&r=5';
+import { normalizeAO, normalizeSoftShadows, getAOPass, renderWithAO, jitterShadowLights, lightSample, applySMAAToCanvas } from './render_fx.js?v=0.8.7&r=6';
 
 /** 0.8.7: the project's default quality (render_profile.quality) under a request / host quality, key by key — the one
  *  merge every render path uses (viewport app.finalQuality, renderShotsOutPassesOffscreen in-page and headless).
@@ -338,13 +337,22 @@ export async function renderBeautyQuality(ctx, Q, frameIdx, capCtx, cache) {
       type: useFloat ? THREE.FloatType : THREE.UnsignedByteType, depthBuffer: true, stencilBuffer: false
     });
     cache.rtFloat = useFloat;
-    cache.readBuf = useFloat ? new Float32Array(rW * rH * 4) : new Uint8Array(rW * rH * 4);
-    cache.accum = new Float32Array(rW * rH * 3);
   }
+  // 0.9.1: samples are summed (and box-downsampled) on the GPU and read back once. On the CPU where floats can't be
+  // blended, and for the frame that meters the auto exposure (it is measured on the full-size image)
+  const onGpu = useFloat && renderer.extensions.has('EXT_float_blend')
+    && !(Q.color?.exposure === 'auto' && !cache.autoEV?.has(ctx.autoKey || 'shot'));
+  const aW = onGpu ? W : rW, aH = onGpu ? H : rH;
+  if (cache.readBuf?.length !== aW * aH * 4) {
+    cache.readBuf = useFloat ? new Float32Array(aW * aH * 4) : new Uint8Array(aW * aH * 4);
+    cache.accum = new Float32Array(aW * aH * 3);
+  }
+  const sum = onGpu ? gpuSum(THREE, renderer, cache, W, H) : null;
   const rt = cache.rt;
   const read = cache.readBuf;
   const accum = cache.accum;
   accum.fill(0);
+  sum?.clear();
 
   const plan = samplePlan(Q);
   const savedEnv = scene.environment;
@@ -360,6 +368,11 @@ export async function renderBeautyQuality(ctx, Q, frameIdx, capCtx, cache) {
   const right = new THREE.Vector3();
   const up = new THREE.Vector3();
   let focusUsed = null;
+  const addPixels = () => {
+    for (let p = 0, a = 0; p < read.length; p += 4, a += 3) {
+      accum[a] += read[p] * scale; accum[a + 1] += read[p + 1] * scale; accum[a + 2] += read[p + 2] * scale;
+    }
+  };
   try {
     for (const s of plan) {
       // 0.8.4: back to the authored (sRGB) colours before this sample's animation state is applied, linearized again below
@@ -420,12 +433,13 @@ export async function renderBeautyQuality(ctx, Q, frameIdx, capCtx, cache) {
         renderer.render(scene, camMesh);
       }
       if (restoreLights) restoreLights();
-      renderer.readRenderTargetPixels(rt, 0, 0, rW, rH, read);
+      if (sum) sum.add(rt.texture, k);
+      else {
+        renderer.readRenderTargetPixels(rt, 0, 0, rW, rH, read);
+        addPixels();
+      }
       renderer.setRenderTarget(null);
       if (restoreCam) restoreCam();
-      for (let p = 0, a = 0; p < read.length; p += 4, a += 3) {
-        accum[a] += read[p] * scale; accum[a + 1] += read[p + 1] * scale; accum[a + 2] += read[p + 2] * scale;
-      }
       // keep the page responsive for long accumulations
       if (plan.length > 8) await new Promise(r => setTimeout(r, 0));
     }
@@ -435,11 +449,63 @@ export async function renderBeautyQuality(ctx, Q, frameIdx, capCtx, cache) {
     if (restoreTextures) restoreTextures();
   }
 
-  const ev = Q.post ? await writePost(ctx, Q, cache, capCtx, accum, rW, rH, k, plan.length, frameIdx)
-    : writeOutput(ctx, Q, cache, capCtx, accum, rW, rH, k, plan.length);
+  if (sum) {
+    await renderer.readRenderTargetPixelsAsync(sum.rt, 0, 0, W, H, read);
+    addPixels();
+  }
+  // summed on the GPU: already W×H, every pixel the sum of k×k sub-pixels
+  const size = sum ? [W, H, 1, plan.length * k * k] : [rW, rH, k, plan.length];
+  const ev = Q.post ? await writePost(ctx, Q, cache, capCtx, accum, ...size, frameIdx)
+    : writeOutput(ctx, Q, cache, capCtx, accum, ...size);
   if (Q.smaa) await applySMAAToCanvas(THREE, renderer, capCtx, W, H, cache);
   return { ssaa: k, samples: plan.length, float: useFloat, focus: focusUsed, exposure_ev: Q.color ? Math.round(ev * 1000) / 1000 : null,
            ...(Q.ao ? { ao: true } : {}), ...(Q.soft_shadows ? { soft_shadows: true } : {}), ...(Q.smaa ? { smaa: true } : {}) };
+}
+
+/** Adds float images into one W×H float target by blending; each pixel takes the sum of its k×k source pixels. */
+function gpuSum(THREE, renderer, cache, W, H) {
+  if (cache.sum?.rt.width === W && cache.sum.rt.height === H) return cache.sum;
+  cache.sum?.dispose();
+  const rt = new THREE.WebGLRenderTarget(W, H, {
+    minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, format: THREE.RGBAFormat, type: THREE.FloatType, depthBuffer: false
+  });
+  const mat = new THREE.RawShaderMaterial({
+    glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, toneMapped: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    uniforms: { map: { value: null }, k: { value: 1 } },
+    vertexShader: 'in vec3 position; void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `precision highp float; uniform highp sampler2D map; uniform int k; out vec4 sum;
+      void main() {
+        ivec2 p = ivec2(gl_FragCoord.xy) * k; vec3 c = vec3(0.0);
+        for (int y = 0; y < k; y++) for (int x = 0; x < k; x++) c += texelFetch(map, p + ivec2(x, y), 0).rgb;
+        sum = vec4(c, 1.0);
+      }`
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  quad.frustumCulled = false;
+  const scene = new THREE.Scene().add(quad), cam = new THREE.Camera();
+  cache.sum = {
+    rt,
+    clear() {
+      const col = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
+      renderer.setRenderTarget(rt);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear(true, false, false);
+      renderer.setClearColor(col, alpha);
+      renderer.setRenderTarget(null);
+    },
+    add(texture, k) {
+      const autoClear = renderer.autoClear;
+      renderer.autoClear = false;
+      mat.uniforms.map.value = texture;
+      mat.uniforms.k.value = k;
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, cam);
+      renderer.autoClear = autoClear;
+    },
+    dispose() { rt.dispose(); mat.dispose(); quad.geometry.dispose(); }
+  };
+  return cache.sum;
 }
 
 function exposureEV(ctx, Q, cache, accum, rW, rH, nSamples) {
@@ -471,7 +537,7 @@ async function writePost(ctx, Q, cache, capCtx, accum, rW, rH, k, nSamples, fram
       out[o] = r === r ? r * gain : 0; out[o + 1] = g === g ? g * gain : 0; out[o + 2] = b === b ? b * gain : 0; out[o + 3] = 1;
     }
   }
-  const { applyPostChain } = await import('./post_chain.js?v=0.9.0&r=1');
+  const { applyPostChain } = await import('./post_chain.js?v=0.9.0&r=3');
   const fps = ctx.fps || 24;
   const res = await applyPostChain(THREE, renderer, Q.post, out, W, H, capCtx, { frame: Math.floor(frameIdx), t: frameIdx / fps, seed: Q.post_seed });
   cache.postSkipped = res.skipped;
@@ -859,19 +925,4 @@ async function renderPathTraced(ctx, Q, frameIdx, capCtx, cache) {
                         scene_s: Math.round(tm.scene_ms) / 1000, sampling_s: Math.round(tm.sample_ms - compileMs) / 1000,
                         readback_s: Math.round(tm.read_ms) / 1000,
                         ...(report || {}) } };
-}
-
-export function disposeQualityCache(cache) {
-  try { cache?.rt?.dispose(); } catch (e) {}
-  try { cache?.skyRT?.dispose(); } catch (e) {}
-  try { cache?.pt?.dispose(); cache?.ptDnRT?.dispose(); cache?.ptEnv?.dispose(); } catch (e) {}
-  if (cache?.postBuf) import('./post_chain.js?v=0.9.0&r=1').then(m => m.disposePostChain()).catch(() => {});
-  disposeAOPasses(cache);
-  try { cache?.smaa?.dispose(); } catch (e) {}
-  if (cache) cache.smaa = null;
-  if (cache) {
-    cache.postBuf = null;
-    cache.rt = null; cache.skyRT = null; cache.readBuf = null; cache.accum = null;
-    cache.pt = null; cache.ptDnRT = null; cache.ptEnv = null; cache.ptRead = null; cache.ptWarm = false;
-  }
 }

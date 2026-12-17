@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RT 3D VP Studio v0.9.0 — Real-Time 3D Virtual Production</title>
-  <link rel="stylesheet" href="./css/studio.css?v=0.8.6&r=1">
+  <link rel="stylesheet" href="./css/studio.css?v=0.8.6&r=2">
   <script src="./js/vendor_loader.js?v=0.8.9&r=1"></script>
 </head>
 <body>
@@ -494,7 +494,7 @@
   </div>
 
   <script type="module">
-    import { SceneKeyframeApp } from './js/app.js?v=0.9.0&r=6';
+    import { SceneKeyframeApp } from './js/app.js?v=0.9.0&r=8';
     window.addEventListener('DOMContentLoaded', async () => {
       const statusBanner = document.getElementById('engine-status-banner');
       const updateBanner = (msg) => {
@@ -512,11 +512,14 @@
         // v0.7.1: headless Shots out rendering (backend-launched Chrome, no ComfyUI tab needed)
         const rtHeadlessJob = new URLSearchParams(window.location.search).get('rt_headless');
         if (rtHeadlessJob) {
-          const { runHeadlessJob } = await import('./js/headless_runner.js?v=0.8.9&r=5');
+          const { runHeadlessJob } = await import('./js/headless_runner.js?v=0.8.9&r=6');
           runHeadlessJob(window.studioApp, rtHeadlessJob);
         }
       } catch (err) {
         console.error('[RT 3D VP Studio] Initialization error:', err);
+        const failedJob = new URLSearchParams(window.location.search).get('rt_headless');
+        if (failedJob) fetch('/rt_3d_vp/headless_heartbeat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ job: failedJob, state: 'init_failed', info: { message: String(err?.message || err) } }) }).catch(() => {});
         if (statusBanner) {
           statusBanner.style.display = 'block';
           statusBanner.innerHTML = '<span style="color:#ef4444;font-weight:bold;">3D 渲染引擎加载失败:</span> ' + err.message + '<br><span style="font-size:11px;color:#94a3b8;">提示：可在插件根目录执行 python download_vendor.py 离线缓存依赖。</span>';

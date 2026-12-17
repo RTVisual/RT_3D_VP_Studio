@@ -80,11 +80,17 @@ export async function runHeadlessJob(app, jobId) {
     report('done');
   } catch (err) {
     console.error('[RT 3D VP Studio] headless render failed:', err);
+    // no WebGL on this page, or its context is gone: the server tries the next GL mode instead of giving up
+    let glLost = true;
+    try {
+      glLost = !document.createElement('canvas').getContext('webgl2')
+        || !!app.sceneManager?.renderer?.getContext?.()?.isContextLost?.();
+    } catch (_) {}
     try {
       await fetch('/rt_3d_vp/submit_shots_render', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ request_id: job?.request?.request_id || null, status: 'fallback', outputs: [], error: String(err?.message || err), renderer: 'headless' })
+        body: JSON.stringify({ request_id: job?.request?.request_id || null, status: 'fallback', outputs: [], error: String(err?.message || err), gl_lost: glLost, renderer: 'headless' })
       });
     } catch (e) {}
     report('error', { message: String(err?.message || err) });

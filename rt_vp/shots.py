@@ -25,7 +25,6 @@ _PENDING_WEBGL_RENDER_RESULTS = {}
 _PENDING_WEBGL_LOCK = threading.Lock()
 
 
-_DATAURL_NP_CACHE = {}
 
 
 _DATAURL_NP_CACHE_MAX = 512
@@ -172,6 +171,7 @@ def _rt_request_pathtraces(render_req):
 
 
 _RT_DECODE_CACHE = {}
+_RT_DECODE_LOCK = threading.Lock()
 
 
 def _rt_decode_render_item(item, pass_name, depth_enc, width, height, high_quality):
@@ -203,9 +203,10 @@ def _rt_decode_render_item(item, pass_name, depth_enc, width, height, high_quali
                 resample = Image.Resampling.NEAREST
             pil_im = pil_im.resize((width, height), resample)
         arr = np.asarray(pil_im, dtype=np.float32) / 255.0
-    if len(_RT_DECODE_CACHE) >= _DATAURL_NP_CACHE_MAX:
-        _RT_DECODE_CACHE.pop(next(iter(_RT_DECODE_CACHE)))
-    _RT_DECODE_CACHE[key] = arr
+    with _RT_DECODE_LOCK:
+        if len(_RT_DECODE_CACHE) >= _DATAURL_NP_CACHE_MAX:
+            _RT_DECODE_CACHE.pop(next(iter(_RT_DECODE_CACHE)))
+        _RT_DECODE_CACHE[key] = arr
     return arr
 
 

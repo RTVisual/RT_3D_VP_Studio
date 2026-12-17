@@ -151,6 +151,16 @@ async function pp() {
   return PP;
 }
 
+/** What was just drawn to the WebGL canvas -> `capCtx`. Not drawImage(canvas): on NVIDIA EGL it now and then returns an
+ *  older or black picture. */
+export function copyFramebuffer(renderer, capCtx, W, H) {
+  const gl = renderer.getContext();
+  const img = capCtx.createImageData(W, H), row = W * 4, px = new Uint8Array(row * H);
+  gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);  // bottom row first
+  for (let y = 0; y < H; y++) img.data.set(px.subarray((H - 1 - y) * row, (H - y) * row), y * row);
+  capCtx.putImageData(img, 0, 0);
+}
+
 /** SMAA on the display image in capCtx (W×H), in place. The SMAA lookup images load asynchronously: waited for. */
 export async function applySMAAToCanvas(THREE, renderer, capCtx, W, H, cache) {
   const P = await pp();
@@ -197,7 +207,7 @@ export async function applySMAAToCanvas(THREE, renderer, capCtx, W, H, cache) {
     renderer.setRenderTarget(null);
     composer.setSize(W, H, false);
     composer.render(0);
-    capCtx.drawImage(renderer.domElement, 0, 0, W, H, 0, 0, W, H);
+    copyFramebuffer(renderer, capCtx, W, H);
   } finally {
     renderer.outputColorSpace = saved.cs;
     renderer.toneMapping = saved.tm;
@@ -241,7 +251,7 @@ export class ViewportFx {
 
   /** Loads what the settings need (N8AO, render_quality, a LUT file); rejects with a readable error for a bad LUT file. */
   async prepare(settings) {
-    if (!this.RQ) this.RQ = await import('./render_quality.js?v=0.8.9&r=2');
+    if (!this.RQ) this.RQ = await import('./render_quality.js?v=0.8.9&r=5');
     this._effKey = null;
     const eff = this.effective(settings);
     if (eff.ao) await n8ao();
@@ -293,7 +303,7 @@ export class ViewportFx {
     const entry = { chain: null };
     this.chains.set(key, entry);
     keep(this.chains, 4, (e) => e.chain?.dispose());
-    import('./post_chain.js?v=0.9.0&r=1')
+    import('./post_chain.js?v=0.9.0&r=3')
       .then((m) => { this._postMod = m; return m.buildViewportChain(this.THREE, renderer, eff.post, w, h, eff.seed, rt.texture); })
       .then((chain) => {
         if (this.chains.get(key) === entry) { entry.chain = chain; this.status.skipped = chain.skipped; } else chain.dispose();

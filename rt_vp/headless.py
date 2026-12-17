@@ -7,10 +7,9 @@ exact same Three.js code and posts the result back to /rt_3d_vp/submit_shots_ren
 Environment:
     RT_VP_RENDER_BACKEND   auto (default) | browser | headless
     RT_VP_CHROME           path to a Chrome / Chromium binary (auto-detected otherwise)
-    RT_VP_CHROME_GL        gpu (default: ANGLE/EGL, system default GPU) | discrete (ANGLE/EGL forced onto the NVIDIA
-                           GPU) | swiftshader (software, always works). Path-traced requests (quality.pathtrace, U5b)
-                           use `discrete` automatically when an NVIDIA EGL driver is installed: on hybrid machines the
-                           default EGL device is the integrated GPU (measured: Intel RPL-S iGPU vs RTX 4090).
+    RT_VP_CHROME_GL        discrete (default where available: the NVIDIA EGL driver on Linux, Chrome's high-performance
+                           switch on Windows / macOS) | gpu (system default GPU: the integrated one on hybrid machines,
+                           leaves the VRAM of the other to ComfyUI; on Linux WebGL projects only) | swiftshader (software)
     RT_VP_HEADLESS_TIMEOUT hard cap in seconds for one render (default 21600)
     RT_VP_HEADLESS_STALL   seconds without a heartbeat before a render counts as stuck (default 90)
     RT_VP_THREE            three.js build for the page: r187 (default) | r186 (fallback, docs/THREEJS_UPGRADE.md)
@@ -18,6 +17,8 @@ Environment:
 M2: the page posts a heartbeat every few seconds (/rt_3d_vp/headless_heartbeat). A GPU attempt is abandoned for
 SwiftShader only when the page never starts or stops beating — not because a long, high-quality render takes more
 than two minutes (that used to restart the whole render in software, ~100x slower).
+0.9.1: a mode is probed first (probe_gl, under a second, once per process): a machine without a usable GPU goes straight
+to SwiftShader instead of waiting two minutes for a page that cannot start.
 """
 import glob
 import os
@@ -27,6 +28,7 @@ import subprocess
 import tempfile
 import threading
 import time
+import urllib.parse
 import uuid
 
 from . import platform_util as _pu
@@ -125,11 +127,61 @@ def _gl_env(mode):
     return _pu.gl_env(mode)
 
 
-def _wants_discrete(request, profile=None):
-    if not isinstance(request, dict):
-        return False
-    qs = [request.get("quality"), (profile or {}).get("quality") if request.get("quality") is not False else None] + [g.get("quality") for g in request.get("groups") or [] if isinstance(g, dict)]
-    return any(isinstance(q, dict) and q.get("pathtrace") for q in qs) and _pu.discrete_gpu_available()
+# mode + WebGPU switches -> the GPU WebGL gets there; "" = none (or a software one); None = no answer. Until exit.
+_GL_PROBED = {}
+_GL_PROBE_LOCK = threading.Lock()
+_GL_PROBE_PAGE = "data:text/html," + urllib.parse.quote(
+    "<body><script>const g=document.createElement('canvas').getContext('webgl2'),"
+    "e=g&&g.getExtension('WEBGL_debug_renderer_info');document.body.textContent="
+    "'[['+(g?g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER):'')+']]'</script>")
+
+
+def chrome_gl_args(mode, webgpu=False):
+    return _gl_flags(mode) + (_pu.webgpu_flags(mode) if webgpu else [])
+
+
+def probe_gl(chrome, mode, webgpu=False):
+    """Name of the GPU a page gets with this mode's Chrome switches, "" without hardware WebGL, None when Chrome gave
+    no answer (slow start, output not readable): the caller then just tries the mode."""
+    with _GL_PROBE_LOCK:
+        key = (chrome, mode, webgpu)
+        if key not in _GL_PROBED:
+            gl = None
+            profile = tempfile.mkdtemp(prefix="rt_vp_probe_")
+            try:
+                out = os.path.join(profile, "page.html")  # a file: Chrome's children would keep a pipe open
+                with open(out, "wb") as f:
+                    code = subprocess.run([chrome, "--headless=new", "--no-first-run", "--no-default-browser-check",
+                                           "--disable-extensions", f"--user-data-dir={profile}",
+                                           *chrome_gl_args(mode, webgpu), "--dump-dom", _GL_PROBE_PAGE],
+                                          stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.DEVNULL, timeout=20,
+                                          env=_gl_env(mode)).returncode
+                with open(out, encoding="utf-8", errors="replace") as f:
+                    m = re.search(r"\[\[(.*?)\]\]", f.read(), re.S)
+                if m:
+                    gl = "" if re.search(r"swiftshader|llvmpipe|softpipe|basic render|software", m[1], re.I) else m[1]
+                elif code:  # Chrome crashed with these switches
+                    gl = ""
+            except (OSError, subprocess.SubprocessError):
+                pass
+            finally:
+                shutil.rmtree(profile, ignore_errors=True)
+            _GL_PROBED[key] = gl
+        return _GL_PROBED[key]
+
+
+def gl_modes(chrome, first, webgpu=False, log=print):
+    """GL modes to render with, best first: `first`, the default GPU, software. Modes without a usable GPU are left out."""
+    modes = list(dict.fromkeys([first, "gpu"])) if first != "swiftshader" else []
+    while modes and probe_gl(chrome, modes[0], webgpu) == "":
+        log(f"[RT 3D VP Studio] GL mode '{modes.pop(0)}': no usable GPU")
+    return modes + ["swiftshader"]
+
+
+def default_mode():
+    """The GL mode to start with: the high-performance GPU when there is a way to ask for it (hybrid machines give Chrome
+    the integrated one, 4-20x slower)."""
+    return os.environ.get("RT_VP_CHROME_GL") or ("discrete" if _pu.discrete_gpu_available() else "gpu")
 
 
 def server_base_url():
@@ -185,11 +237,7 @@ def render_headless(request, scene_dict, wait_for_result, timeout=None, log=prin
     webgpu = str(request.get("renderer") or profile.get("renderer") or "").lower() == "webgpu"
     if webgpu:
         url += "&renderer=webgpu"
-    modes = [os.environ.get("RT_VP_CHROME_GL") or ("discrete" if _wants_discrete(request, profile) else "gpu")]
-    if modes[0] == "discrete":
-        modes.append("gpu")  # driver problem with the NVIDIA EGL path: fall back to the default GPU
-    if modes[0] != "swiftshader":
-        modes.append("swiftshader")
+    modes = gl_modes(chrome, default_mode(), webgpu, log)
     try:
         for attempt, mode in enumerate(modes):
             if _CANCEL.is_set():
@@ -199,8 +247,7 @@ def render_headless(request, scene_dict, wait_for_result, timeout=None, log=prin
             cmd = [chrome, "--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
                    "--mute-audio", "--hide-scrollbars", "--window-size=1600,900", f"--user-data-dir={profile}",
                    "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
-                   "--disable-backgrounding-occluded-windows", "--remote-debugging-port=0"] + _gl_flags(mode) + (
-                   _pu.webgpu_flags(mode) if webgpu else []) + [url]
+                   "--disable-backgrounding-occluded-windows", "--remote-debugging-port=0"] + chrome_gl_args(mode, webgpu) + [url]
             t0 = time.time()
             with _JOBS_LOCK:
                 if job_id in _JOBS:
@@ -227,6 +274,9 @@ def render_headless(request, scene_dict, wait_for_result, timeout=None, log=prin
                     if now - t0 > start_window:
                         why["reason"] = f"page did not start within {start_window:.0f}s"
                         return True
+                elif state == "init_failed":  # the page could not start (no WebGL, a vendor file missing ...)
+                    why["reason"] = f"page did not start: {((get_job(job_id) or {}).get('info') or {}).get('message')}"
+                    return True
                 elif now - beat > stall:
                     why["reason"] = f"no heartbeat for {now - beat:.0f}s (last state: {state})"
                     return True
@@ -245,7 +295,7 @@ def render_headless(request, scene_dict, wait_for_result, timeout=None, log=prin
                 log(f"[RT 3D VP Studio] headless render ({mode}) returned no result: {reason}")
                 if _CANCEL.is_set():
                     return {"status": "error", "error": "cancelled"}
-                if isinstance(res, dict) and res.get("error") and not re.search(r"webgl|context|gpu|swiftshader", str(res["error"]), re.I):
+                if isinstance(res, dict) and res.get("error") and not res.get("gl_lost") and not re.search(r"webgl|context|gpu|swiftshader", str(res["error"]), re.I):
                     # the page ran and reported a JavaScript error (e.g. an unsupported option): another GL mode
                     # would fail the same way, so report it instead of retrying in software
                     return res

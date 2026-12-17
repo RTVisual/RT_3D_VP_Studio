@@ -14,6 +14,8 @@
  * 0.8.7: buildViewportChain() / runViewportChain() run the same chain on a GPU texture for the viewport "成片预览".
  */
 
+import { copyFramebuffer } from './render_fx.js?v=0.8.7&r=6';
+
 let PP = null;
 const CHAINS = new Map();
 
@@ -170,7 +172,7 @@ export async function applyPostChain(THREE, renderer, post, linearRGBA, W, H, ca
     renderer.setRenderTarget(null);
     chain.composer.setSize(W, H, false);
     chain.composer.render(0);
-    capCtx.drawImage(renderer.domElement, 0, 0, W, H, 0, 0, W, H);
+    copyFramebuffer(renderer, capCtx, W, H);
   } finally {
     renderer.outputColorSpace = saved.cs;
     renderer.toneMapping = saved.tm;
@@ -181,9 +183,4 @@ export async function applyPostChain(THREE, renderer, post, linearRGBA, W, H, ca
     renderer.autoClear = saved.autoClear;
   }
   return { skipped: chain.skipped };
-}
-
-export function disposePostChain() {
-  for (const c of CHAINS.values()) c.dispose();
-  CHAINS.clear();
 }

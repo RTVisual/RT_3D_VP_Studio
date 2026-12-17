@@ -42,6 +42,100 @@ function getGraphLink(graph, linkId) {
     return null;
 }
 
+// Zero-size DOM widget: marks where the node's widgets sit in a Vue node card
+function addHiddenAnchorWidget(node, name, domAnchor) {
+    const w = node.addDOMWidget ? node.addDOMWidget(name, "div", domAnchor, {
+        getValue: () => "", setValue: () => {}, getMinHeight: () => 0, getMaxHeight: () => 0
+    }) : null;
+    if (!w) return null;
+    w.serialize = false;
+    if (w.options) {
+        w.options.getMinHeight = () => 0;
+        w.options.getMaxHeight = () => 0;
+    }
+    w.computeSize = () => [0, -4];
+    w.computeLayoutSize = () => ({ minHeight: 0, maxHeight: 0, minWidth: 0, maxWidth: 0 });
+    return w;
+}
+
+// The Vue card around an anchor: its widget column and the node element (the first ancestor containing `text`)
+function findVueCard(domAnchor, text) {
+    if (!domAnchor || !domAnchor.isConnected) return null;
+    let anchorRow = domAnchor.parentElement;
+    let widgetsContainer = domAnchor.parentElement;
+    while (widgetsContainer && widgetsContainer.parentElement && widgetsContainer.children.length < 4) {
+        anchorRow = widgetsContainer;
+        widgetsContainer = widgetsContainer.parentElement;
+    }
+    if (!widgetsContainer) return null;
+    if (anchorRow && anchorRow !== widgetsContainer) {
+        anchorRow.style.cssText = "display:none !important;height:0px !important;min-height:0px !important;margin:0 !important;padding:0 !important;";
+    }
+    let nodeEl = widgetsContainer.parentElement;
+    while (nodeEl && nodeEl.parentElement && !(nodeEl.textContent || "").includes(text)) nodeEl = nodeEl.parentElement;
+    return nodeEl ? { anchorRow, widgetsContainer, nodeEl } : null;
+}
+
+// stage_in is the node's only input port (older workflows stored widget ports)
+function keepOnlyStageIn(node) {
+    if (!Array.isArray(node.inputs)) return;
+    for (let i = node.inputs.length - 1; i >= 0; i--) {
+        const inp = node.inputs[i];
+        if (!inp || inp.name !== "stage_in") {
+            if (typeof node.removeInput === "function") node.removeInput(i);
+            else node.inputs.splice(i, 1);
+        } else {
+            inp.type = "SCENE_DATA";
+            delete inp.widget;
+        }
+    }
+}
+
+// The connected input a SelectCase node passes on (its `index` input, else its select_case widget)
+function selectedCaseInput(node) {
+    let selIdx = 0;
+    const idxInp = (node.inputs || []).find(i => i && i.name === "index");
+    if (idxInp && idxInp.link != null) {
+        const idxLk = getGraphLink(app.graph, idxInp.link);
+        const idxOrigin = idxLk ? app.graph.getNodeById(idxLk.origin_id) : null;
+        if (idxOrigin) {
+            if (idxOrigin.properties && typeof idxOrigin.properties.activeIndex === "number" && idxOrigin.properties.activeIndex >= 0) {
+                selIdx = idxOrigin.properties.activeIndex;
+            } else {
+                const wAct = idxOrigin.widgets?.find(w => w && (w.name === "active_index" || w.name === "value"));
+                if (wAct && typeof wAct.value === "number" && wAct.value >= 0) selIdx = Math.floor(wAct.value);
+            }
+        }
+    } else {
+        const scW = node.widgets?.find(w => w && w.name === "select_case");
+        if (scW && scW.value != null) {
+            const pIdx = parseInt(String(scW.value).split(":")[0].trim(), 10);
+            if (!isNaN(pIdx) && pIdx >= 0) selIdx = pIdx;
+        }
+    }
+    return (node.inputs || []).find(i => i && i.name === `input_${selIdx}` && i.link != null)
+        || (node.inputs || []).find(i => i && i.name && i.name.startsWith("input_") && i.link != null);
+}
+
+function normalizeSlotType(rawType, slotName = "") {
+    const s = String(rawType || "*").trim();
+    if (!s || s === "*") return "*";
+    if (s.toUpperCase().includes("SCENE_DATA") || slotName === "stage_out" || slotName === "stage_in" || String(slotName).startsWith("stage_in_")) return "SCENE_DATA";
+    return s;
+}
+
+// Type of the first connected input_* port of a SelectCase node, and its link
+function connectedCaseType(node) {
+    for (const inp of (node.inputs || []).filter(i => i && i.name && i.name.startsWith("input_"))) {
+        const lk = inp.link != null && app.graph ? getGraphLink(app.graph, inp.link) : null;
+        if (!lk) continue;
+        const origOut = app.graph.getNodeById(lk.origin_id)?.outputs?.[lk.origin_slot];
+        const type = normalizeSlotType((origOut && origOut.type && origOut.type !== "*") ? origOut.type : lk.type, origOut?.name || "");
+        if (type !== "*") return { type, link: lk };
+    }
+    return { type: "*", link: null };
+}
+
 window.__rtSceneCodec = { pack: rtPackSceneJsonString, unpack: rtUnpackSceneJsonString };
 
 // v0.7.2: ComfyUI frontend >= 1.5x keeps widget values in a store keyed by (graph, node id, widget NAME).
@@ -293,28 +387,7 @@ app.registerExtension({
                                 continue;
                             }
                             if (cur.type === "SelectCase" || cur.type === "RTSelectCase") {
-                                let selIdx = 0;
-                                const idxInp = (cur.inputs || []).find(i => i && i.name === "index");
-                                if (idxInp && idxInp.link != null) {
-                                    const idxLk = getGraphLink(app.graph, idxInp.link);
-                                    const idxOrigin = idxLk ? app.graph.getNodeById(idxLk.origin_id) : null;
-                                    if (idxOrigin) {
-                                        if (idxOrigin.properties && typeof idxOrigin.properties.activeIndex === "number" && idxOrigin.properties.activeIndex >= 0) {
-                                            selIdx = idxOrigin.properties.activeIndex;
-                                        } else {
-                                            const wAct = idxOrigin.widgets?.find(w => w && (w.name === "active_index" || w.name === "value"));
-                                            if (wAct && typeof wAct.value === "number" && wAct.value >= 0) selIdx = Math.floor(wAct.value);
-                                        }
-                                    }
-                                } else {
-                                    const scW = cur.widgets?.find(w => w && w.name === "select_case");
-                                    if (scW && scW.value != null) {
-                                        const pIdx = parseInt(String(scW.value).split(":")[0].trim(), 10);
-                                        if (!isNaN(pIdx) && pIdx >= 0) selIdx = pIdx;
-                                    }
-                                }
-                                const scInp = (cur.inputs || []).find(i => i && i.name === `input_${selIdx}` && i.link != null)
-                                           || (cur.inputs || []).find(i => i && i.name && i.name.startsWith("input_") && i.link != null);
+                                const scInp = selectedCaseInput(cur);
                                 if (!scInp) break;
                                 const lk = getGraphLink(app.graph, scInp.link);
                                 cur = lk ? app.graph.getNodeById(lk.origin_id) : null;
@@ -966,28 +1039,7 @@ app.registerExtension({
                     continue;
                 }
                 if (cur.type === "SelectCase" || cur.type === "RTSelectCase") {
-                    let selIdx = 0;
-                    const idxInp = (cur.inputs || []).find(i => i && i.name === "index");
-                    if (idxInp && idxInp.link != null) {
-                        const idxLk = getGraphLink(app.graph, idxInp.link);
-                        const idxOrigin = idxLk ? app.graph.getNodeById(idxLk.origin_id) : null;
-                        if (idxOrigin) {
-                            if (idxOrigin.properties && typeof idxOrigin.properties.activeIndex === "number" && idxOrigin.properties.activeIndex >= 0) {
-                                selIdx = idxOrigin.properties.activeIndex;
-                            } else {
-                                const wAct = idxOrigin.widgets?.find(w => w && (w.name === "active_index" || w.name === "value"));
-                                if (wAct && typeof wAct.value === "number" && wAct.value >= 0) selIdx = Math.floor(wAct.value);
-                            }
-                        }
-                    } else {
-                        const scW = cur.widgets?.find(w => w && w.name === "select_case");
-                        if (scW && scW.value != null) {
-                            const pIdx = parseInt(String(scW.value).split(":")[0].trim(), 10);
-                            if (!isNaN(pIdx) && pIdx >= 0) selIdx = pIdx;
-                        }
-                    }
-                    const targetInp = (cur.inputs || []).find(i => i && i.name === `input_${selIdx}` && i.link != null)
-                                   || (cur.inputs || []).find(i => i && i.name && i.name.startsWith("input_") && i.link != null);
+                    const targetInp = selectedCaseInput(cur);
                     if (!targetInp) return null;
                     const lk = getGraphLink(app.graph, targetInp.link);
                     cur = lk ? app.graph.getNodeById(lk.origin_id) : null;
@@ -3191,21 +3243,7 @@ app.registerExtension({
                 const domAnchor = document.createElement("div");
                 domAnchor.className = "rt-cc-vue-anchor";
                 domAnchor.style.cssText = "width:0;height:0;overflow:hidden;pointer-events:none;position:absolute;";
-                const anchorWidget = node.addDOMWidget ? node.addDOMWidget("cc_vue_anchor", "div", domAnchor, {
-                    getValue: () => "",
-                    setValue: () => {},
-                    getMinHeight: () => 0,
-                    getMaxHeight: () => 0
-                }) : null;
-                if (anchorWidget) {
-                    anchorWidget.serialize = false;
-                    if (anchorWidget.options) {
-                        anchorWidget.options.getMinHeight = () => 0;
-                        anchorWidget.options.getMaxHeight = () => 0;
-                    }
-                    anchorWidget.computeSize = () => [0, -4];
-                    anchorWidget.computeLayoutSize = () => ({ minHeight: 0, maxHeight: 0, minWidth: 0, maxWidth: 0 });
-                }
+                const anchorWidget = addHiddenAnchorWidget(node, "cc_vue_anchor", domAnchor);
 
                 const baseWidgets = {};
                 if (Array.isArray(node.widgets)) {
@@ -3272,23 +3310,9 @@ app.registerExtension({
                 };
 
                 const alignInputSlotsToChannelRows = () => {
-                    if (!domAnchor || !domAnchor.isConnected) return;
-                    let anchorRow = domAnchor.parentElement;
-                    let widgetsContainer = domAnchor.parentElement;
-                    while (widgetsContainer && widgetsContainer.parentElement && widgetsContainer.children.length < 4) {
-                        anchorRow = widgetsContainer;
-                        widgetsContainer = widgetsContainer.parentElement;
-                    }
-                    if (!widgetsContainer) return;
-                    if (anchorRow && anchorRow !== widgetsContainer) {
-                        anchorRow.style.cssText = "display:none !important;height:0px !important;min-height:0px !important;margin:0 !important;padding:0 !important;";
-                    }
-
-                    let nodeEl = widgetsContainer.parentElement;
-                    while (nodeEl && nodeEl.parentElement && !(nodeEl.textContent || "").includes("camera_matrices")) {
-                        nodeEl = nodeEl.parentElement;
-                    }
-                    if (!nodeEl) return;
+                    const card = findVueCard(domAnchor, "camera_matrices");
+                    if (!card) return;
+                    const { anchorRow, widgetsContainer, nodeEl } = card;
 
                     if (!widgetsContainer.__rtCcWidgetsObs) {
                         widgetsContainer.__rtCcWidgetsObs = true;
@@ -3738,21 +3762,7 @@ app.registerExtension({
 
             const domAnchor = document.createElement("div");
             domAnchor.style.cssText = "width:0;height:0;overflow:hidden;pointer-events:none;position:absolute;";
-            const anchorWidget = node.addDOMWidget ? node.addDOMWidget(anchorName, "div", domAnchor, {
-                getValue: () => "",
-                setValue: () => {},
-                getMinHeight: () => 0,
-                getMaxHeight: () => 0
-            }) : null;
-            if (anchorWidget) {
-                anchorWidget.serialize = false;
-                if (anchorWidget.options) {
-                    anchorWidget.options.getMinHeight = () => 0;
-                    anchorWidget.options.getMaxHeight = () => 0;
-                }
-                anchorWidget.computeSize = () => [0, -4];
-                anchorWidget.computeLayoutSize = () => ({ minHeight: 0, maxHeight: 0, minWidth: 0, maxWidth: 0 });
-            }
+            const anchorWidget = addHiddenAnchorWidget(node, anchorName, domAnchor);
 
             const container = document.createElement("div");
             container.className = "curves-node-canvas-container";
@@ -5604,19 +5614,7 @@ app.registerExtension({
                     include_lights: true
                 };
 
-                const enforceStageEditPorts = () => {
-                    if (!Array.isArray(node.inputs)) return;
-                    for (let i = node.inputs.length - 1; i >= 0; i--) {
-                        const inp = node.inputs[i];
-                        if (!inp || inp.name !== "stage_in") {
-                            if (typeof node.removeInput === "function") node.removeInput(i);
-                            else node.inputs.splice(i, 1);
-                        } else {
-                            inp.type = "SCENE_DATA";
-                            delete inp.widget;
-                        }
-                    }
-                };
+                const enforceStageEditPorts = () => keepOnlyStageIn(node);
                 enforceStageEditPorts();
 
                 const normalizeStageEditState = () => {
@@ -6084,39 +6082,13 @@ app.registerExtension({
                 domAnchor.className = "rt-shots-out-vue-anchor";
                 domAnchor.style.cssText = "width:0;height:0;overflow:hidden;pointer-events:none;position:absolute;";
 
-                const enforceSoleStageInInput = () => {
-                    if (!Array.isArray(node.inputs)) return;
-                    for (let i = node.inputs.length - 1; i >= 0; i--) {
-                        const inp = node.inputs[i];
-                        if (!inp || inp.name !== "stage_in") {
-                            if (typeof node.removeInput === "function") node.removeInput(i);
-                            else node.inputs.splice(i, 1);
-                        } else {
-                            inp.type = "SCENE_DATA";
-                            delete inp.widget;
-                        }
-                    }
-                };
+                const enforceSoleStageInInput = () => keepOnlyStageIn(node);
                 enforceSoleStageInInput();
 
                 const alignOutputSlotsToRows = () => {
-                    if (!domAnchor || !domAnchor.isConnected) return;
-                    let anchorRow = domAnchor.parentElement;
-                    let widgetsContainer = domAnchor.parentElement;
-                    while (widgetsContainer && widgetsContainer.parentElement && widgetsContainer.children.length < 4) {
-                        anchorRow = widgetsContainer;
-                        widgetsContainer = widgetsContainer.parentElement;
-                    }
-                    if (!widgetsContainer) return;
-                    if (anchorRow && anchorRow !== widgetsContainer) {
-                        anchorRow.style.cssText = "display:none !important;height:0px !important;min-height:0px !important;margin:0 !important;padding:0 !important;";
-                    }
-
-                    let nodeEl = widgetsContainer.parentElement;
-                    while (nodeEl && nodeEl.parentElement && !(nodeEl.textContent || "").includes("shot_prompt")) {
-                        nodeEl = nodeEl.parentElement;
-                    }
-                    if (!nodeEl) return;
+                    const card = findVueCard(domAnchor, "shot_prompt");
+                    if (!card) return;
+                    const { anchorRow, widgetsContainer, nodeEl } = card;
 
                     if (!widgetsContainer.__rtSoWidgetsObs) {
                         widgetsContainer.__rtSoWidgetsObs = true;
@@ -6720,21 +6692,7 @@ app.registerExtension({
                         }
                     });
 
-                    const anchorWidget = node.addDOMWidget ? node.addDOMWidget("shots_out_vue_anchor", "div", domAnchor, {
-                        getValue: () => "",
-                        setValue: () => {},
-                        getMinHeight: () => 0,
-                        getMaxHeight: () => 0
-                    }) : null;
-                    if (anchorWidget) {
-                        anchorWidget.serialize = false;
-                        if (anchorWidget.options) {
-                            anchorWidget.options.getMinHeight = () => 0;
-                            anchorWidget.options.getMaxHeight = () => 0;
-                        }
-                        anchorWidget.computeSize = () => [0, -4];
-                        anchorWidget.computeLayoutSize = () => ({ minHeight: 0, maxHeight: 0, minWidth: 0, maxWidth: 0 });
-                    }
+                    const anchorWidget = addHiddenAnchorWidget(node, "shots_out_vue_anchor", domAnchor);
 
                     const visibleCount = node.widgets.filter(w => w && w.type !== "hidden" && !w.hidden && w.name !== "shots_out_vue_anchor").length;
                     const curW = node.size ? Math.max(300, node.size[0]) : 310;
@@ -7138,15 +7096,6 @@ app.registerExtension({
         }
 
         if (nodeData.name === "SelectCase") {
-            const normalizeResolvedSlotType = (rawType, slotName = "") => {
-                const s = String(rawType || "*").trim();
-                if (!s || s === "*") return "*";
-                if (s.toUpperCase().includes("SCENE_DATA") || slotName === "stage_out" || slotName === "stage_in" || String(slotName).startsWith("stage_in_")) {
-                    return "SCENE_DATA";
-                }
-                return s;
-            };
-
             const onNodeCreated = nodeType.prototype.onNodeCreated;
             nodeType.prototype.onNodeCreated = function () {
                 if (onNodeCreated) onNodeCreated.apply(this, arguments);
@@ -7183,25 +7132,8 @@ app.registerExtension({
                 const dynamicInputs = this.inputs.filter(inp => inp && inp.name && inp.name.startsWith("input_"));
                 if (dynamicInputs.length === 0) return;
 
-                let lockedType = "*";
-                for (const inp of dynamicInputs) {
-                    if (inp.link != null && app.graph) {
-                        const lk = getGraphLink(app.graph, inp.link);
-                        if (lk) {
-                            const origNode = app.graph.getNodeById(lk.origin_id);
-                            const origOut = origNode?.outputs?.[lk.origin_slot];
-                            const candType = normalizeResolvedSlotType(
-                                (origOut && origOut.type && origOut.type !== "*") ? origOut.type : lk.type,
-                                origOut?.name || ""
-                            );
-                            if (candType && candType !== "*") {
-                                lockedType = candType;
-                                lk.type = candType;
-                                break;
-                            }
-                        }
-                    }
-                }
+                const { type: lockedType, link: typedLink } = connectedCaseType(this);
+                if (typedLink) typedLink.type = lockedType;
 
                 const lastInput = dynamicInputs[dynamicInputs.length - 1];
                 if (lastInput && lastInput.link != null) {
@@ -7244,27 +7176,7 @@ app.registerExtension({
             nodeType.prototype.updateOutputTypeColor = function () {
                 if (!this.outputs || this.outputs.length === 0) return;
 
-                let selectedType = "*";
-                const dynamicInputs = this.inputs ? this.inputs.filter(inp => inp && inp.name && inp.name.startsWith("input_")) : [];
-                for (const inp of dynamicInputs) {
-                    if (inp.link != null && app.graph) {
-                        const lk = getGraphLink(app.graph, inp.link);
-                        if (lk) {
-                            const origNode = app.graph.getNodeById(lk.origin_id);
-                            const origOut = origNode?.outputs?.[lk.origin_slot];
-                            const candType = normalizeResolvedSlotType(
-                                (origOut && origOut.type && origOut.type !== "*") ? origOut.type : lk.type,
-                                origOut?.name || ""
-                            );
-                            if (candType && candType !== "*") {
-                                selectedType = candType;
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                this.outputs[0].type = selectedType;
+                this.outputs[0].type = connectedCaseType(this).type;
                 if (app.graph) app.graph.setDirtyCanvas(true, true);
             };
 
@@ -7278,15 +7190,6 @@ app.registerExtension({
         }
 
         if (nodeData.name === "PassThrough") {
-            const normalizePassThroughType = (rawType, slotName = "") => {
-                const s = String(rawType || "*").trim();
-                if (!s || s === "*") return "*";
-                if (s.toUpperCase().includes("SCENE_DATA") || slotName === "stage_out" || slotName === "stage_in" || String(slotName).startsWith("stage_in_")) {
-                    return "SCENE_DATA";
-                }
-                return s;
-            };
-
             const onNodeCreated = nodeType.prototype.onNodeCreated;
             nodeType.prototype.onNodeCreated = function () {
                 if (onNodeCreated) onNodeCreated.apply(this, arguments);
@@ -7311,7 +7214,7 @@ app.registerExtension({
                     if (lk) {
                         const origNode = app.graph.getNodeById(lk.origin_id);
                         const origOut = origNode?.outputs?.[lk.origin_slot];
-                        detectedType = normalizePassThroughType(
+                        detectedType = normalizeSlotType(
                             (origOut && origOut.type && origOut.type !== "*") ? origOut.type : (lk.type || "*"),
                             origOut?.name || ""
                         );
@@ -7325,7 +7228,7 @@ app.registerExtension({
                         if (firstLink) {
                             const targetNode = app.graph.getNodeById(firstLink.target_id);
                             const targetInp = targetNode?.inputs?.[firstLink.target_slot];
-                            detectedType = normalizePassThroughType(
+                            detectedType = normalizeSlotType(
                                 (targetInp && targetInp.type && targetInp.type !== "*") ? targetInp.type : (firstLink.type || "*"),
                                 targetInp?.name || ""
                             );

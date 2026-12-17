@@ -176,17 +176,16 @@ def check_chrome():
         return out
     ver = "" if pu.IS_WIN else _first_line([ch, "--version"])
     out.append(_c("chrome", "渲染", "Chrome / Chromium", "ok", f"{ver}  {ch}".strip()))
-    if pu.IS_LINUX:
-        if os.path.isfile(pu.NVIDIA_EGL_VENDOR):
-            gpu = _first_line(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"])
-            out.append(_c("gpu", "渲染", "独立显卡（路径追踪）", "ok",
-                          f"NVIDIA EGL 可用，路径追踪会用独显：{gpu}"))
-        else:
-            out.append(_c("gpu", "渲染", "独立显卡（路径追踪）", "info",
-                          "没有 NVIDIA EGL（/usr/share/glvnd/egl_vendor.d/10_nvidia.json），路径追踪用默认 GPU"))
-    else:
-        out.append(_c("gpu", "渲染", "独立显卡（路径追踪）", "info",
-                      f"{pu.os_name()}：路径追踪时让 Chrome 选高性能 GPU（--force_high_performance_gpu）"))
+    # the GPU each kind of project renders on (the same probe the renderer uses)
+    from . import headless as hl
+    for label, webgpu in (("WebGL 项目", False), ("WebGPU 项目", True)):
+        notes = []
+        mode = hl.gl_modes(ch, hl.default_mode(), webgpu, log=notes.append)[0]
+        soft = mode == "swiftshader"
+        gl = "" if soft else hl.probe_gl(ch, mode, webgpu) or "探测没有回答，渲染时直接尝试"
+        out.append(_c("gpu", "渲染", f"显卡（{label}）", "warn" if soft else "ok",
+                      "没有可用的显卡，用软件渲染（能用，但很慢，建议用草稿画质）" if soft else f"{mode}：{gl}",
+                      "检查显卡驱动；Linux 还需要 EGL（WebGPU 需要 Vulkan）" if soft else None))
     return out
 
 

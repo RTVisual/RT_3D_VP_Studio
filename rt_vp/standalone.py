@@ -820,6 +820,7 @@ class StandaloneServer:
             print("[rtvp] headless studio: no Chrome / Chromium found (set RT_VP_CHROME)")
             return False
         import tempfile
+        mode = hl.gl_modes(chrome, hl.default_mode(), webgpu=True)[0]
         with self._bg_lock:
             if self._bg_proc is not None and self._bg_proc.poll() is None:
                 return True
@@ -827,9 +828,9 @@ class StandaloneServer:
             cmd = [chrome, "--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
                    "--mute-audio", "--hide-scrollbars", "--window-size=1600,900", f"--user-data-dir={self._bg_profile}",
                    "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
-                   "--disable-backgrounding-occluded-windows"] + hl._gl_flags("gpu") + hl._pu.webgpu_flags() + [self.base_url + "/studio?bg=1"]
-            self._bg_proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=hl._gl_env("gpu"))
-        print("[rtvp] headless studio: background editor started", flush=True)
+                   "--disable-backgrounding-occluded-windows"] + hl.chrome_gl_args(mode, True) + [self.base_url + "/studio?bg=1"]
+            self._bg_proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=hl._gl_env(mode))
+        print("[rtvp] headless studio: background editor started" + (" (software rendering)" if mode == "swiftshader" else ""), flush=True)
         return True
 
     def _stop_bg(self):
@@ -966,6 +967,7 @@ def render_shot(server, scene, request, timeout=None, log=print):
 
 def write_outputs(res, request, scene, out_dir, video=True, crf=14, log=print):
     """Decode a render result into files. Returns a manifest dict (also written as render.json)."""
+    from concurrent.futures import ThreadPoolExecutor
     import numpy as np
     from PIL import Image
     from .render_request import seq_pass_names
@@ -984,6 +986,7 @@ def write_outputs(res, request, scene, out_dir, video=True, crf=14, log=print):
                 "three": res.get("three"),
                 "camera_warnings": (res.get("encodings") or {}).get("camera_warnings") or [],
                 "passes": {}, "frame_image": None, "videos": {}}
+    mp4_jobs = []
     for si, seq in enumerate(res.get("outputs") or []):
         kind, pname = names[si] if si < len(names) else ("pass", f"seq{si}")
         items = [it for it in (seq if isinstance(seq, list) else []) if isinstance(it, (bytes, bytearray))]
@@ -1002,11 +1005,14 @@ def write_outputs(res, request, scene, out_dir, video=True, crf=14, log=print):
         if pname == "depth":
             prev = os.path.join(out_dir, "_depth_preview")
             os.makedirs(prev, exist_ok=True)
-            for i, raw in enumerate(items):
+
+            def save_depth(i, raw):
                 a = np.asarray(Image.open(io.BytesIO(raw)).convert("RGB"), dtype=np.uint32)
                 v = (a[..., 0] * 256 + a[..., 1]) * (a[..., 2] >= 128)  # 16-bit inverse depth, 0 = background
                 Image.fromarray(v.astype(np.uint16)).save(os.path.join(pdir, fname(i)))
                 Image.fromarray((v >> 8).astype(np.uint8)).save(os.path.join(prev, fname(i)))
+            with ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
+                list(pool.map(save_depth, range(len(items)), items))
         else:
             for i, raw in enumerate(items):
                 with open(os.path.join(pdir, fname(i)), "wb") as f:
@@ -1016,9 +1022,10 @@ def write_outputs(res, request, scene, out_dir, video=True, crf=14, log=print):
                                      if pname == "depth" else "8-bit RGB"}
         if video:
             src = os.path.join(out_dir, "_depth_preview") if pname == "depth" else pdir
-            mp4 = _encode_mp4(src, os.path.join(out_dir, f"{pname}.mp4"), fps, crf, log)
-            if mp4:
-                manifest["videos"][pname] = os.path.basename(mp4)
+            mp4_jobs.append((pname, src))
+    with ThreadPoolExecutor(3) as pool:  # each ffmpeg is multi-threaded itself
+        mp4s = pool.map(lambda j: _encode_mp4(j[1], os.path.join(out_dir, f"{j[0]}.mp4"), fps, crf, log), mp4_jobs)
+        manifest["videos"] = {pname: os.path.basename(mp4) for (pname, _), mp4 in zip(mp4_jobs, mp4s) if mp4}
     shutil.rmtree(os.path.join(out_dir, "_depth_preview"), ignore_errors=True)
 
     probe = res.get("probe")

@@ -85,129 +85,15 @@ class TrackManagerModule {
     };
     const trajectory = [];
 
-    const mOriginPos = motionKfs?.originPos || (motionKfs?.position?.[0]?.value) || pBase;
-    const mOriginRot = motionKfs?.originRot || (motionKfs?.rotation?.[0]?.value) || rBase;
-    const mOriginFov = motionKfs?.originFov !== undefined ? motionKfs.originFov : ((motionKfs?.fov?.[0]?.value) || fovBase);
-
     const offX = parseFloat(camRec.data.framingOffsetX) || 0;
     const offY = parseFloat(camRec.data.framingOffsetY) || 0;
     const dutch = parseFloat(camRec.data.dutchAngle) || 0;
     const sb = camRec.data.shotBlockOffset;
 
     for (let f = 0; f < totalFrames; f++) {
-      let px = pBase[0];
-      let py = pBase[1];
-      let pz = pBase[2];
-      let rx = rBase[0];
-      let ry = rBase[1];
-      let rz = rBase[2];
-      let fov = fovBase;
-
-      // Layer 1: Original Keyframe Motion (for animated cameras, supporting independent per-channel curves)
-      if (hasOrigAnim && origKfs) {
-        if (origKfs.position && origKfs.position.length > 0) {
-          const op = this.engine.interpolateVector3(origKfs.position, f, pBase);
-          px = op[0];
-          py = op[1];
-          pz = op[2];
-        }
-        if (Array.isArray(origKfs.position_x) && origKfs.position_x.length > 0) {
-          px = this.engine.interpolateScalar(origKfs.position_x, f, px);
-        }
-        if (Array.isArray(origKfs.position_y) && origKfs.position_y.length > 0) {
-          py = this.engine.interpolateScalar(origKfs.position_y, f, py);
-        }
-        if (Array.isArray(origKfs.position_z) && origKfs.position_z.length > 0) {
-          pz = this.engine.interpolateScalar(origKfs.position_z, f, pz);
-        }
-        if (origKfs.rotation && origKfs.rotation.length > 0) {
-          const orot = this.engine.interpolateVector3(origKfs.rotation, f, rBase);
-          rx = orot[0] + offY;
-          ry = orot[1] - offX;
-          rz = orot[2] + dutch;
-        }
-        if (Array.isArray(origKfs.rotation_x) && origKfs.rotation_x.length > 0) {
-          rx = this.engine.interpolateScalar(origKfs.rotation_x, f, rBase[0]) + offY;
-        }
-        if (Array.isArray(origKfs.rotation_y) && origKfs.rotation_y.length > 0) {
-          ry = this.engine.interpolateScalar(origKfs.rotation_y, f, rBase[1]) - offX;
-        }
-        if (Array.isArray(origKfs.rotation_z) && origKfs.rotation_z.length > 0) {
-          rz = this.engine.interpolateScalar(origKfs.rotation_z, f, rBase[2]) + dutch;
-        }
-        if (origKfs.fov && origKfs.fov.length > 0) {
-          fov = this.engine.interpolateScalar(origKfs.fov, f, fovBase);
-        }
-        if (sb && Array.isArray(sb.localPos) && THREE) {
-          const euler = new THREE.Euler(rx * Math.PI / 180, ry * Math.PI / 180, rz * Math.PI / 180, 'YXZ');
-          const q = new THREE.Quaternion().setFromEuler(euler);
-          const vR = new THREE.Vector3(1, 0, 0).applyQuaternion(q).normalize();
-          const vU = new THREE.Vector3(0, 1, 0).applyQuaternion(q).normalize();
-          const vF = new THREE.Vector3(0, 0, -1).applyQuaternion(q).normalize();
-          const deltaSb = new THREE.Vector3()
-            .add(vR.multiplyScalar(sb.localPos[0] || 0))
-            .add(vU.multiplyScalar(sb.localPos[1] || 0))
-            .add(vF.multiplyScalar(sb.localPos[2] || 0));
-          const localSb = this.worldDeltaToCameraLocal(camRec, [deltaSb.x, deltaSb.y, deltaSb.z]);
-          px += localSb[0];
-          py += localSb[1];
-          pz += localSb[2];
-        }
-      }
-
-      // Layer 2: Motion Script / 3D Bezier Trajectory Curve (if not overridden by camera_control)
-      if (!isOverride && motionKfs) {
-        const boundCurveRec = this.sceneManager?.findTrajectoryCurveRecord?.(targetCamId);
-        const isBoundToPathCurve = !!(boundCurveRec && (boundCurveRec.data?.targetObjectId === targetCamId || boundCurveRec.data?.targetCameraId === targetCamId));
-        if (isBoundToPathCurve) {
-          if (motionKfs.position && motionKfs.position.length > 0) {
-            const mPosWorld = this.engine.interpolateVector3(motionKfs.position, f, mOriginPos);
-            if (camRec.mesh && camRec.mesh.parent && camRec.mesh.parent !== this.sceneManager.scene && THREE) {
-              camRec.mesh.parent.updateMatrixWorld(true);
-              const localPt = camRec.mesh.parent.worldToLocal(new THREE.Vector3(mPosWorld[0], mPosWorld[1], mPosWorld[2]));
-              px = localPt.x;
-              py = localPt.y;
-              pz = localPt.z;
-            } else {
-              px = mPosWorld[0];
-              py = mPosWorld[1];
-              pz = mPosWorld[2];
-            }
-          }
-          if (motionKfs.rotation && motionKfs.rotation.length > 0) {
-            const mRot = this.engine.interpolateVector3(motionKfs.rotation, f, mOriginRot);
-            rx = mRot[0] + offY;
-            ry = mRot[1] - offX;
-            rz = mRot[2] + dutch;
-          }
-          if (motionKfs.fov && motionKfs.fov.length > 0) {
-            fov = this.engine.interpolateScalar(motionKfs.fov, f, mOriginFov);
-          }
-        } else {
-          if (motionKfs.position && motionKfs.position.length > 0) {
-            const mPosWorld = this.engine.interpolateVector3(motionKfs.position, f, mOriginPos);
-            const worldDelta = [
-              mPosWorld[0] - mOriginPos[0],
-              mPosWorld[1] - mOriginPos[1],
-              mPosWorld[2] - mOriginPos[2]
-            ];
-            const localDelta = this.worldDeltaToCameraLocal(camRec, worldDelta);
-            px += localDelta[0];
-            py += localDelta[1];
-            pz += localDelta[2];
-          }
-          if (motionKfs.rotation && motionKfs.rotation.length > 0) {
-            const mRot = this.engine.interpolateVector3(motionKfs.rotation, f, mOriginRot);
-            rx += (mRot[0] - mOriginRot[0]);
-            ry += (mRot[1] - mOriginRot[1]);
-            rz += (mRot[2] - mOriginRot[2]);
-          }
-          if (motionKfs.fov && motionKfs.fov.length > 0) {
-            const mFov = this.engine.interpolateScalar(motionKfs.fov, f, mOriginFov);
-            fov += (mFov - mOriginFov);
-          }
-        }
-      }
+      // Layers 1 + 2: original keyframes, then the motion script / trajectory curve (if not overridden by camera_control)
+      let { px, py, pz, rx, ry, rz, fov } = this._cameraPoseWithMotion(camRec, f, { pos: pBase, rot: rBase, fov: fovBase },
+        hasOrigAnim ? origKfs : null, isOverride ? null : motionKfs, camRec.data);
 
       // Layer v0.5.8.8 Camera Shots applied Camera Control packets
       let activeCcWithTarget = null;
@@ -1370,6 +1256,101 @@ class TrackManagerModule {
     }
   }
 
+  /** World offset of `local` = [right, up, forward] metres for a camera rotated by `rot` (degrees). */
+  _cameraAxesOffset(rot, local) {
+    const THREE = this.THREE || this.sceneManager.THREE || window.THREE;
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(rot[0] * Math.PI / 180, rot[1] * Math.PI / 180, rot[2] * Math.PI / 180, 'YXZ'));
+    return new THREE.Vector3()
+      .add(new THREE.Vector3(1, 0, 0).applyQuaternion(q).normalize().multiplyScalar(local[0] || 0))
+      .add(new THREE.Vector3(0, 1, 0).applyQuaternion(q).normalize().multiplyScalar(local[1] || 0))
+      .add(new THREE.Vector3(0, 0, -1).applyQuaternion(q).normalize().multiplyScalar(local[2] || 0)).toArray();
+  }
+
+  /** Camera pose at frame `f`: `base` moved by its original keyframes, then by its motion script / trajectory curve
+   *  (either may be null). `cam` holds the framing offsets and the shot-block offset. */
+  _cameraPoseWithMotion(camRec, f, base, origKfs, motionKfs, cam) {
+    const THREE = this.THREE || this.sceneManager.THREE || window.THREE;
+    let [px, py, pz] = base.pos, [rx, ry, rz] = base.rot, fov = base.fov || 50;
+    const offX = parseFloat(cam.framingOffsetX) || 0, offY = parseFloat(cam.framingOffsetY) || 0, dutch = parseFloat(cam.dutchAngle) || 0;
+    const E = this.engine, has = (track) => Array.isArray(track) && track.length > 0;
+    if (origKfs) {
+      if (has(origKfs.position)) [px, py, pz] = E.interpolateVector3(origKfs.position, f, base.pos);
+      px = E.interpolateScalar(has(origKfs.position_x) && origKfs.position_x, f, px);
+      py = E.interpolateScalar(has(origKfs.position_y) && origKfs.position_y, f, py);
+      pz = E.interpolateScalar(has(origKfs.position_z) && origKfs.position_z, f, pz);
+      if (has(origKfs.rotation)) {
+        const r = E.interpolateVector3(origKfs.rotation, f, base.rot);
+        rx = r[0] + offY; ry = r[1] - offX; rz = r[2] + dutch;
+      }
+      if (has(origKfs.rotation_x)) rx = E.interpolateScalar(origKfs.rotation_x, f, base.rot[0]) + offY;
+      if (has(origKfs.rotation_y)) ry = E.interpolateScalar(origKfs.rotation_y, f, base.rot[1]) - offX;
+      if (has(origKfs.rotation_z)) rz = E.interpolateScalar(origKfs.rotation_z, f, base.rot[2]) + dutch;
+      if (has(origKfs.fov)) fov = E.interpolateScalar(origKfs.fov, f, fov);
+      if (Array.isArray(cam.shotBlockOffset?.localPos) && THREE) {
+        const d = this.worldDeltaToCameraLocal(camRec, this._cameraAxesOffset([rx, ry, rz], cam.shotBlockOffset.localPos));
+        px += d[0]; py += d[1]; pz += d[2];
+      }
+    }
+    if (motionKfs) {
+      const id = camRec.data.id, parent = camRec.mesh?.parent, curve = this.sceneManager?.findTrajectoryCurveRecord?.(id)?.data;
+      const onCurve = !!curve && (curve.targetObjectId === id || curve.targetCameraId === id);
+      const oPos = motionKfs.originPos || motionKfs.position?.[0]?.value || base.pos;
+      const oRot = motionKfs.originRot || motionKfs.rotation?.[0]?.value || base.rot;
+      const oFov = motionKfs.originFov !== undefined ? motionKfs.originFov : (motionKfs.fov?.[0]?.value || fov);
+      if (motionKfs.position?.length > 0) {
+        const w = E.interpolateVector3(motionKfs.position, f, oPos);
+        if (!onCurve) {
+          const d = this.worldDeltaToCameraLocal(camRec, [w[0] - oPos[0], w[1] - oPos[1], w[2] - oPos[2]]);
+          px += d[0]; py += d[1]; pz += d[2];
+        } else if (parent && parent !== this.sceneManager.scene && THREE) {
+          parent.updateMatrixWorld(true);
+          [px, py, pz] = parent.worldToLocal(new THREE.Vector3(w[0], w[1], w[2])).toArray();
+        } else [px, py, pz] = w;
+      }
+      if (motionKfs.rotation?.length > 0) {
+        const r = E.interpolateVector3(motionKfs.rotation, f, oRot);
+        if (onCurve) { rx = r[0] + offY; ry = r[1] - offX; rz = r[2] + dutch; }
+        else { rx += r[0] - oRot[0]; ry += r[1] - oRot[1]; rz += r[2] - oRot[2]; }
+      }
+      if (motionKfs.fov?.length > 0) {
+        const v = E.interpolateScalar(motionKfs.fov, f, oFov);
+        fov = onCurve ? v : fov + (v - oFov);
+      }
+    }
+    return { px, py, pz, rx, ry, rz, fov };
+  }
+
+  /** Lens, aim and framing values of a camera over its staging pose `bsp`. */
+  _cameraStateFields(camRec, bsp) {
+    const d = camRec.data;
+    return {
+      pos: [...(bsp.pos || d.pos || [0, 1.25, 3.8])],
+      rot: [...(bsp.rot || d.rot || [-5.2, 0, 0])],
+      fov: d.userFov || bsp.fov || d.fov || 50,
+      userFov: d.userFov || bsp.fov || d.fov || 50,
+      focalLengthMm: d.focalLengthMm || (this.sceneManager?.fovToFocalLength ? this.sceneManager.fovToFocalLength(d.userFov || d.fov || 50) : 35),
+      hasUserCustomFov: !!d.hasUserCustomFov,
+      far: d.userFar !== undefined ? d.userFar : (bsp.far !== undefined ? bsp.far : (d.far !== undefined ? d.far : 100)),
+      userFar: d.userFar !== undefined ? d.userFar : (bsp.far !== undefined ? bsp.far : (d.far !== undefined ? d.far : 100)),
+      focusDistance: d.focusDistance !== undefined ? d.focusDistance : 3.8,
+      autoFocusTarget: !!d.autoFocusTarget,
+      targetObjectId: d.targetObjectId || '',
+      targetObjectName: d.targetObjectName || 'target',
+      targetObjectPos: Array.isArray(d.targetObjectPos) ? [...d.targetObjectPos] : null,
+      aimMode: d.aimMode || 'free',
+      targetAnchor: d.targetAnchor || 'chest',
+      aimDamping: d.aimDamping !== undefined ? d.aimDamping : 0.35,
+      framingOffsetX: d.framingOffsetX || 0,
+      framingOffsetY: d.framingOffsetY || 0,
+      dutchAngle: d.dutchAngle || 0,
+      hudGuideMode: d.hudGuideMode || 'all',
+      shotBlockPreset: d.shotBlockPreset || null,
+      shotBlockOffset: d.shotBlockOffset ? JSON.parse(JSON.stringify(d.shotBlockOffset)) : null,
+      isHoudiniAligned: !!(camRec.isHoudiniAligned || d.isHoudiniAligned),
+      motionPresetName: d.motionPresetName || 'reset'
+    };
+  }
+
   ensureDefaultCameraState(camRec) {
     if (!camRec || !camRec.data || (camRec.data.type !== 'camera' && camRec.data.type !== 'camera_ref')) return null;
     if (!camRec.defaultCameraState) {
@@ -1380,36 +1361,14 @@ class TrackManagerModule {
         fov: d.userFov || d.fov || 50,
         far: d.userFar !== undefined ? d.userFar : (d.far !== undefined ? d.far : 100)
       };
+      const copy = (v) => v ? JSON.parse(JSON.stringify(v)) : null;
       camRec.defaultCameraState = {
-        pos: [...(bsp.pos || d.pos || [0, 1.25, 3.8])],
-        rot: [...(bsp.rot || d.rot || [-5.2, 0, 0])],
-        fov: d.userFov || bsp.fov || d.fov || 50,
-        userFov: d.userFov || bsp.fov || d.fov || 50,
-        focalLengthMm: d.focalLengthMm || (this.sceneManager?.fovToFocalLength ? this.sceneManager.fovToFocalLength(d.userFov || d.fov || 50) : 35),
-        hasUserCustomFov: !!d.hasUserCustomFov,
-        far: d.userFar !== undefined ? d.userFar : (bsp.far !== undefined ? bsp.far : (d.far !== undefined ? d.far : 100)),
-        userFar: d.userFar !== undefined ? d.userFar : (bsp.far !== undefined ? bsp.far : (d.far !== undefined ? d.far : 100)),
-        focusDistance: d.focusDistance !== undefined ? d.focusDistance : 3.8,
-        autoFocusTarget: !!d.autoFocusTarget,
-        targetObjectId: d.targetObjectId || '',
-        targetObjectName: d.targetObjectName || 'target',
-        targetObjectPos: Array.isArray(d.targetObjectPos) ? [...d.targetObjectPos] : null,
-        aimMode: d.aimMode || 'free',
-        targetAnchor: d.targetAnchor || 'chest',
-        aimDamping: d.aimDamping !== undefined ? d.aimDamping : 0.35,
-        framingOffsetX: d.framingOffsetX || 0,
-        framingOffsetY: d.framingOffsetY || 0,
-        dutchAngle: d.dutchAngle || 0,
-        hudGuideMode: d.hudGuideMode || 'all',
-        shotBlockPreset: d.shotBlockPreset || null,
-        shotBlockOffset: d.shotBlockOffset ? JSON.parse(JSON.stringify(d.shotBlockOffset)) : null,
-        basePose: camRec.basePose ? JSON.parse(JSON.stringify(camRec.basePose)) : (d.basePose ? JSON.parse(JSON.stringify(d.basePose)) : null),
-        baseStagingPose: camRec.baseStagingPose ? JSON.parse(JSON.stringify(camRec.baseStagingPose)) : JSON.parse(JSON.stringify(bsp)),
-        isHoudiniAligned: !!(camRec.isHoudiniAligned || d.isHoudiniAligned),
-        originalKeyframes: d.originalKeyframes ? JSON.parse(JSON.stringify(d.originalKeyframes)) : null,
-        motionKeyframes: d.motionKeyframes ? JSON.parse(JSON.stringify(d.motionKeyframes)) : null,
-        bezierTrajectory: d.bezierTrajectory ? JSON.parse(JSON.stringify(d.bezierTrajectory)) : null,
-        motionPresetName: d.motionPresetName || 'reset'
+        ...this._cameraStateFields(camRec, bsp),
+        basePose: copy(camRec.basePose || d.basePose),
+        baseStagingPose: copy(camRec.baseStagingPose || bsp),
+        originalKeyframes: copy(d.originalKeyframes),
+        motionKeyframes: copy(d.motionKeyframes),
+        bezierTrajectory: copy(d.bezierTrajectory)
       };
     }
     return camRec.defaultCameraState;
@@ -1671,35 +1630,12 @@ class TrackManagerModule {
     // Layer 1 (Camera Base Transform & Keyframes) ALWAYS reads directly from camRec.data.
     // Only upstream read-only stage_in shots may carry frozen cameraOverrides from an upstream node.
     const eff = {
-      pos: [...(bsp.pos || d.pos || [0, 1.25, 3.8])],
-      rot: [...(bsp.rot || d.rot || [-5.2, 0, 0])],
-      fov: d.userFov || bsp.fov || d.fov || 50,
-      userFov: d.userFov || bsp.fov || d.fov || 50,
-      focalLengthMm: d.focalLengthMm || (this.sceneManager?.fovToFocalLength ? this.sceneManager.fovToFocalLength(d.userFov || d.fov || 50) : 35),
-      hasUserCustomFov: !!d.hasUserCustomFov,
-      far: d.userFar !== undefined ? d.userFar : (bsp.far !== undefined ? bsp.far : (d.far !== undefined ? d.far : 100)),
-      userFar: d.userFar !== undefined ? d.userFar : (bsp.far !== undefined ? bsp.far : (d.far !== undefined ? d.far : 100)),
-      focusDistance: d.focusDistance !== undefined ? d.focusDistance : 3.8,
-      autoFocusTarget: !!d.autoFocusTarget,
-      targetObjectId: d.targetObjectId || '',
-      targetObjectName: d.targetObjectName || 'target',
-      targetObjectPos: Array.isArray(d.targetObjectPos) ? [...d.targetObjectPos] : null,
-      aimMode: d.aimMode || 'free',
-      targetAnchor: d.targetAnchor || 'chest',
-      aimDamping: d.aimDamping !== undefined ? d.aimDamping : 0.35,
-      framingOffsetX: d.framingOffsetX || 0,
-      framingOffsetY: d.framingOffsetY || 0,
-      dutchAngle: d.dutchAngle || 0,
-      hudGuideMode: d.hudGuideMode || 'all',
-      shotBlockPreset: d.shotBlockPreset || null,
-      shotBlockOffset: d.shotBlockOffset ? JSON.parse(JSON.stringify(d.shotBlockOffset)) : null,
+      ...this._cameraStateFields(camRec, bsp),
       basePose: camRec.basePose || d.basePose || null,
       baseStagingPose: bsp,
-      isHoudiniAligned: !!(camRec.isHoudiniAligned || d.isHoudiniAligned),
       originalKeyframes: d.originalKeyframes || null,
       motionKeyframes: d.motionKeyframes || null,
-      bezierTrajectory: d.bezierTrajectory || null,
-      motionPresetName: d.motionPresetName || 'reset'
+      bezierTrajectory: d.bezierTrajectory || null
     };
 
     const ov = (shot && shot.isFromStageIn && shot.cameraOverrides && typeof shot.cameraOverrides === 'object')
@@ -4010,23 +3946,22 @@ class TrackManagerModule {
       const pov = this.getTargetHeadPose(tId);
       pos = [...pov.pos];
       rot = [...pov.rot];
-    } else if (presetName === 'wide_to_closeup') {
-      // Direction 1 Goal-Driven Transition: Wide Shot -> Intimate Close-Up on Target Head/Chest
+    } else if (presetName === 'wide_to_closeup' || presetName === 'medium_to_closeup') {
+      // Direction 1 Goal-Driven Transition: wide shot -> close-up on the target's head, medium shot -> emotional close-up
+      const c = presetName === 'wide_to_closeup'
+        ? { minDist: 1.05, dist: 1.45, headY: 0.14, camY: 0.05, fovMin: 20, fovMax: 40, fovK: 0.58 }
+        : { minDist: 0.95, dist: 1.25, headY: 0.16, camY: 0.04, fovMin: 22, fovMax: 36, fovK: 0.68 };
       const dirFromTarget = pBase.clone().sub(vTarget);
       if (dirFromTarget.lengthSq() < 1e-4) dirFromTarget.set(0, 0, 1);
       dirFromTarget.normalize();
-      const closeDist = Math.max(1.05, 1.45 / Math.max(0.4, len));
-      const headFocus = [T[0], T[1] + 0.14, T[2]];
+      const closeDist = Math.max(c.minDist, c.dist / Math.max(0.4, len));
+      const headFocus = [T[0], T[1] + c.headY, T[2]];
       const pGoal = [
         headFocus[0] + dirFromTarget.x * closeDist,
-        headFocus[1] + 0.05,
+        headFocus[1] + c.camY,
         headFocus[2] + dirFromTarget.z * closeDist
       ];
-      pos = [
-        pHome[0] + (pGoal[0] - pHome[0]) * p,
-        pHome[1] + (pGoal[1] - pHome[1]) * p,
-        pHome[2] + (pGoal[2] - pHome[2]) * p
-      ];
+      pos = pHome.map((v, i) => v + (pGoal[i] - v) * p);
       const baseLook = calcLookAt(pHome, headFocus);
       const lookGoal = calcLookAt(pGoal, headFocus);
       rot = [
@@ -4034,33 +3969,7 @@ class TrackManagerModule {
         rHome[1] + lerpAngle(0, lookGoal[1] - baseLook[1], p),
         rHome[2]
       ];
-      const fovGoal = Math.max(20, Math.min(40, fovHome * 0.58));
-      fov = fovHome + (fovGoal - fovHome) * p;
-    } else if (presetName === 'medium_to_closeup') {
-      // Direction 1 Goal-Driven Transition: Medium Shot -> Emotional Close-Up
-      const dirFromTarget = pBase.clone().sub(vTarget);
-      if (dirFromTarget.lengthSq() < 1e-4) dirFromTarget.set(0, 0, 1);
-      dirFromTarget.normalize();
-      const closeDist = Math.max(0.95, 1.25 / Math.max(0.4, len));
-      const headFocus = [T[0], T[1] + 0.16, T[2]];
-      const pGoal = [
-        headFocus[0] + dirFromTarget.x * closeDist,
-        headFocus[1] + 0.04,
-        headFocus[2] + dirFromTarget.z * closeDist
-      ];
-      pos = [
-        pHome[0] + (pGoal[0] - pHome[0]) * p,
-        pHome[1] + (pGoal[1] - pHome[1]) * p,
-        pHome[2] + (pGoal[2] - pHome[2]) * p
-      ];
-      const baseLook = calcLookAt(pHome, headFocus);
-      const lookGoal = calcLookAt(pGoal, headFocus);
-      rot = [
-        rHome[0] + lerpAngle(0, lookGoal[0] - baseLook[0], p),
-        rHome[1] + lerpAngle(0, lookGoal[1] - baseLook[1], p),
-        rHome[2]
-      ];
-      const fovGoal = Math.max(22, Math.min(36, fovHome * 0.68));
+      const fovGoal = Math.max(c.fovMin, Math.min(c.fovMax, fovHome * c.fovK));
       fov = fovHome + (fovGoal - fovHome) * p;
     } else if (presetName === 'ots_left_to_right') {
       // Direction 1 Goal-Driven Transition: Over-The-Shoulder Left (OTS-L) -> Over-The-Shoulder Right (OTS-R)
@@ -4582,18 +4491,10 @@ class TrackManagerModule {
     const homePos = [...(rawBsp.pos || [0, 1.25, 3.8])];
     const rawRot = [...(rawBsp.rot || [-5.2, 0, 0])];
     if (sb && Array.isArray(sb.localPos) && THREE) {
-      const eulerSb = new THREE.Euler(rawRot[0] * Math.PI / 180, rawRot[1] * Math.PI / 180, rawRot[2] * Math.PI / 180, 'YXZ');
-      const qSb = new THREE.Quaternion().setFromEuler(eulerSb);
-      const vR = new THREE.Vector3(1, 0, 0).applyQuaternion(qSb).normalize();
-      const vU = new THREE.Vector3(0, 1, 0).applyQuaternion(qSb).normalize();
-      const vF = new THREE.Vector3(0, 0, -1).applyQuaternion(qSb).normalize();
-      const dSb = new THREE.Vector3()
-        .add(vR.multiplyScalar(sb.localPos[0] || 0))
-        .add(vU.multiplyScalar(sb.localPos[1] || 0))
-        .add(vF.multiplyScalar(sb.localPos[2] || 0));
-      homePos[0] += dSb.x;
-      homePos[1] += dSb.y;
-      homePos[2] += dSb.z;
+      const dSb = this._cameraAxesOffset(rawRot, sb.localPos);
+      homePos[0] += dSb[0];
+      homePos[1] += dSb[1];
+      homePos[2] += dSb[2];
     }
     const home = {
       pos: homePos,
@@ -4601,14 +4502,6 @@ class TrackManagerModule {
       fov: eff.userFov || eff.fov || rawBsp.fov || 50,
       far: eff.userFar !== undefined ? eff.userFar : (eff.far !== undefined ? eff.far : 100)
     };
-
-    let px = home.pos[0];
-    let py = home.pos[1];
-    let pz = home.pos[2];
-    let rx = home.rot[0];
-    let ry = home.rot[1];
-    let rz = home.rot[2];
-    let fov = home.fov || 50;
 
     const origKfs = eff.originalKeyframes;
     const hasOrigAnim = !!(origKfs && typeof origKfs === 'object' && (
@@ -4618,96 +4511,8 @@ class TrackManagerModule {
       (origKfs._customChannels && Object.keys(origKfs._customChannels).length > 0)
     )) || !!camRec.isFbxAnimatedCamera;
 
-    if (hasOrigAnim && origKfs) {
-      if (Array.isArray(origKfs.position) && origKfs.position.length > 0) {
-        const op = this.engine.interpolateVector3(origKfs.position, f, home.pos);
-        px = op[0]; py = op[1]; pz = op[2];
-      }
-      if (Array.isArray(origKfs.position_x) && origKfs.position_x.length > 0) px = this.engine.interpolateScalar(origKfs.position_x, f, px);
-      if (Array.isArray(origKfs.position_y) && origKfs.position_y.length > 0) py = this.engine.interpolateScalar(origKfs.position_y, f, py);
-      if (Array.isArray(origKfs.position_z) && origKfs.position_z.length > 0) pz = this.engine.interpolateScalar(origKfs.position_z, f, pz);
-      if (Array.isArray(origKfs.rotation) && origKfs.rotation.length > 0) {
-        const orot = this.engine.interpolateVector3(origKfs.rotation, f, home.rot);
-        rx = orot[0] + offY; ry = orot[1] - offX; rz = orot[2] + dutch;
-      }
-      if (Array.isArray(origKfs.rotation_x) && origKfs.rotation_x.length > 0) rx = this.engine.interpolateScalar(origKfs.rotation_x, f, home.rot[0]) + offY;
-      if (Array.isArray(origKfs.rotation_y) && origKfs.rotation_y.length > 0) ry = this.engine.interpolateScalar(origKfs.rotation_y, f, home.rot[1]) - offX;
-      if (Array.isArray(origKfs.rotation_z) && origKfs.rotation_z.length > 0) rz = this.engine.interpolateScalar(origKfs.rotation_z, f, home.rot[2]) + dutch;
-      if (Array.isArray(origKfs.fov) && origKfs.fov.length > 0) fov = this.engine.interpolateScalar(origKfs.fov, f, fov);
-      if (sb && Array.isArray(sb.localPos) && THREE) {
-        const euler = new THREE.Euler(rx * Math.PI / 180, ry * Math.PI / 180, rz * Math.PI / 180, 'YXZ');
-        const q = new THREE.Quaternion().setFromEuler(euler);
-        const vR = new THREE.Vector3(1, 0, 0).applyQuaternion(q).normalize();
-        const vU = new THREE.Vector3(0, 1, 0).applyQuaternion(q).normalize();
-        const vF = new THREE.Vector3(0, 0, -1).applyQuaternion(q).normalize();
-        const deltaSb = new THREE.Vector3()
-          .add(vR.multiplyScalar(sb.localPos[0] || 0))
-          .add(vU.multiplyScalar(sb.localPos[1] || 0))
-          .add(vF.multiplyScalar(sb.localPos[2] || 0));
-        const localSb = this.worldDeltaToCameraLocal(camRec, [deltaSb.x, deltaSb.y, deltaSb.z]);
-        px += localSb[0];
-        py += localSb[1];
-        pz += localSb[2];
-      }
-    }
-
-    // Apply camera's own Motion Script / 3D Bezier Trajectory Curve if present and not overridden
-    const motionKfs = eff.motionKeyframes;
-    if (!this.cameraControlOverride && motionKfs) {
-      const mOriginPos = motionKfs.originPos || (motionKfs.position?.[0]?.value) || home.pos;
-      const mOriginRot = motionKfs.originRot || (motionKfs.rotation?.[0]?.value) || home.rot;
-      const mOriginFov = motionKfs.originFov !== undefined ? motionKfs.originFov : ((motionKfs.fov?.[0]?.value) || fov);
-      const boundCurveRec = this.sceneManager?.findTrajectoryCurveRecord?.(camRec.data.id);
-      const isBoundToPathCurve = !!(boundCurveRec && (boundCurveRec.data?.targetObjectId === camRec.data.id || boundCurveRec.data?.targetCameraId === camRec.data.id));
-      if (isBoundToPathCurve) {
-        if (motionKfs.position && motionKfs.position.length > 0) {
-          const mPosWorld = this.engine.interpolateVector3(motionKfs.position, f, mOriginPos);
-          if (camRec.mesh && camRec.mesh.parent && camRec.mesh.parent !== this.sceneManager.scene && THREE) {
-            camRec.mesh.parent.updateMatrixWorld(true);
-            const localPt = camRec.mesh.parent.worldToLocal(new THREE.Vector3(mPosWorld[0], mPosWorld[1], mPosWorld[2]));
-            px = localPt.x;
-            py = localPt.y;
-            pz = localPt.z;
-          } else {
-            px = mPosWorld[0];
-            py = mPosWorld[1];
-            pz = mPosWorld[2];
-          }
-        }
-        if (motionKfs.rotation && motionKfs.rotation.length > 0) {
-          const mRot = this.engine.interpolateVector3(motionKfs.rotation, f, mOriginRot);
-          rx = mRot[0] + offY;
-          ry = mRot[1] - offX;
-          rz = mRot[2] + dutch;
-        }
-        if (motionKfs.fov && motionKfs.fov.length > 0) {
-          fov = this.engine.interpolateScalar(motionKfs.fov, f, mOriginFov);
-        }
-      } else {
-        if (motionKfs.position && motionKfs.position.length > 0) {
-          const mPosWorld = this.engine.interpolateVector3(motionKfs.position, f, mOriginPos);
-          const worldDelta = [
-            mPosWorld[0] - mOriginPos[0],
-            mPosWorld[1] - mOriginPos[1],
-            mPosWorld[2] - mOriginPos[2]
-          ];
-          const localDelta = this.worldDeltaToCameraLocal(camRec, worldDelta);
-          px += localDelta[0];
-          py += localDelta[1];
-          pz += localDelta[2];
-        }
-        if (motionKfs.rotation && motionKfs.rotation.length > 0) {
-          const mRot = this.engine.interpolateVector3(motionKfs.rotation, f, mOriginRot);
-          rx += (mRot[0] - mOriginRot[0]);
-          ry += (mRot[1] - mOriginRot[1]);
-          rz += (mRot[2] - mOriginRot[2]);
-        }
-        if (motionKfs.fov && motionKfs.fov.length > 0) {
-          const mFov = this.engine.interpolateScalar(motionKfs.fov, f, mOriginFov);
-          fov += (mFov - mOriginFov);
-        }
-      }
-    }
+    let { px, py, pz, rx, ry, rz, fov } = this._cameraPoseWithMotion(camRec, f, home, hasOrigAnim ? origKfs : null,
+      this.cameraControlOverride ? null : eff.motionKeyframes, eff);
 
     // Apply ONLY this single shot's Camera Control packets (validated by cache signature so stale poses never carry over!)
     const serializeCCSig = (p, c) => {
@@ -7021,37 +6826,26 @@ class TrackManagerModule {
     this.notifyChange({ immediateUndo: true });
   }
 
-  snapSelectedShotToPrevShotEnd() {
-    if (!Array.isArray(this.cameraShots) || this.cameraShots.length < 2) return;
+  /** The selected (own) shots in timeline order: start, then end, then track order. */
+  _selectedShotsInOrder() {
     const selIds = Array.isArray(this.selectedCameraShotIds) && this.selectedCameraShotIds.length > 0
       ? this.selectedCameraShotIds
       : (this.selectedCameraShotId ? [this.selectedCameraShotId] : []);
+    const defStart = this.engine?.startFrame || 0;
+    const totalF = Math.max(defStart + 1, this.engine?.totalFrames || 120);
+    const selectedEntries = this.cameraShots.map((shot, idx) => ({ shot, idx }))
+      .filter(({ shot }) => shot && !shot.isFromStageIn && selIds.includes(shot.id))
+      .sort((a, b) => (a.shot.start ?? defStart) - (b.shot.start ?? defStart) || (a.shot.end ?? totalF) - (b.shot.end ?? totalF) || a.idx - b.idx);
+    return { selectedEntries, defStart, totalF };
+  }
 
-    const selectedEntries = [];
-    for (let idx = 0; idx < this.cameraShots.length; idx++) {
-      const s = this.cameraShots[idx];
-      if (s && !s.isFromStageIn && selIds.includes(s.id)) {
-        selectedEntries.push({ shot: s, idx });
-      }
-    }
+  snapSelectedShotToPrevShotEnd() {
+    if (!Array.isArray(this.cameraShots) || this.cameraShots.length < 2) return;
+    const { selectedEntries, defStart, totalF } = this._selectedShotsInOrder();
     if (selectedEntries.length < 2) {
       this.showShotStatusBanner('<span style="color:#38bdf8;font-weight:bold;">Chain 首尾相连：请按住 Ctrl 选中 2 个或更多需要相连的 Shot 轨道！</span>');
       return;
     }
-
-    const defStart = this.engine?.startFrame || 0;
-    const totalF = Math.max(defStart + 1, this.engine?.totalFrames || 120);
-
-    // Sort selected shots by their timeline order (start frame ascending, then end frame ascending, then track order)
-    selectedEntries.sort((a, b) => {
-      const sa = a.shot.start !== undefined ? a.shot.start : defStart;
-      const sb = b.shot.start !== undefined ? b.shot.start : defStart;
-      if (sa !== sb) return sa - sb;
-      const ea = a.shot.end !== undefined ? a.shot.end : totalF;
-      const eb = b.shot.end !== undefined ? b.shot.end : totalF;
-      if (ea !== eb) return ea - eb;
-      return a.idx - b.idx;
-    });
 
     // 0.8.4: snapshot so a Chain that would make two segments of one track overlap can be undone before anything else runs
     const chainSnap = (this.cameraShots || []).filter(s => s && !s.isFromStageIn).map(s => ({
@@ -7129,35 +6923,11 @@ class TrackManagerModule {
 
   mixSelectedTwoShots() {
     if (!Array.isArray(this.cameraShots) || this.cameraShots.length < 2) return;
-    const selIds = Array.isArray(this.selectedCameraShotIds) && this.selectedCameraShotIds.length > 0
-      ? this.selectedCameraShotIds
-      : (this.selectedCameraShotId ? [this.selectedCameraShotId] : []);
-
-    const selectedEntries = [];
-    for (let idx = 0; idx < this.cameraShots.length; idx++) {
-      const s = this.cameraShots[idx];
-      if (s && !s.isFromStageIn && selIds.includes(s.id)) {
-        selectedEntries.push({ shot: s, idx });
-      }
-    }
-
+    const { selectedEntries, defStart, totalF } = this._selectedShotsInOrder();
     if (selectedEntries.length !== 2) {
       this.showShotStatusBanner(`<span style="color:#c084fc;font-weight:bold;">Mix 转场：只能选中两个 Shot 轨道（当前选中 ${selectedEntries.length} 个，请按住 Ctrl 选中 2 个重叠的 Shot）！</span>`);
       return;
     }
-
-    const defStart = this.engine?.startFrame || 0;
-    const totalF = Math.max(defStart + 1, this.engine?.totalFrames || 120);
-
-    selectedEntries.sort((a, b) => {
-      const sa = a.shot.start !== undefined ? a.shot.start : defStart;
-      const sb = b.shot.start !== undefined ? b.shot.start : defStart;
-      if (sa !== sb) return sa - sb;
-      const ea = a.shot.end !== undefined ? a.shot.end : totalF;
-      const eb = b.shot.end !== undefined ? b.shot.end : totalF;
-      if (ea !== eb) return ea - eb;
-      return a.idx - b.idx;
-    });
 
     const shotOut = selectedEntries[0].shot;
     const shotIn = selectedEntries[1].shot;

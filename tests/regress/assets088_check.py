@@ -7,7 +7,10 @@
   2. server: /rt_3d_vp/scenes/ serves the plugin's bundled modules, and a copy under input/3d_assets/scenes/ wins;
      a leading @<n>/ (scene_modules.js load token) is dropped
   3. sand3d (skipped when not installed): build_sand3d writes a GLB in metres (a 0.9 m table top is 0.9 wide), save=false
-     goes to generated/, a broken program returns its Python error
+     goes to generated/, a broken program returns its Python error. 0.9.1: metres by default (s3d.units("mm") still
+     works), RTVP material names accepted and every material tagged (extras s3d), save_model moves the build into the
+     library (preview, backend), a rebuild keeps the old files in .prev/, the other backend's name is refused before the
+     program runs unless replace, glb_file outside generated/ is refused
   4. network (skipped with RTVP_OFFLINE=1): fetching a .gltf item packs it into one GLB and logs its licence
 The in-browser parts (modules rendering, decoders, previews) were checked by hand in the studio; see CHANGELOG 0.8.8.
 """
@@ -104,7 +107,7 @@ def server(tmp):
         if not sand3d_build.available():
             print("[SKIP] sand3d not installed:", sand3d_build.default_python())
             return
-        code = ("def build():\n    top = s3d.box('top', 900, 600, 30)\n    leg = s3d.cylinder('leg', 40, 720)\n"
+        code = ("s3d.units('mm')\ndef build():\n    top = s3d.box('top', 900, 600, 30)\n    leg = s3d.cylinder('leg', 40, 720)\n"
                 "    return s3d.assembly('t', s3d.at(top, z=720), s3d.at(leg, on=s3d.grid(2, 2, 780, 480)))\n")
         r = http("POST", S + "/rt_3d_vp/library/build_sand3d", {"name": "Check Table", "code": code, "save": False}, timeout=240)
         ok = r.get("status") == "ok" and r["file"].startswith("3d_assets/generated/") and r["file"].endswith(".glb")
@@ -122,6 +125,52 @@ def server(tmp):
             r = json.loads(e.read() or b"{}")
         check("sand3d: a broken program returns its Python error", r.get("status") == "error" and "no_such_verb" in r.get("message", ""),
               r.get("message", "")[-200:])
+
+        def post(path, body):
+            try:
+                return http("POST", S + path, body, timeout=240)
+            except urllib.error.HTTPError as e:
+                return json.loads(e.read() or b"{}")
+        png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        prog = ("def build():\n    a = s3d.box('a', 0.9, 0.6, 0.03)\n    s3d.material(a, 'car_paint', color='#aa2222')\n"
+                "    b = s3d.box('b', 0.1, 0.1, 0.1)\n    s3d.material(b, 'oak')\n    return s3d.assembly('t', a, b)\n")
+        r = post("/rt_3d_vp/library/build_sand3d", {"name": "Check Unified", "code": prog, "save": True})
+        ok = r.get("status") == "ok"
+        detail = r.get("message", "")
+        if ok:
+            g = glb_json(os.path.join(data, "input", r["file"]))
+            tags = {m["name"]: (m.get("extras") or {}).get("s3d") for m in g.get("materials", [])}
+            acc = [g["accessors"][m["primitives"][0]["attributes"]["POSITION"]] for m in g["meshes"]]
+            ok = (not any(n.get("scale") for n in g["nodes"]) and any(abs(a["max"][0] - a["min"][0] - 0.9) < 1e-4 for a in acc)
+                  and tags.get("car_paint #aa2222") == {"kind": "car_paint", "set": ["color"]} and tags.get("oak") == {"kind": "oak", "set": []})
+            detail = json.dumps(tags)
+        check("sand3d: metres by default, RTVP material names, materials tagged for the stage (0.9.1)", ok, detail)
+        if ok:
+            s1 = post("/rt_3d_vp/library/save_model", {"name": "Check Unified", "glb_file": r["file"], "source": prog, "preview": png,
+                                                       "meta": {"dims_m": [0.9, 0.1, 0.6]}})
+            lib = os.path.join(data, "input", "3d_assets", "library", "rtvp", "codemodels", "check_unified")
+            it = s1.get("item") or {}
+            check("save_model: a sand3d build moves into the library with preview, size and backend (0.9.1)",
+                  s1.get("status") == "ok" and it.get("backend") == "sand3d" and it.get("preview") and it.get("dims_m") == [0.9, 0.1, 0.6]
+                  and os.path.isfile(os.path.join(lib, "model.glb")) and os.path.isfile(os.path.join(lib, "source.py"))
+                  and not os.path.exists(os.path.join(data, "input", r["file"])) and s1.get("replaced") is None, json.dumps(s1)[:300])
+            r2 = post("/rt_3d_vp/library/build_sand3d", {"name": "Check Unified", "code": prog, "save": True})
+            s2 = post("/rt_3d_vp/library/save_model", {"name": "Check Unified", "glb_file": r2.get("file"), "source": prog})
+            check("save_model: a rebuild replaces the model and keeps the old files in .prev/ (0.9.1)",
+                  s2.get("status") == "ok" and s2.get("replaced") == "sand3d" and os.path.isfile(os.path.join(lib, ".prev", "model.glb"))
+                  and os.path.isfile(os.path.join(lib, ".prev", "preview.png")) and os.path.isfile(os.path.join(lib, "model.glb")), json.dumps(s2)[:300])
+            k = post("/rt_3d_vp/library/save_model", {"name": "Check Unified", "model": {"metadata": {}, "object": {}}, "source": "x"})
+            post("/rt_3d_vp/library/save_model", {"name": "Check Kit", "model": {"metadata": {"type": "Object"}, "object": {"type": "Group"}}, "source": "return 1"})
+            t0 = time.time()
+            b = post("/rt_3d_vp/library/build_sand3d", {"name": "Check Kit", "code": "def build():\n    import time; time.sleep(30)\n", "save": True})
+            fast = time.time() - t0 < 10
+            check("names: a kit model is not replaced by sand3d without replace, refused before the program runs; and the reverse (0.9.1)",
+                  k.get("status") == "error" and "replace:true" in k.get("message", "") and b.get("status") == "error"
+                  and "replace:true" in b.get("message", "") and fast, json.dumps([k, b])[:400])
+            bad = post("/rt_3d_vp/library/save_model", {"name": "Evil", "glb_file": "../../etc/passwd", "source": ""})
+            bad2 = post("/rt_3d_vp/library/save_model", {"name": "Evil", "glb_file": "3d_assets/library/rtvp/codemodels/check_unified/model.glb"})
+            check("save_model: glb_file only from 3d_assets/generated/ (0.9.1)", bad.get("status") == "error" and bad2.get("status") == "error",
+                  json.dumps([bad, bad2])[:300])
     finally:
         proc.terminate()
         try:

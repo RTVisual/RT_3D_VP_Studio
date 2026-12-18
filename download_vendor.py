@@ -66,9 +66,11 @@ THREE_MODULE_SETS = {
     # 0.8.7: a three.js dev build, opt-in per project (render_profile.three = "r188dev"; r187 stays the default): the
     # commit Codevember 2026 pages pin (lightMapNode, receivedShadowNode and other post-r187 TSL). Not on npm: each file
     # comes from the commit itself and is checked against its sha256 in MANIFEST.json (no tarball integrity).
+    # 0.9.1: 4d1bdeb (2026-12-16, adds LightProbeGridVoxelBaker). Pin an "Updated builds." commit only: on other dev
+    # commits examples/jsm can be newer than build/ (tests/regress/three_build_exports_check.mjs catches that).
     "three-r188dev": {
-        "files_base": "https://raw.githubusercontent.com/mrdoob/three.js/f517b2b5538196a251cf86c5539bac9c4cf29314/",
-        "optional": True,  # opt-in per project: the startup check skips it (525 single files); download_vendor.py fetches it
+        "files_base": "https://raw.githubusercontent.com/mrdoob/three.js/4d1bdebc743ea8ff94b323fa8d155ea94fc87074/",
+        "optional": True,  # opt-in per project: the startup check skips it (526 single files); download_vendor.py fetches it
     },
     # 0.8.9: Gaussian splats (web/js/splat_backends.js): Spark on the WebGL2 renderer, Radix on the WebGPU renderer
     "spark-2.4.0": {

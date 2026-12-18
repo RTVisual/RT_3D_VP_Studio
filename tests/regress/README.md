@@ -131,7 +131,7 @@ g2 引用的两个 Camera Solver 点云文件在磁盘上已经不存在，所�
 - `view_lut_check.py`（0.8.7）：13 项。postprocessing 6.39.6 进 import map；`input/3d_assets` 下的 .cube / .3dl 被列出（`kind: lut`）、进编辑器 LUT 菜单，
   反相 .cube 让 camera 视图反相，坏文件报错且不套用；成片预览跟随出片（AgX、后期链、AgX + 文件 LUT）时 camera 视图和同机位离线出片 PSNR ≥ 38 dB（实测 42–43），
   其他视图和场景贴图不变；离线 `file:` LUT 反相 == 255 − 原图、.3dl 与 .cube 同图、深度不变、缺文件时渲染失败。`RTVP_VIEW_SKIP_OFFLINE=1` 只跑页面部分，`RTVP_VIEW_DUMP=<目录>` 存对比图。
-- `webgpu_view_check.py`（0.8.7）：6 项。WebGPU 页面的成片预览（`webgpu_look.js` GpuViewportFx）：跟随出片时 camera 视图（窗格大小的离屏画面）
+- `webgpu_view_check.py`（0.8.7）：7 项（0.9.1 加 WebGPU 下 `build_model` 的四视图预览：有图、不空、没上下颠倒）。WebGPU 页面的成片预览（`webgpu_look.js` GpuViewportFx）：跟随出片时 camera 视图（窗格大小的离屏画面）
   和同机位离线出片 PSNR ≥ 35 dB（项目色彩 + 泛光；再加 AO + 胶片 LUT），不跟随时手动黑白 LUT + AO 生效，关掉恢复，无页面异常。
   可传一个工程文件（例如峡谷 `user/rtvp_projects/canyon_erosion.rtvp.json`，用真实数据目录）；`RTVP_VIEW_DUMP=<目录>` 存对比图，
   `RTVP_VIEW_SHOT=<png>` 存整张画布（headless 截图看不到 WebGPU 画布，所以在渲染后同步 toDataURL）。
@@ -148,4 +148,6 @@ g2 引用的两个 Camera Solver 点云文件在磁盘上已经不存在，所�
 - `env_custom_check.py`（0.8.8，开无头 Chrome）：4 项。three.js 导入：等距柱状 PNG 当背景 + 环境光（强度对应）、浮点环境贴图写成 .hdr（行序正确）、立方体贴图只报警告；编辑器：自定义环境切预设后还在，op 和下拉框都能切回，存为 `environment_custom` 并随场景载入。
 - `assets088_check.py`（0.8.8，不开浏览器）：6 项。GitHub 目录按 kind 搜得到、`restricted` 不被自动选中；`/rt_3d_vp/scenes/` 发插件自带模块、input 里的副本优先、路径出不去；sand3d `build_sand3d`（没装就跳过）出米制 GLB、坏程序返回 Python 报错；联网下载 .gltf 打包成 GLB 并记许可（`RTVP_OFFLINE=1` 跳过）。
 - `merge_quality_check.mjs`（0.8.7，Node 22+，不开浏览器）：项目画质垫在请求画质下（`render_quality.mergeQuality`）：auto 曝光保留项目数值 EV、post: false、quality: false、不改输入。
+- `nodeframe_clock_check.mjs`（0.9.1，Node 22+，不开浏览器）：WebGPU 离线出片不再重复上一帧：每个舞台帧（`THREE.__rtFrames`）都推进 three 的 `NodeFrame.frameId`，FRAME 类节点（渲染管线的场景 PassNode）每帧重新渲染；three 自己的 `update()` 照常计数。
+- `three_build_exports_check.mjs [vendor_modules/<构建>]`（0.9.1）：three.js 开发版的扩展（`examples/jsm`）引用的名字，在 `build/` 里都要存在。three.js 开发分支不是每个提交都重新打包，固定到没重新打包的提交时这里会报出来。
 - `cdp_smoke.py --eval-timeout <秒>`：`--eval` 里放耗时较长的页面内检查（例如路径追踪后的场景恢复）时使用。

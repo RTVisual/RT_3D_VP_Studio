@@ -1,6 +1,6 @@
 {
   "schema": "rt-ops/1",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Single source of truth for RT 3D VP Studio agent ops. Used by mcp_server.py (tool schema), the studio front-end (validation) and tools/gen_agent_reference.py (AGENT_REFERENCE.md tables).",
   "common_params": {
     "action": {"type": "string", "desc": "op name (aliases: op, type)"},
@@ -228,7 +228,7 @@
       }
     },
     "build_model": {
-      "aliases": [], "target": "stage", "desc": "0.8.6 Build an object from code when the library has nothing fitting (a cup, a truck, a kiosk ...). `code` is JavaScript run in an isolated worker with THREE and the parts kit (codemodel_kit.js): return a THREE.Object3D (kit.group with kit.box / cyl / lathe / extrude / tube / wheel / rock / tree ...; metres, Y up). The result is ground-centred, saved to the library (codemodels/<name>, reusable by place_asset) and placed; a 4-view preview sheet with a 1 m grid comes back as an image — check proportions and fix the code if needed. 0.8.8 backend \"sand3d\": `code` is a Python program for sand3d (s3d pre-imported; define build() returning the root part / assembly; millimetres by default, exported in metres, Z up in the program = Y up on the stage): booleans, fillets, holes, lofts, sweeps, joints and nature forms (grass, moss, trees, water, rock) in few lines; runs on the server with its own Python (RTVP_SAND3D_PYTHON or ~/.local/share/rtvp/sand3d-venv), up to 180 s; saved as codemodels/<name>/model.glb.",
+      "aliases": [], "target": "stage", "desc": "0.8.6 Build an object from code when the library has nothing fitting (a cup, a truck, a kiosk ...). `code` is JavaScript run in an isolated worker with THREE and the parts kit (codemodel_kit.js): return a THREE.Object3D (kit.group with kit.box / cyl / lathe / extrude / tube / wheel / rock / tree ...; metres, Y up). The result is ground-centred, saved to the library (codemodels/<name>, reusable by place_asset) and placed; a 4-view preview sheet with a 1 m grid comes back as an image — check proportions and fix the code if needed. 0.8.8 backend \"sand3d\": `code` is a Python program for sand3d (s3d pre-imported; define build() returning the root part / assembly; metres like the kit since 0.9.1 (s3d.units(\"mm\") first for a program written in millimetres, as sand3d's examples are), Z up and front -Y in the program = Y up and front +Z on the stage): booleans, fillets, holes, lofts, sweeps, joints and nature forms (grass, moss, trees, water, rock) in few lines; runs on the server with its own Python (RTVP_SAND3D_PYTHON or ~/.local/share/rtvp/sand3d-venv), up to 180 s; saved as codemodels/<name>/model.glb. 0.9.1: both backends use the same material names (the presets plus sand3d's: oak, brass, marble, moss ...; same name = same look), the same preview / library / placing; kit.part('code:<name>') puts a library model (e.g. a sand3d build) into kit code; rebuilding a name replaces it (old files in codemodels/<name>/.prev/, `replaced` in the result), a name the other backend built needs replace:true.",
       "params": {
         "name": {"type": "string", "required": true},
         "code": {"type": "string", "required": true},
@@ -246,7 +246,7 @@
         "material": {"type": "string|object"},
         "near_side_from": {"type": "array"},
         "place": {"type": "boolean", "desc": "default true"},
-        "save": {"type": "boolean", "desc": "default true"}
+        "save": {"type": "boolean", "desc": "default true"}, "replace": {"type": "boolean", "desc": "0.9.1 replace a library model of the same name built by the other backend (objects placed from it lose their model)"}
       }
     },
     "generate_terrain": {

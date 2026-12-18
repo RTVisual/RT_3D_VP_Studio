@@ -245,6 +245,20 @@ def check_ffmpeg():
     return out
 
 
+def check_modeling():
+    """0.9.1 build_model backends: kit is built in; sand3d is optional, its own Python (sand3d_build.py)"""
+    from . import sand3d_build
+    out = [_c("model_kit", "建模", "build_model kit", "ok", "内置（JavaScript 零件库，在浏览器里运行）")]
+    py = sand3d_build.default_python()
+    if sand3d_build.available():
+        out.append(_c("model_sand3d", "建模", "build_model sand3d", "ok", py))
+    else:
+        out.append(_c("model_sand3d", "建模", "build_model sand3d", "info",
+                      "没装（可选）：布尔、圆角、放样、关节、草木苔藓用它；没装时用 kit 或 place_asset",
+                      "装一次（约 900 MB）：" + sand3d_build.SETUP))
+    return out
+
+
 def check_keys():
     from . import keys
     env = dict(os.environ)
@@ -347,6 +361,7 @@ def run(data_root=None, host=None, render=False, models=True, mcp=True, log=None
     if render:
         checks += check_render(log)
     checks += check_ffmpeg()
+    checks += check_modeling()
     checks += check_keys()
     if models:
         checks += check_models()

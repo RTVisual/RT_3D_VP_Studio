@@ -5193,7 +5193,13 @@ export class SceneManager {
       const paneClearHex = (effPassMode === 'normal') ? 0x8080ff : (['color', 'depth', 'mask'].includes(effPassMode) ? 0x000000 : 0x0e1117);
       this.renderer.setClearColor(paneClearHex, 1.0);
       // 0.8.5 "成片预览": camera panes in the shaded look render through render_fx.ViewportFx (AO + LUT)
-      const fxCfg = this.viewportFx;
+      let fxCfg = this.viewportFx;
+      // 0.9.1 WebGPU: scene modules' post() (a page's own grade / output) shows in camera panes without 成片预览 too,
+      // over the project colour as the plain view (GpuViewportFx follow off, no manual ao / lut)
+      if (!fxCfg?.enabled && isDir && effPassMode === 'shaded' && this.renderer.isWebGPURenderer && this.app?.sceneModules?.posts?.length) {
+        if (!this.viewportFxRenderer?.ready) this._modFx ||= this.app.ensureViewportFxRenderer().then(r => r.prepare({})).then(() => this.requestRender?.()).catch(e => console.warn('[RT VP] module output view:', e)).finally(() => { this._modFx = null; });
+        fxCfg = { enabled: true, follow: false, ao: false, lut: 'none', modules: true };
+      }
       const fxPane = isDir && effPassMode === 'shaded' && fxCfg?.enabled && this.viewportFxRenderer;
       // WebGPURenderer on its WebGL2 fallback (no WebGPU in the browser): each clear() is one more full-screen output
       // pass (~7 ms) and the pane's render clears the same colour itself (autoClear). Kept on real WebGPU: no CPU gain

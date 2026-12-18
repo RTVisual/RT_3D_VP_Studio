@@ -20,8 +20,8 @@
  * scatter file) and loaded through the normal model path, so it is saved with the project, renders in every pass and
  * gets its mask colour / layer like any imported model. Generators are deterministic for a seed.
  */
-import { makeKit, groundCenter, flattenByMaterial, mulberry32, makeNoise3 } from './codemodel_kit.js?v=0.8.6&r=1';
-import { jsonSafeMaterials } from './materials.js?v=0.8.6&r=1';
+import { makeKit, groundCenter, flattenByMaterial, mulberry32, makeNoise3, modelStats } from './codemodel_kit.js?v=0.9.1&r=1';
+import { jsonSafeMaterials, adoptSand3dMaterials } from './materials.js?v=0.9.1&r=1';
 
 export const WORLDGEN_OPS = new Set(['place_asset', 'build_model', 'generate_terrain', 'scatter', 'generate_room', 'generate_street',
   'set_reference_image', 'calibrate_camera', 'place_from_image', 'compare_reference', 'build_scene']);
@@ -266,23 +266,23 @@ const WorldGen = {
   },
 
   // ------------------------------------------------------------------------------------------------ build_model
-  async wgBuildInWorker(code, name, seed) {
+  async wgBuildInWorker(code, name, seed, parts = {}) {
     const threeUrl = threeModuleUrl();
     if (!threeUrl) throw new Error('three.js import map not found (studio page only)');
-    const url = new URL('./codemodel_worker.js?v=0.8.6&r=1', import.meta.url);
+    const url = new URL('./codemodel_worker.js?v=0.9.1&r=1', import.meta.url);
     const w = new Worker(url, { type: 'module' });
     try {
       return await new Promise((resolve, reject) => {
         const t = setTimeout(() => reject(new Error('build_model: the code ran longer than 20 s')), 20000);
         w.onmessage = (ev) => { clearTimeout(t); ev.data?.ok ? resolve(ev.data) : reject(new Error(ev.data?.error || 'build failed')); };
         w.onerror = (ev) => { clearTimeout(t); reject(new Error(ev.message || 'worker error')); };
-        w.postMessage({ threeUrl, code, name, seed });
+        w.postMessage({ threeUrl, code, name, seed, parts });
       });
     } finally { w.terminate(); }
   },
 
   /** four views (front / right / back / 3/4 top) of an object on a 1 m grid -> PNG data URL */
-  wgPreviewSheet(obj, title = '') {
+  async wgPreviewSheet(obj, title = '') {
     const THREE = this.THREE, R = this.sceneManager.renderer;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x30353f);
@@ -295,81 +295,118 @@ const WorldGen = {
     const rad = Math.max(0.05, size.length() / 2);
     const g = new THREE.GridHelper(Math.max(2, Math.ceil(Math.max(size.x, size.z) * 1.6)), Math.max(2, Math.ceil(Math.max(size.x, size.z) * 1.6)), 0x7a8494, 0x4a5260);
     g.position.y = box.min.y; scene.add(g);
-    const S = 320, rt = new THREE.WebGLRenderTarget(S, S, { samples: 4 });
+    // 0.9.1 WebGPU: colour space is applied only to the output target, and pixels come back asynchronously, rows top-first
+    const gpu = !!R.isWebGPURenderer;
+    const S = 320, rt = new (gpu ? THREE.RenderTarget : THREE.WebGLRenderTarget)(S, S, { samples: 4 });
     const cam = new THREE.PerspectiveCamera(30, 1, rad / 50, rad * 40);
     const canvas = document.createElement('canvas'); canvas.width = S * 2; canvas.height = S * 2;
     const ctx = canvas.getContext('2d');
     const views = [[0, 8, 'front'], [90, 8, 'right'], [180, 8, 'back'], [40, 32, '3/4']];
-    const prevRT = R.getRenderTarget(), prevSc = R.getScissorTest();
+    const prevRT = R.getRenderTarget(), prevSc = R.getScissorTest(), prevOut = gpu ? R.getOutputRenderTarget() : null;
     R.setScissorTest(false);
-    const px = new Uint8Array(S * S * 4);
-    views.forEach(([az, el, label], i) => {
+    let px = new Uint8Array(S * S * 4);
+    try {
+    for (const [i, [az, el, label]] of views.entries()) {
       const dist = rad / Math.sin(15 * DEG) * 1.05;
       cam.position.set(c.x + Math.sin(az * DEG) * Math.cos(el * DEG) * dist, c.y + Math.sin(el * DEG) * dist, c.z + Math.cos(az * DEG) * Math.cos(el * DEG) * dist);
       cam.lookAt(c);
-      R.setRenderTarget(rt); R.setClearColor(0x30353f, 1); R.clear(true, true, false);
+      if (gpu) { R.setOutputRenderTarget(rt); R.setRenderTarget(null); } else R.setRenderTarget(rt);
+      R.setClearColor(0x30353f, 1);
+      if (!gpu) R.clear(true, true, false);  // WebGPU: render() clears the output target itself (clear() there recurses)
       R.render(scene, cam);
-      R.readRenderTargetPixels(rt, 0, 0, S, S, px);
+      if (gpu) px = await R.readRenderTargetPixelsAsync(rt, 0, 0, S, S); else R.readRenderTargetPixels(rt, 0, 0, S, S, px);
       const img = ctx.createImageData(S, S);
-      for (let y = 0; y < S; y++) img.data.set(px.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
+      for (let y = 0; y < S; y++) img.data.set(px.subarray((gpu ? y : S - 1 - y) * S * 4, (gpu ? y + 1 : S - y) * S * 4), y * S * 4);
       ctx.putImageData(img, (i % 2) * S, Math.floor(i / 2) * S);
       ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect((i % 2) * S, Math.floor(i / 2) * S, 70, 20);
       ctx.fillStyle = '#e8edf5'; ctx.font = '13px sans-serif'; ctx.fillText(label, (i % 2) * S + 6, Math.floor(i / 2) * S + 15);
-    });
-    R.setRenderTarget(prevRT); R.setScissorTest(prevSc);
-    rt.dispose();
-    scene.remove(obj);
+    }
+    } finally {
+      if (gpu) R.setOutputRenderTarget(prevOut);
+      R.setRenderTarget(prevRT); R.setScissorTest(prevSc);
+      rt.dispose();
+      scene.remove(obj);
+    }
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, S * 2 - 22, S * 2, 22);
     ctx.fillStyle = '#ffd166'; ctx.font = '13px sans-serif';
     ctx.fillText(`${title}  ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} m  (grid 1 m)`, 8, S * 2 - 7);
     return canvas.toDataURL('image/png');
   },
 
-  /** 0.8.8 build_model backend "sand3d": Python program -> GLB on the server (rt_vp/sand3d_build.py) */
-  async wgBuildSand3d(op, name) {
-    const r = await api('build_sand3d', { name, code: String(op.code), save: op.save !== false,
-      meta: { category: op.category || '', tags: op.tags || [], prompt: op.prompt || '' } });
-    if (r.status !== 'ok') throw new Error(r.message || 'sand3d build failed');
-    const THREE = this.THREE;
-    const gltf = await new Promise((res, rej) => new THREE.GLTFLoader().load(`/rt_3d_vp/serve_3d?file=${encodeURIComponent(r.file)}`, res, undefined, rej));
-    let triangles = 0;
-    gltf.scene.traverse(o => { if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
-    const size = new THREE.Box3().setFromObject(gltf.scene).getSize(new THREE.Vector3()).toArray().map(v => +v.toFixed(3));
-    const applied = { action: 'build_model', backend: 'sand3d', name, stats: { triangles, size }, file: r.file, ...(r.item ? { asset: r.item.id } : {}) };
-    const previews = { [`model_${name}`.replace(/[^\w-]+/g, '_').slice(0, 60)]: this.wgPreviewSheet(gltf.scene, name) };
-    if (op.place !== false) {
-      const placed = await this.wgPlaceAsset({ file: r.file, id: op.id, name, pos: op.pos, height: op.height, yaw: op.yaw, on: op.on, near_side_from: op.near_side_from,
-                                               label: op.label, prompt: op.prompt, material: op.material, units: 'm' });
-      Object.assign(applied, { id: placed.id, pos: placed.pos, size: placed.size });
-    }
-    return { applied: [applied], previews };
+  /** a model file (path under input/) -> Object3D off the stage, sand3d materials as the stage shows them */
+  async wgLoadModelObject(file) {
+    const THREE = this.THREE, url = `/rt_3d_vp/serve_3d?file=${encodeURIComponent(file)}`;
+    let obj;
+    if (/\.json$/i.test(file)) {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`could not load ${file} (${r.status})`);
+      obj = new THREE.ObjectLoader().parse(jsonSafeMaterials(await r.json()));
+    } else obj = (await new Promise((res, rej) => new THREE.GLTFLoader().load(url, res, undefined, rej))).scene;
+    adoptSand3dMaterials(THREE, obj);
+    return obj;
   },
 
+  /** 0.9.1 kit.part('<library id>') in kit code: load those models here (the worker has no network) -> {id: JSON} */
+  async wgKitParts(code) {
+    const ids = [...new Set([...code.matchAll(/\bkit\.part\(\s*(['"`])([^'"`]+)\1/g)].map(m => m[2]))];
+    const parts = {};
+    for (const id of ids) {
+      // a bare name = a build_model model: its library id, slugged like asset_library._slug
+      const want = id.includes(':') ? id : `code:${id.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'model'}`;
+      const r = await this.wgResolve(want, 'model', { asset: want });
+      if (r.item?.id !== want) throw new Error(`kit.part: no library model '${want}' (build it first, or rt_library to find an id)`);
+      const json = (await this.wgLoadModelObject(r.item.file)).toJSON();
+      // the worker cannot decode images: parts come without texture maps
+      delete json.images; delete json.textures;
+      for (const m of json.materials || []) for (const k of Object.keys(m)) if (/map$/i.test(k)) delete m[k];
+      parts[id] = jsonSafeMaterials(json);
+    }
+    return parts;
+  },
+
+  /**
+   * build_model, both backends (0.9.1: one path). kit: JavaScript in a worker -> Object3D JSON; sand3d (0.8.8): a Python
+   * program run on the server -> GLB in generated/. Then the same steps: four-view preview, the library (save_model:
+   * name check, .prev/ backup, preview, size), placing.
+   */
   async wgBuildModel(op) {
     const name = String(op.name || 'Model');
     if (!op.code) throw new Error('build_model needs `code` (kit / THREE code returning an Object3D, or a sand3d program with backend "sand3d")');
-    if (op.backend === 'sand3d') return this.wgBuildSand3d(op, name);
-    const built = await this.wgBuildInWorker(String(op.code), name, num(op.seed, 1));
-    const THREE = this.THREE;
-    const obj = new THREE.ObjectLoader().parse(jsonSafeMaterials(built.json));  // also what save_model writes below
-    const preview = this.wgPreviewSheet(obj, name);
-    const applied = { action: 'build_model', name, stats: built.stats };
+    const THREE = this.THREE, code = String(op.code), sand3d = op.backend === 'sand3d';
+    const save = op.save !== false, place = op.place !== false, replace = op.replace === true;
+    let obj, stats, model = null, file = null;
+    if (sand3d) {
+      const r = await api('build_sand3d', { name, code, save, replace });  // with save, a name clash fails before the run
+      if (r.status !== 'ok') throw new Error(r.message || 'sand3d build failed');
+      file = r.file;
+      obj = await this.wgLoadModelObject(file);
+      stats = modelStats(THREE, obj);
+    } else {
+      const built = await this.wgBuildInWorker(code, name, num(op.seed, 1), await this.wgKitParts(code));
+      model = built.json; stats = built.stats;
+      obj = new THREE.ObjectLoader().parse(jsonSafeMaterials(model));  // also what save_model writes below
+    }
+    const preview = await this.wgPreviewSheet(obj, name);
+    const applied = { action: 'build_model', backend: sand3d ? 'sand3d' : 'kit', name, stats };
     const previews = { [`model_${name}`.replace(/[^\w-]+/g, '_').slice(0, 60)]: preview };
-    let file = null;
-    if (op.save !== false) {
-      const s = await api('save_model', { name, model: built.json, source: String(op.code),
-        meta: { category: op.category || '', tags: op.tags || [], dims_m: built.stats.size, triangles: built.stats.triangles, prompt: op.prompt || '' },
-        preview });
+    if (sand3d && !/\bunits\s*\(/.test(code) && Math.max(...stats.size) > 100) {
+      applied.warning = `${stats.size.join(' x ')} m: sand3d programs are in metres here; one written in millimetres (like sand3d's examples) needs s3d.units("mm") first`;
+    }
+    if (save) {
+      const s = await api('save_model', { name, ...(sand3d ? { glb_file: file } : { model }), source: code, replace, preview,
+        meta: { category: op.category || '', tags: op.tags || [], dims_m: stats.size, triangles: stats.triangles, prompt: op.prompt || '' } });
       if (s.status !== 'ok') throw new Error(s.message || 'saving the model failed');
-      file = s.item.file; applied.asset = s.item.id; applied.file = file;
-    } else if (op.place !== false) {
+      file = s.item.file; applied.asset = s.item.id;
+      if (s.replaced) applied.replaced = { backend: s.replaced, backup: file.replace(/[^/]+$/, '.prev/') };
+    } else if (!sand3d && place) {
       // save: false keeps the model out of the shared library, but the stage still loads it from a file: write it to the
       // generated folder (saved with the project, like terrain / scatter results). Without this it was never placed.
-      const s = await api('save_generated', { name, data: built.json });
+      const s = await api('save_generated', { name, data: model });
       if (s.status !== 'ok') throw new Error(s.message || 'saving the model failed');
-      file = s.file; applied.file = file;
+      file = s.file;
     }
-    if (op.place !== false && file) {
+    if (file) applied.file = file;
+    if (place && file) {
       const placed = await this.wgPlaceAsset({ file, id: op.id, name, pos: op.pos, height: op.height, yaw: op.yaw, on: op.on, near_side_from: op.near_side_from,
                                                label: op.label, prompt: op.prompt, material: op.material, units: 'm' });
       Object.assign(applied, { id: placed.id, pos: placed.pos, size: placed.size });

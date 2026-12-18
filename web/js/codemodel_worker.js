@@ -2,19 +2,28 @@
  * state, a time limit (the page terminates the worker), network APIs removed before the code runs. ComfyUI imports
  * every web/js/*.js into its own page, so nothing happens unless this file really is a worker.
  *
- * message in : {threeUrl, code, name, seed}
+ * message in : {threeUrl, code, name, seed, parts: {library id: Object3D JSON} for kit.part (0.9.1, loaded by the page)}
  * message out: {ok, json (Object3D.toJSON of the ground-centred model), stats} | {ok: false, error}
  */
 const IS_WORKER = typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope;
 
 if (IS_WORKER) {
   self.onmessage = async (ev) => {
-    const { threeUrl, code, name, seed } = ev.data || {};
+    const { threeUrl, code, name, seed, parts } = ev.data || {};
     try {
       const THREE = await import(threeUrl);
       try { THREE.ColorManagement.enabled = false; } catch (e) { /* the stage stores colours unconverted */ }
-      const { makeKit, groundCenter, modelStats, mulberry32, flattenByMaterial } = await import('./codemodel_kit.js');
+      const { makeKit, groundCenter, modelStats, mulberry32, flattenByMaterial } = await import('./codemodel_kit.js?v=0.9.1&r=1');
       const kit = makeKit(THREE);
+      // 0.9.1 a library model (kit or sand3d build, or any library model) as a part: a fresh copy each call
+      const loaded = new Map();
+      kit.part = (id) => {
+        if (!loaded.has(id)) {
+          if (!parts || !parts[id]) throw new Error(`kit.part('${id}'): not loaded; write the id as a quoted literal, e.g. kit.part('code:gear')`);
+          loaded.set(id, new THREE.ObjectLoader().parse(parts[id]));
+        }
+        return loaded.get(id).clone();
+      };
       // deterministic Math.random inside the build; no network from the model code
       Math.random = mulberry32(Number(seed) || 1);
       for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches']) {

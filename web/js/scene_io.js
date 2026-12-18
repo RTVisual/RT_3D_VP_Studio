@@ -1,7 +1,7 @@
 /* RT 3D VP Studio v0.5.8.8 */
 import { createFrameEncoder } from './frame_encoder.js?v=0.9.1&r=1';
 import { cleanControlChannels, mergeObjectCameras } from './scene_codec.js?v=0.9.1&r=1';
-import { normalizeQuality, mergeQuality, qualitySignature, renderBeautyQuality, buildSkyEnvironment } from './render_quality.js?v=0.8.9&r=5';
+import { normalizeQuality, mergeQuality, qualitySignature, renderBeautyQuality, buildSkyEnvironment } from './render_quality.js?v=0.9.1&r=1';
 
 class SceneIOModule {
   _sanitizeControlPacketForExport(cc, portName = null, shotStart = undefined, shotEnd = undefined) {
@@ -2350,7 +2350,7 @@ class SceneIOModule {
 
     const sceneExport = {
       schema: 'rt-scene/1',
-      plugin_version: '0.9.0',
+      plugin_version: '0.9.1',
       meta: {
         start: this.engine.startFrame || 0,
         end: this.engine.totalFrames,
@@ -3375,7 +3375,7 @@ class SceneIOModule {
             let look = null;
             const modPosts = modeKey === "shader" ? (this.sceneModules?.posts || []) : [];
             if ((gpuQ || modPosts.length) && modeKey === "shader") {
-              if (!this._gpuLook) { const { GpuLook } = await import('./webgpu_look.js?v=0.8.7&r=8'); this._gpuLook = new GpuLook(THREE, R); }
+              if (!this._gpuLook) { const { GpuLook } = await import('./webgpu_look.js?v=0.9.1&r=1'); this._gpuLook = new GpuLook(THREE, R); }
               look = this._gpuLook;
               await look.ensure(gpuQ, this.sceneManager.scene, camMesh, modPosts);
               if (qualityInfo) { qualityInfo.frames += 1; if (look.skipped.length) qualityInfo.webgpu_skipped = look.skipped; }
@@ -3387,8 +3387,14 @@ class SceneIOModule {
             if (outRT.width !== rW || outRT.height !== rH) outRT.setSize(rW, rH);
             R.setOutputRenderTarget(outRT);
             R.setRenderTarget(null);
-            try { if (look) look.render(); else R.render(this.sceneManager.scene, camMesh); }
-            finally { R.setOutputRenderTarget(null); }
+            // 0.9.1 quality.warmup: the same frame rendered first (stage clock held, frameId advanced) so temporal nodes settle
+            const warm = modeKey === "shader" ? (gpuQ?.warmup || 0) : 0;
+            try {
+              for (let i = 0; i <= warm; i++) {
+                if (i) THREE.__rtFrames = (THREE.__rtFrames || 0) + 1;
+                if (look) look.render(); else R.render(this.sceneManager.scene, camMesh);
+              }
+            } finally { R.setOutputRenderTarget(null); }
             const px = await R.readRenderTargetPixelsAsync(outRT, 0, 0, rW, rH);  // sRGB bytes, rows top-first
             if (isDataPass) { this.sceneManager.scene.background = savedSceneBg; this.sceneManager.scene.backgroundNode = savedSceneBgNode; }
             R.outputColorSpace = savedOCS; R.toneMapping = savedTM;

@@ -9,6 +9,7 @@ One shared library for every project: <ComfyUI>/input/3d_assets/library/rtvp/
     kenney/<pack>/<model>.glb      (+ _pack/preview.png)
     quaternius/<pack>/<model>.(glb|fbx)
     codemodels/<slug>/model.json   (THREE.ObjectLoader JSON written by the editor's build_model op) + source.js + meta.json
+                     or model.glb + source.py (backend sand3d); preview.png; .prev/ = the version it replaced (0.9.1)
                    /model.glb    (0.8.8 build_model backend sand3d) + source.py + meta.json
     threejs/ sand3d/ glsl-studies/ (0.8.8) files of three GitHub repositories at a pinned commit, by repository path
                                    (data/github_catalog.json, tools/build_github_catalog.py)
@@ -850,35 +851,73 @@ def _slug(s):
     return s[:60] or "model"
 
 
-def save_codemodel(input_dir, name, model_json, source="", meta=None, preview_png=None):
-    """build_model result -> library/codemodels/<slug>/ (model.json for THREE.ObjectLoader, source.js, meta.json)"""
+CODEMODEL_FILES = ("model.json", "model.glb", "source.js", "source.py", "meta.json", "preview.png")
+
+
+def codemodel_slot(input_dir, name, backend, replace=False):
+    """0.9.1 codemodels/<slug>/ for a build_model result -> (folder, backend of the model there now or None).
+
+    Rebuilding a model under its name with the same backend replaces it (that is how a model gets fixed, and objects
+    placed from it keep their file). A model of the other backend is replaced only with `replace`: its file goes away,
+    so objects placed from it lose their model."""
+    d = os.path.join(library_root(input_dir), "codemodels", _slug(name))
+    old = "sand3d" if os.path.isfile(os.path.join(d, "model.glb")) else "kit" if os.path.isfile(os.path.join(d, "model.json")) else None
+    if old and old != backend and not replace:
+        raise ValueError(f'the library already has a {old} model named "{name}" (codemodels/{_slug(name)}): pass replace:true to '
+                         f'replace it with this {backend} model (objects placed from it lose their model), or use another name')
+    return d, old
+
+
+def save_codemodel(input_dir, name, model_json=None, source="", meta=None, preview_png=None, glb_file=None, replace=False):
+    """build_model result -> library/codemodels/<slug>/: model.json (kit: THREE.ObjectLoader JSON) or model.glb (sand3d:
+    `glb_file`, the build under input/3d_assets/generated/, moved here), source.js / source.py, meta.json, preview.png.
+    0.9.1: the files it replaces move to .prev/ (one generation back). -> (library item, backend replaced or None)"""
     import base64
+    backend = "sand3d" if glb_file else "kit"
+    src = None
+    if glb_file:  # a path from the page: only a GLB build_model wrote to generated/
+        gen = os.path.realpath(os.path.join(input_dir, "3d_assets", "generated"))
+        src = os.path.realpath(os.path.join(input_dir, str(glb_file)))
+        if os.path.dirname(src) != gen or not src.endswith(".glb") or not os.path.isfile(src):
+            raise ValueError(f"glb_file must be a GLB build_model wrote to 3d_assets/generated/: {glb_file}")
+    elif not isinstance(model_json, dict):
+        raise ValueError("model (Object3D JSON) or glb_file required")
+    d, old = codemodel_slot(input_dir, name, backend, replace)
     root = library_root(input_dir)
-    slug = _slug(name)
-    d = os.path.join(root, "codemodels", slug)
+    if old:
+        prev = os.path.join(d, ".prev")
+        shutil.rmtree(prev, ignore_errors=True)
+        os.makedirs(prev)
+        for fn in CODEMODEL_FILES:
+            if os.path.isfile(os.path.join(d, fn)):
+                os.replace(os.path.join(d, fn), os.path.join(prev, fn))
     os.makedirs(d, exist_ok=True)
-    for stale in ("model.glb", "source.py"):  # 0.8.8: same name = replace, also a sand3d build (sand3d_build.py)
-        if os.path.isfile(os.path.join(d, stale)):
-            os.remove(os.path.join(d, stale))
-    with open(os.path.join(d, "model.json"), "w", encoding="utf-8") as f:
-        json.dump(model_json, f, separators=(",", ":"))
-    with open(os.path.join(d, "source.js"), "w", encoding="utf-8") as f:
+    model = os.path.join(d, "model.glb" if glb_file else "model.json")
+    if glb_file:
+        shutil.move(src, model)
+    else:
+        with open(model, "w", encoding="utf-8") as f:
+            json.dump(model_json, f, separators=(",", ":"))
+    with open(os.path.join(d, "source.py" if glb_file else "source.js"), "w", encoding="utf-8") as f:
         f.write(source or "")
-    meta = dict(meta or {})
+    meta = {**(meta or {}), "backend": backend}
     with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
-    prev = None
+    prev_png = None
     if isinstance(preview_png, str) and preview_png.startswith("data:image"):
-        prev = os.path.join(d, "preview.png")
-        with open(prev, "wb") as f:
+        prev_png = os.path.join(d, "preview.png")
+        with open(prev_png, "wb") as f:
             f.write(base64.b64decode(preview_png.split(",", 1)[1]))
-    it = _item(input_dir, id=f"code:{slug}", kind="model", source="code", name=name, file=_rel(input_dir, os.path.join(d, "model.json")),
+    by = "RT 3D VP build_model" + (" (sand3d)" if glb_file else "")
+    it = _item(input_dir, id=f"code:{_slug(name)}", kind="model", source="code", name=name, file=_rel(input_dir, model),
                tags=list(meta.get("tags") or []) + _tokens(name), category=meta.get("category", ""), license="own work",
-               author="RT 3D VP build_model", dims_m=meta.get("dims_m"), preview=_rel(input_dir, prev) if prev else None)
-    _log_license(root, {"id": it["id"], "file": it["file"], "title": name, "author": "built in RT 3D VP Studio (build_model)",
-                        "source": "own work", "license": "own work", "date": time.strftime("%Y-%m-%d")})
+               author=by, dims_m=meta.get("dims_m"), preview=_rel(input_dir, prev_png) if prev_png else None,
+               extra={"backend": backend})
+    _log_license(root, {"id": it["id"], "file": it["file"], "title": name, "author": f"built in RT 3D VP Studio ({by})",
+                        "source": "own work", "license": "own work", "date": time.strftime("%Y-%m-%d"),
+                        **({"notes": "made with sand3d (Apache-2.0)"} if glb_file else {})})
     _put_item(root, it)
-    return it
+    return it, old
 
 
 # vehicles are scaled by length (stylized packs have toy-like proportions; height alone makes a car 2.8 m long)
@@ -979,25 +1018,30 @@ def routes(host):
         return web.json_response({"status": "ok", "root": library_root(host.input_dir()), "count": len(items), "items": items})
 
     async def api_save_model(request):
+        """build_model result -> library: {name, model (kit JSON) | glb_file (sand3d build), source, meta, preview, replace}
+        -> {item, replaced: the backend of the model it replaced (its files are in .prev/) or null}"""
         d = await _body(request)
         try:
-            if not isinstance(d.get("model"), dict):
-                raise ValueError("model (Object3D JSON) required")
-            it = await run(save_codemodel, host.input_dir(), d.get("name") or "model", d["model"], source=d.get("source") or "",
-                           meta=d.get("meta") or {}, preview_png=d.get("preview"))
-            return web.json_response({"status": "ok", "item": it})
+            it, old = await run(save_codemodel, host.input_dir(), d.get("name") or "model", d.get("model"), source=d.get("source") or "",
+                                meta=d.get("meta") or {}, preview_png=d.get("preview"), glb_file=d.get("glb_file"),
+                                replace=d.get("replace") is True)
+            return web.json_response({"status": "ok", "item": it, "replaced": old})
         except Exception as e:
             return _err(e)
 
     async def api_build_sand3d(request):
-        """0.8.8 build_model backend "sand3d": {name, code (Python), save, meta} -> {file, item}"""
+        """0.8.8 build_model backend "sand3d": {name, code (Python), save, replace} -> {file: the GLB in generated/}.
+        0.9.1: the page previews it, then save_model moves it into the library; with save the name is checked first,
+        so a clash does not wait for the program."""
         from . import sand3d_build
         d = await _body(request)
         try:
             if not str(d.get("code") or "").strip():
                 raise ValueError("code (sand3d Python program) required")
-            res = await run(sand3d_build.build, host.input_dir(), d.get("name") or "model", str(d["code"]),
-                            save=d.get("save") is not False, meta=d.get("meta") or {})
+            name = d.get("name") or "model"
+            if d.get("save") is not False:
+                codemodel_slot(host.input_dir(), name, "sand3d", d.get("replace") is True)
+            res = await run(sand3d_build.build, host.input_dir(), name, str(d["code"]))
             return web.json_response({"status": "ok", **res})
         except Exception as e:
             return _err(e)

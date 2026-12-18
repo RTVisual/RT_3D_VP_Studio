@@ -195,7 +195,7 @@
 ### `configure_shots_out` / `set_shots_out`
 - 单组写法：`{"action":"configure_shots_out","camera":"CamA","frame":0,"passes":["shader","depth"],"high_quality":true}`
 - 多组写法：`{"action":"configure_shots_out","shots_out_node_id":"30","target_model":"wan_camera_native","groups":[{"camera":"CamA","frame":0,"passes":["shader","color"],"output":true},{"camera":"CamB","passes":["depth"]}]}`
-- **真实感（0.8.5）**：quality 对象还可带 `ao`（`true` 或 `{radius 米, intensity, falloff, samples}`，N8AO 环境光遮蔽）、`soft_shadows`（`true` 或 `{softness 0–1, samples}`，每个采样挪动投影光源，平均出真实半影，会增加采样数）、`smaa: true`。路径追踪时不加 AO 和柔和阴影。都只改 shader 通道。
+- **真实感（0.8.5）**：quality 对象还可带 `ao`（`true` 或 `{radius 米, intensity, falloff, samples}`，N8AO 环境光遮蔽）、`soft_shadows`（`true` 或 `{softness 0–1, samples}`，每个采样挪动投影光源，平均出真实半影，会增加采样数）、`smaa: true`。路径追踪时不加 AO 和柔和阴影。都只改 shader 通道。WebGPU 项目还可带 `warmup`（0–64，0.9.1）：每帧先把同一帧多渲染这么多次（时间不动），TRAA、时域反射这类跨帧累积的效果收敛后再出图；场景模块用了这类效果时设 16–32。WebGPU 的 `post.bloom` 从 0.9.1 起作用在曝光之后（阈值按曝光后的亮度算，和 three.js 示例一致）。
 - **LUT（0.8.5）**：quality 对象可带 `lut`：`portra400`、`portra160`、`velvia50`、`velvia100`、`kodachrome25`、`kodachrome64`、`vision3_250d`、`vision3_500t`、`kodak2383`、`kodak2393`、`fuji3513`、`fuji3510`、`cinestill800t`、`teal_orange`、`dark_moody`、`warm_vintage`、`bleach_bypass`、`pastel_film`、`black_white`（名字不区分大小写和空格，如 `"Kodak 2383"`）。电影负片和印片类（Vision3、2383/2393、3513/3510、CineStill）吃场景线性光的 Log，代替 `color.mode` 的色调映射；其余在 sRGB 显示空间、色调映射之后套用。`color.mode: "neutral"` 就是 Khronos PBR Neutral。例：`{"ssaa":2,"color":{"mode":"neutral","exposure":"auto"},"lut":"kodak2383"}`。
 - **成片设置（每个镜头一套）**：`quality` 写预设名 `draft|high|cinema|film|pathtrace`，或 quality 对象（和 `rt_render_shot` 相同）。单组写法 `{"action":"configure_shots_out","camera":"CamA","quality":"film"}` 设到这个镜头；多组写法里写在 `groups[i].quality`，顶层 `quality` 是没有自己设置的组的默认值。例：`{"action":"configure_shots_out","groups":[{"camera":"CamA","passes":["shader"],"quality":"film","output":true},{"camera":"CamB","passes":["shader"],"quality":{"pathtrace":{"samples":128},"color":{"mode":"agx","exposure":"auto"}}}]}`。带路径追踪的请求自动改用后台无头 Chrome（独显）渲染。
 - **物体层 mask（0.7.4）**：pass 写 `{"pass":"object mask","layer":"<Scene Layer 的 id 或名字>","tolerance":6}`；该行下方出现 `layer`（右侧 MASK 端口）和 `tolerance`。`layer` 留空 = 所有物体。舞台渲染无损的语义 `mask` 通道（每个 Scene Layer 整层含子层级一种纯色），再按所选图层的颜色取 mask；同一物体在多个图层时归第一个图层；超过 8 个图层时颜色会循环重复；pass 行自己的 image 端口输出同一 mask 的 RGB 预览。例：`{"action":"configure_shots_out","groups":[{"camera":"CamA","passes":["shader",{"pass":"object mask","layer":"Hero","tolerance":6}],"output":true}]}`
@@ -288,8 +288,9 @@ kit.box(w, h, d, {bevel, mat, color})     kit.cyl(rTop, rBottom, h, {seg, open})
 kit.torus(R, r, {arc})                    kit.plane(w, d)        kit.lathe([[r, y], ...])           kit.extrude([[x, y], ...], depth, {bevel, holes})
 kit.tube([[x, y, z], ...], r)             kit.wheel(radius, width, {tire, rim, spokes})             kit.rock(size, {seed})   kit.tree({height, kind, seed})
 kit.array(obj, n, [dx, dy, dz])           kit.mirrorX(obj)       kit.mat(preset, color)             kit.rand(seed)
+kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件，比如 sand3d 做的齿轮；按文件原尺寸，不带贴图
 ```
-`mat` 用材质预设名（`car_paint`、`chrome`、`rubber`、`clear_glass`、`glass`、`plastic`、`wood`、`fabric`、`ceramic`、`brushed_metal`、`painted_metal`、`emissive` ...）。
+`mat` 用材质预设名（`car_paint`、`chrome`、`rubber`、`clear_glass`、`glass`、`plastic`、`wood`、`fabric`、`ceramic`、`brushed_metal`、`painted_metal`、`emissive` ...），0.9.1 起 sand3d 的材质名也能用（见下面“两个后端的统一规则”）。
 例（马克杯）：
 ```json
 {"action":"build_model","name":"Coffee Mug","category":"cup","label":"cup","pos":[0,null,2],
@@ -297,14 +298,22 @@ kit.array(obj, n, [dx, dy, dz])           kit.mirrorX(obj)       kit.mat(preset,
 ```
 - 返回 `stats`（三角面数、尺寸）和一张**四视图预览**（正 / 右 / 背 / 3/4 俯视，1 米网格）。**一定要看图**：比例、朝向（车头朝 +Z）、零件有没有飞出去，不对就改代码重跑（同名覆盖）。
 - 做好的模型存进库（`codemodels/<名字>/`：model.json、source.js、预览图），以后 `place_asset` 能直接找到（`asset:"code:<名字>"`）。
+  同名重做就是替换（这是改模型的正常做法），被替换的那版留在 `codemodels/<名字>/.prev/`，结果里有 `replaced`。
 - 车辆写法提示：车身 `kit.box(…,{bevel:0.08, mat:'car_paint'})` + 车窗 `clear_glass` + 4 个 `kit.wheel`（轮子绕 X 轴，车沿 Z 方向）。
-- **sand3d 后端（0.8.8，`"backend":"sand3d"`）**：`code` 写成 sand3d 的 Python 程序（https://github.com/Sandflow-ai/sand3d，Apache-2.0），在服务端用它自己的 Python 跑（默认 `~/.local/share/rtvp/sand3d-venv`，或环境变量 `RTVP_SAND3D_PYTHON`；没装时报错里给出安装命令），最多 180 秒。
-  适合 kit 做不好的：布尔挖孔、倒圆角、放样 / 扫掠、齿轮螺纹、可动关节，以及草、苔藓、树、水、岩石这类自然形态。规则：`s3d` 已导入；定义 `build()` 返回根零件或装配；默认单位**毫米**，导出时换成米；程序里 Z 朝上，到舞台上是 Y 朝上。
+- **sand3d 后端（0.8.8，`"backend":"sand3d"`）**：`code` 写成 sand3d 的 Python 程序（https://github.com/Sandflow-ai/sand3d，Apache-2.0），在服务端用它自己的 Python 跑（默认 `~/.local/share/rtvp/sand3d-venv`，或环境变量 `RTVP_SAND3D_PYTHON`；没装时报错里给出安装命令，`rt_doctor` 的“建模”一组也会显示），最多 180 秒。
+  适合 kit 做不好的：布尔挖孔、倒圆角、放样 / 扫掠、齿轮螺纹、可动关节，以及草、苔藓、树、水、岩石这类自然形态。规则：`s3d` 已导入；定义 `build()` 返回根零件或装配。
   ```json
   {"action":"build_model","backend":"sand3d","name":"Side Table","pos":[2,null,0],
-   "code":"def build():\n    top = s3d.extrude('top', s3d.rect(900, 600, r=40), 30)\n    s3d.fillet(top, 4, edges='top')\n    legs = s3d.at(s3d.cylinder('leg', 40, 720), on=s3d.grid(2, 2, 780, 480))\n    return s3d.assembly('side_table', s3d.at(top, z=720), legs)\n"}
+   "code":"def build():\n    top = s3d.extrude('top', s3d.rect(0.9, 0.6, r=0.04), 0.03)\n    s3d.fillet(top, 0.004, edges='top')\n    legs = s3d.at(s3d.cylinder('leg', 0.04, 0.72), on=s3d.grid(2, 2, 0.78, 0.48))\n    s3d.material([top, legs], 'walnut')\n    return s3d.assembly('side_table', s3d.at(top, z=0.72), legs)\n"}
   ```
-  一样返回四视图预览（看比例），存成 `codemodels/<名字>/model.glb` + `source.py`（同名覆盖，不管上次用哪个后端）。写之前先 `rt_library` 搜 `kind:"program"` 拉 `sand3d:api`（全部动词签名）和相近的示例程序照着改。程序报错时返回 Python 的报错原文。
+  写之前先 `rt_library` 搜 `kind:"program"` 拉 `sand3d:api`（全部动词签名）和相近的示例程序照着改。程序报错时返回 Python 的报错原文。
+- **两个后端的统一规则（0.9.1）**：
+  - 单位：都是**米**。sand3d 自己的示例是毫米写的，照抄时在程序第一行加 `s3d.units("mm")`；没写 `units` 而结果大于 100 米时，返回里有 `warning` 提醒。
+  - 坐标轴：进舞台后都是 Y 朝上、正面朝 +Z。kit 代码里就是这样；sand3d 程序里是它自己的 Z 朝上、正面朝 -Y（它所有动词都沿 Z 建），导出时自动换成舞台的方向：sand3d 的 (x, y, z) 到舞台是 (x, z, -y)。
+  - 材质：一套名字。舞台预设（`car_paint`、`clear_glass`、`wood`、`brushed_metal`、`emissive`、`reflective_floor` ...）在 sand3d 程序里也能用；sand3d 的名字（`oak`、`walnut`、`steel`、`brass`、`copper`、`glossy_plastic`、`marble`、`bark`、`leaf`、`moss`、`grass`、`soil`、`snow` ...）在 `kit.mat` 和 `set_material` 里也能用。同一个名字在两个后端看起来一样（舞台按自己的预设显示；两边都有的名字以舞台预设为准，比如 `glass` 是半透明，要全透明用 `clear_glass`）。程序里自己给的颜色、粗糙度等保留。
+  - 选哪个：简单道具、车辆简模、要快 → kit；布尔、圆角、放样、螺纹、关节、草木苔藓 → sand3d；两样都要 → 先用 sand3d 做零件存进库，再在 kit 里 `kit.part('code:<名字>')` 拼起来。kit 失败不会自动改用 sand3d，反过来也一样。
+  - 同名：同一后端重做是替换；库里同名模型是另一个后端做的，默认跳过并说明原因，要换掉传 `replace:true`（从旧模型摆出来的物体会丢模型）。
+  - 两个后端结果一样：都返回四视图预览、`stats`（面数、尺寸），库里都有预览图、尺寸和 `backend`，摆放规则相同。
 
 ### 14.3 场景生成（同一个 `id` 重跑 = 替换）
 - 地形：`{"action":"generate_terrain","id":"land","style":"valley","size":[140,140],"height":9,"seed":3,"river":true}`。
@@ -338,7 +347,7 @@ kit.array(obj, n, [dx, dy, dz])           kit.mirrorX(obj)       kit.mat(preset,
 
 <!-- BEGIN GENERATED: ops.schema.json (tools/gen_agent_reference.py) -->
 
-## 附录 A：全部指令参数速查（自动生成，schema 0.8.6）
+## 附录 A：全部指令参数速查（自动生成，schema 0.9.1）
 
 | 指令 | 别名 | 作用域 | 说明 |
 |---|---|---|---|
@@ -362,7 +371,7 @@ kit.array(obj, n, [dx, dy, dz])           kit.mirrorX(obj)       kit.mat(preset,
 | `set_shot_motion` | — | stage | Camera motion for a shot without a ComfyUI Camera Control node (0.8.2): the same motion scripts, embedded as port studio_motion; renders the same in both hosts. motion none removes it. |
 | `set_material` | — | stage | Material preset / values for objects (0.8.2): ids or match (part of id / name). Beauty pass only; colour stays the object's color. |
 | `place_asset` | — | stage | 0.8.6 Place a model from the shared asset library (input/3d_assets/library/rtvp): local first, then Poly Haven (realistic) / Kenney / Quaternius (stylized), CC0, downloaded on demand. Real size (Poly Haven / code models as authored, others by category or height), stands on the ground (or `on` an object), labelled into a Scene Layer (mask class). No good match -> skipped with the closest names: build it with build_model. |
-| `build_model` | — | stage | 0.8.6 Build an object from code when the library has nothing fitting (a cup, a truck, a kiosk ...). `code` is JavaScript run in an isolated worker with THREE and the parts kit (codemodel_kit.js): return a THREE.Object3D (kit.group with kit.box / cyl / lathe / extrude / tube / wheel / rock / tree ...; metres, Y up). The result is ground-centred, saved to the library (codemodels/<name>, reusable by place_asset) and placed; a 4-view preview sheet with a 1 m grid comes back as an image — check proportions and fix the code if needed. 0.8.8 backend "sand3d": `code` is a Python program for sand3d (s3d pre-imported; define build() returning the root part / assembly; millimetres by default, exported in metres, Z up in the program = Y up on the stage): booleans, fillets, holes, lofts, sweeps, joints and nature forms (grass, moss, trees, water, rock) in few lines; runs on the server with its own Python (RTVP_SAND3D_PYTHON or ~/.local/share/rtvp/sand3d-venv), up to 180 s; saved as codemodels/<name>/model.glb. |
+| `build_model` | — | stage | 0.8.6 Build an object from code when the library has nothing fitting (a cup, a truck, a kiosk ...). `code` is JavaScript run in an isolated worker with THREE and the parts kit (codemodel_kit.js): return a THREE.Object3D (kit.group with kit.box / cyl / lathe / extrude / tube / wheel / rock / tree ...; metres, Y up). The result is ground-centred, saved to the library (codemodels/<name>, reusable by place_asset) and placed; a 4-view preview sheet with a 1 m grid comes back as an image — check proportions and fix the code if needed. 0.8.8 backend "sand3d": `code` is a Python program for sand3d (s3d pre-imported; define build() returning the root part / assembly; metres like the kit since 0.9.1 (s3d.units("mm") first for a program written in millimetres, as sand3d's examples are), Z up and front -Y in the program = Y up and front +Z on the stage): booleans, fillets, holes, lofts, sweeps, joints and nature forms (grass, moss, trees, water, rock) in few lines; runs on the server with its own Python (RTVP_SAND3D_PYTHON or ~/.local/share/rtvp/sand3d-venv), up to 180 s; saved as codemodels/<name>/model.glb. 0.9.1: both backends use the same material names (the presets plus sand3d's: oak, brass, marble, moss ...; same name = same look), the same preview / library / placing; kit.part('code:<name>') puts a library model (e.g. a sand3d build) into kit code; rebuilding a name replaces it (old files in codemodels/<name>/.prev/, `replaced` in the result), a name the other backend built needs replace:true. |
 | `generate_terrain` | — | stage | 0.8.6 Seeded terrain (ground): hills|mountains|valley|plains|dunes|canyon, optional river with a water surface, flat action area around flat.center (y = 0 there), slope / height colouring, library texture (triplanar). Same id = replace. |
 | `scatter` | — | stage | 0.8.6 Scatter many copies (instanced, one object) over the ground: kind rock|boulder|tree|pine|bush (procedural, no download) or a library model (query / asset). Seeded; keeps off steep slopes, water, `avoid` objects and keep_clear; min spacing. |
 | `generate_room` | — | stage | 0.8.6 A room: floor (library texture), walls with a door opening and window openings (+ glass), optional ceiling; separate objects with labels floor / wall / window / ceiling. |
@@ -707,6 +716,7 @@ kit.array(obj, n, [dx, dy, dz])           kit.mirrorX(obj)       kit.mat(preset,
 | `near_side_from` | array |  |  |
 | `place` | boolean |  | default true |
 | `save` | boolean |  | default true |
+| `replace` | boolean |  | 0.9.1 replace a library model of the same name built by the other backend (objects placed from it lose their model) |
 
 ### `generate_terrain`
 | 参数 | 类型 | 默认 | 说明 |

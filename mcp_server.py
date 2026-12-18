@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RT 3D VP Studio (v0.9.0) - Standard MCP (Model Context Protocol) Server (stdio JSON-RPC 2.0)
+RT 3D VP Studio (v0.9.1) - Standard MCP (Model Context Protocol) Server (stdio JSON-RPC 2.0)
 Zero external dependencies required (runs with standard Python 3).
 Register in Claude Code via:
   claude mcp add rt-3d-vp -- python3 /path/to/ComfyUI/custom_nodes/RT_3D_VP_Studio/mcp_server.py
@@ -411,7 +411,7 @@ TOOLS = [
                     "'bleach_bypass'|'pastel_film'|'black_white' (film/print stocks take scene-linear light as log and replace the tone map) "
                     "or 'file:<path under ComfyUI/input/3d_assets>' for the user's own .cube / .3dl (0.8.7; sRGB in and out, after the tone map), "
                     "ao:true|{radius,intensity,falloff,samples} (N8AO ambient occlusion; GTAO on WebGPU projects), soft_shadows:true|{softness 0-1, samples} "
-                    "(accumulated soft shadows: shadow-casting lights jittered per sample), smaa:true (0.8.5; raster only), "
+                    "(accumulated soft shadows: shadow-casting lights jittered per sample), smaa:true (0.8.5; raster only), warmup:0-64 (0.9.1, WebGPU: renders of the same frame first so temporal effects such as TRAA settle), "
                     "pathtrace:{samples, bounces, denoise}}. `color` renders in linear light and tone-maps (neutral stays "
                     "closest to the editor's look). `pathtrace` (or preset 'pathtrace') path-traces the beauty pass: global "
                     "illumination and soft shadows, ~1-1.5 s per 960x540 frame at 256 samples on an RTX 4090; lines and "
@@ -576,7 +576,7 @@ def handle_request(msg):
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "rt-3d-vp-studio", "version": "0.9.0"},
+                "serverInfo": {"name": "rt-3d-vp-studio", "version": "0.9.1"},
             },
         }
     if method == "notifications/initialized":

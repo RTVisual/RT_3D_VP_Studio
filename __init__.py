@@ -1,6 +1,6 @@
-__version__ = "0.9.0"
+__version__ = "0.9.1"
 """
-RT 3D VP Studio (v0.9.0)
+RT 3D VP Studio (v0.9.1)
 Real-Time 3D Virtual Production, Stage Blocking & Camera Directing Suite for ComfyUI.
 Design Philosophy: ComfyUI Native Controls UI, single-node multi-camera, selective scene/shot output, multi-node group muting, and chaining on demand.
 Nodes:

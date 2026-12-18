@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rt_3d_vp_studio"
 description = "RT 3D VP Studio — Real-Time 3D Virtual Production, Stage Blocking & Camera Directing Suite for ComfyUI."
-version = "0.9.0"
+version = "0.9.1"
 license = { file = "LICENSE" }
 authors = [{ name = "Li Feng" }]
 requires-python = ">=3.10"

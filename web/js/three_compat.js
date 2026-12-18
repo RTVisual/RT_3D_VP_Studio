@@ -213,7 +213,15 @@ export function applyThreeCompat(T, opts = {}) {
     });
     clockProp('time', c => c.t);
     clockProp('deltaTime', c => c.dt);
-    ok('NodeFrame time = stage clock');
+    // frameId too: FRAME-type nodes (a RenderPipeline's scene PassNode) update once per frameId, which only the rAF loop
+    // advanced, so offline frames rendered back to back reused the previous image. Each stage frame adds one
+    // (T.__rtFrames, app.js updateModelAnimations); the setter keeps three's own frameId++ working.
+    Object.defineProperty(T.NodeFrame.prototype, 'frameId', {
+      configurable: true,
+      get() { return (this._rt_frameId || 0) + (T.__rtFrames || 0); },
+      set(v) { this._rt_frameId = v - (T.__rtFrames || 0); },
+    });
+    ok('NodeFrame time / frameId = stage clock');
   } catch (e) { fail('NodeFrame: ' + e.message); }
 
   // 6. (0.8.8, WebGL) height fog: the fog amount is scaled by the fragment's world height — 1 at or below `base`,

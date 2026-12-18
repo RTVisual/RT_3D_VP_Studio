@@ -1,5 +1,29 @@
 ## [未发布]
 
+## [0.9.1] - 2026-12-18 - WebGPU 出片和建模修复、kit 和 sand3d 统一规则、导入的网页场景更接近原网页
+
+### 本次新增和修复
+
+- **WebGPU 出片不再重复上一帧**（`web/js/three_compat.js`、`web/js/app.js`）：设了出片画质（颜色、bloom、LUT 等）或场景模块带 `post()` 的 WebGPU 项目，离线出片时部分帧会原样重复上一帧，没有报错，出现哪几帧和渲染速度有关。原因：three 的渲染管线里，场景通道每个浏览器帧只画一次，而离线出片会在同一个浏览器帧里连出几帧。现在每个舞台帧都算新的一帧。实测 12 帧连续出片，以前 3 处重复，现在没有。回归检查 `tests/regress/nodeframe_clock_check.mjs`。
+- **`build_model` 的 kit 和 sand3d 两个后端统一规则**（`web/js/materials.js`、`web/js/worldgen.js`、`web/js/codemodel_kit.js`、`web/js/codemodel_worker.js`、`web/js/model_loader.js`、`rt_vp/sand3d_runner.py`、`rt_vp/sand3d_build.py`、`rt_vp/asset_library.py`、`rt_vp/doctor.py`）：
+  - **单位都是米**：sand3d 程序以前默认毫米，现在和 kit 一样用米。照抄 sand3d 自己的毫米示例时在第一行加 `s3d.units("mm")`；没写 `units` 而模型大于 100 米时，返回里有提醒。**以前写的毫米程序重跑会大 1000 倍**，要加这一行。
+  - **坐标轴**：进舞台都是 Y 朝上、正面朝 +Z（核对过：sand3d 程序里朝 -Y 的部分到舞台上朝 +Z）。sand3d 程序内部仍是它自己的 Z 朝上，因为它的动词都沿 Z 建。
+  - **材质一套名字**：舞台预设（`car_paint`、`wood`、`clear_glass` ...）在 sand3d 程序里能用；sand3d 的名字（`oak`、`brass`、`marble`、`moss` ... 共 21 个）在 `kit.mat` 和 `set_material` 里能用（以前 kit 遇到不认识的名字悄悄变成塑料）。同一个名字两个后端看起来一样：舞台加载 sand3d 做的模型时按自己的预设显示，程序里给的颜色、粗糙度等保留；sand3d 运行器给材质加了标记，别的 GLB 不受影响。
+  - **一条保存路径**：两个后端都先出四视图预览再存进库，库里都有预览图、尺寸、面数和 `backend`（以前 sand3d 做的没有预览图和尺寸）。
+  - **同名保护**：以前同名模型会被另一个后端悄悄覆盖、删掉。现在同一后端重做照常替换，被替换的那版留在 `codemodels/<名字>/.prev/`，结果里有 `replaced`；库里同名模型是另一个后端做的，默认跳过并说明原因，传 `replace:true` 才换（sand3d 在跑程序之前就检查）。
+  - **组合**：kit 代码里 `kit.part('code:<名字>')` 能把库里的模型（比如 sand3d 做的齿轮）当零件用，按文件原尺寸，不带贴图。
+  - **体检**：`rtvp doctor` / `rt_doctor` 新增“建模”一组，显示 sand3d 装没装和安装命令；没装时的报错也提示改用 kit 或 `place_asset`。
+- **WebGPU 项目里的 `build_model` 能用了**（`web/js/worldgen.js`）：kit 和 sand3d 两个后端以前在 WebGPU 项目里都失败（`R.readRenderTargetPixels is not a function`），模型不会放进场景。四视图预览在 WebGPU 下改为渲染到输出目标再异步读像素（行序从上到下），也不再手动清屏（three 里会无限递归）。回归检查 `webgpu_view_check.py` 新增一项（去掉修复时失败）。
+- **导入的网页场景更接近原网页（WebGPU）**：
+  - **不开“成片预览”时，camera 视图也用场景模块自己的输出**（`web/js/scene_manager.js`、`web/js/app.js`、`web/js/webgpu_look.js`）：模块的 `post()`（原网页的调色、曝光）以前只在出片和成片预览里起作用，普通视图只用项目颜色，用真实亮度单位的场景（单摆大教堂）几乎全白。现在 camera 视图在模块有 `post()` 时走同一条管线；编辑视图（透视、顶视等）不变。`webgpu_view_check.py` 加了一项，用单摆项目跑：以前 19.5 dB，现在 30.9 dB，和开成片预览时一样。
+  - **bloom 作用在曝光之后**（`web/js/webgpu_look.js`）：`quality.post.bloom` 以前加在曝光前的线性光上，阈值的单位跟着场景亮度单位变，真实亮度单位的场景整片泛灰（峡谷项目首帧黑位 0.146，去掉 bloom 是 0.114）。现在阈值按曝光后的亮度算，和 three.js 示例、Codevember 原网页一致；峡谷现在和不加 bloom 一样（它没有超过阈值的高光）。曝光为 0 EV 的项目不受影响。
+  - **新画质选项 `warmup`（0–64）**（`web/js/scene_io.js`、`web/js/render_quality.js`）：WebGPU 出片时先把同一帧多渲染几次（舞台时间不动，只推进 three 的帧号），TRAA、时域反射这类跨帧累积的效果收敛后再读像素。同一帧单独出和在序列里出，结果逐像素一致。
+- **three.js 开发版 r188dev 更新到 4d1bdeb（2026-12-16）**（`download_vendor.py`、`vendor_modules/three-r188dev/MANIFEST.json`）：原来是 f517b2b（12-04）。新版带 `LightProbeGridVoxelBaker` 等新扩展，Codevember 18 这类场景不用再自己复制 three.js 的文件。开发版只能固定在 three.js 的“Updated builds.”提交上：别的提交里扩展代码可能比打包好的 `build/` 新，加载时报“does not provide an export named …”（12-18 的提交就是这样）。新检查 `tests/regress/three_build_exports_check.mjs` 逐个核对扩展引用的名字在 `build/` 里都存在。验收（和默认 r187 比较）：6 个回归场景只有深度通道每帧最多 1 个边缘像素不同；编辑器回归 20 项中 18 项一致，资源缩略图暗约 4%（`blockout_car` 83.6 vs 87.1，`fox` 36.2 vs 37.9）；兼容层 0 个问题。开发版的文件地址带上固定的提交号（`/rt_3d_vp/vendor/@4d1bdeb/three-r188dev/…`，`web/js/vendor_loader.js`、`rt_vp/server_core.py`）：这些文件按一年不变缓存，以前换提交后浏览器会继续用旧文件，和新文件混用就报错。
+
+### 12-16 和 12-17 已随 GitHub 更新发出（当时版本号仍是 0.9.0）
+
+这些改动在 0.9.0 发布之后陆续推到了 GitHub，但没有改版本号，这里归入 0.9.1。
+
 - **高画质出片快很多，画面不变**：同一台机器（Intel 核显 + RTX 4090）、同样设置，`scst1_2_2` 的 361 帧 cinema + SMAA 从 2,636 秒降到 126 秒；`cyber_night` 60 帧 cinema 从 59 秒降到 5.5 秒。同一块显卡上和旧版比较：普通通道逐像素一致，高画质通道最多差 2/255。
   - **默认用独显**（`rt_vp/headless.py`、`rt_vp/standalone.py`）：以前只有路径追踪用独显，其余 WebGL 项目在混合显卡的电脑上跑在核显上。没有独显或驱动不可用时自动换默认显卡，再不行用软件渲染。显存要留给 ComfyUI 时设 `RT_VP_CHROME_GL=gpu`。换了显卡，画面会有肉眼看不出的细微差别。
   - **运动模糊 / 超采样在显卡上累加**（`web/js/render_quality.js`）：每帧只读回一次像素。显卡不支持时仍用原来的 CPU 累加；自动曝光的测光帧也照旧。
@@ -8,7 +32,6 @@
 - **没有显卡也能正常出片和编辑**（`rt_vp/headless.py`、`rt_vp/standalone.py`）：启动后台 Chrome 前先用一个极小的页面探测显卡（不到 1 秒，每个进程每种模式一次）。没有可用显卡时直接用软件渲染，以前每次出片先空等 120 秒，WebGPU 项目直接失败，后台编辑器（`studio --headless`）能连上但编辑全部报错。独显驱动损坏时同样直接换默认显卡。页面初始化失败也会马上报告原因。测试 `tests/regress/gpu_fallback_check.py`。
 - **SMAA 和后期不再出黑帧**（`web/js/render_fx.js`、`web/js/post_chain.js`）：在 NVIDIA 显卡上从 WebGL 画布取图偶尔拿到黑帧或旧画面，改成直接读像素。路径追踪默认用独显，也受影响。
 - **`rtvp doctor` 显示实际使用的显卡**（`rt_vp/doctor.py`）：WebGL 项目和 WebGPU 项目分开列出。
-
 - **代码清理，净减约 690 行**：删掉没人调用的函数和样式；把重复的相机姿态计算、相机状态字段、曲线点高亮、泼溅数据、视口布局、ComfyUI 节点端口等合并成一处。行为不变：随机相机、界面样式和 ComfyUI 节点状态都和清理前对比过，没有差异。
 - **高画质出片后恢复视口的阴影开关**（`web/js/scene_io.js`）：以前这一步出错但没有提示。
 - **没有相机的场景也能“打开 ComfyUI”**（`rt_vp/comfy_export.py`、`web/js/standalone_host.js`）：场景里还没有相机时导出直接失败（the scene has no Shot Edit shots），工作室只打开一个空的 ComfyUI，看起来像“没有关联、要手动选”。现在只导出 🏛️3D Stage（带场景和项目关联），提示加相机后再发送会带上 🎬Shots out；完整导出（非 minimal）照旧要求有镜头。

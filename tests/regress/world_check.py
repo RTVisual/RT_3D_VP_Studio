@@ -5,7 +5,9 @@
   1. library (no browser): glTF + external .bin / texture packed into one GLB; offline search finds single models in the
      Kenney / Quaternius pack catalogue ("fire truck" = firetruck); category sizes (vehicles by length)
   2. build_model: kit code in the worker -> flat model (one mesh per material), 4-view preview, saved to the library,
-     standing on the ground; broken code -> skipped with the error
+     standing on the ground; broken code -> skipped with the error. 0.9.1: one material vocabulary (kit.mat('brass') =
+     sand3d's brass on the stage preset, a sand3d build's car_paint / walnut take the stage presets, program colour kept;
+     sand3d part skipped when not installed), kit.part puts a library model into kit code
   3. generate_terrain + river: flat action area at y 0, water below it, river surface object; scatter keeps off the water
      and keeps its spacing; same seed = same placement
   4. generate_room / generate_street: separate labelled objects, walls / road at the right size
@@ -159,6 +161,45 @@ async def main_async(tmp):
                       and bm["meshes"] == 1 and bm["inLib"], json.dumps({k: bm[k] for k in ("stats", "previews", "minY", "meshes", "inLib")}))
                 check("build_model: broken code -> skipped with the error", bm["bad"].get("skipped") and "Object3D" in bm["bad"].get("reason", ""),
                       json.dumps(bm["bad"])[:300])
+
+                # 0.9.1 one material vocabulary, kit.part
+                from rt_vp import sand3d_build
+                has_s3d = sand3d_build.available()
+                mv = await ev("""(async (hasS3d) => {
+                  const mat = (id) => { let m = null; sm.sceneObjects.get(id).mesh.traverse(x => { if (x.isMesh && !m) m = x.material; }); return m; };
+                  const one = (m) => m && { type: m.type, r: +m.roughness.toFixed(3), mt: +m.metalness.toFixed(3), c: m.color.getHexString(), cc: m.clearcoat ?? null, rt: m.userData.rtMat };
+                  const k = (await w.__run([{ action: 'build_model', name: 'WC Brass', save: false, pos: [3, null, 0], code: "return kit.box(0.2, 0.2, 0.2, {mat:'brass'});" }])).ops[0];
+                  const pair = (await w.__run([{ action: 'build_model', name: 'WC Pair', save: false, place: false,
+                    code: "const g = kit.group('P'); const a = kit.part('WC Mug'), b = kit.part('code:wc_mug'); kit.at(b, 0.3, 0, 0); g.add(a); g.add(b); return g;" }])).ops[0];
+                  const out = { kit: one(mat(k.id)), pair: pair.stats || pair };
+                  if (hasS3d) {
+                    const r = (await w.__run([{ action: 'build_model', backend: 'sand3d', name: 'WC S3D', save: false, pos: [-3, null, 0],
+                      code: "def build():\\n    a = s3d.box('body', 0.4, 0.2, 0.1)\\n    s3d.material(a, 'car_paint', color='#aa2222')\\n    b = s3d.box('nose', 0.1, 0.1, 0.1)\\n    s3d.material(b, 'walnut')\\n    s3d.at(b, y=-0.25)\\n    return s3d.assembly('t', a, b)\\n" }])).ops[0];
+                    const mats = {}, z = {};
+                    sm.sceneObjects.get(r.id).mesh.traverse(x => { if (x.isMesh) { const k = x.material.userData.rtMat; mats[k] = one(x.material);
+                      z[k] = +new THREE.Box3().setFromObject(x).getCenter(new THREE.Vector3()).z.toFixed(3); } });
+                    out.s3d = { stats: r.stats, mats, z };
+                  }
+                  return out;
+                })""" + f"({'true' if has_s3d else 'false'})")
+                kt = mv.get("kit") or {}
+                check("materials: kit.mat('brass') = sand3d's brass on the brushed_metal preset (0.9.1)",
+                      kt.get("r") == 0.25 and kt.get("mt") == 1 and kt.get("c") == "c9a24a" and kt.get("rt") == "brass", json.dumps(kt))
+                ps = mv.get("pair") or {}
+                check("kit.part: a library model twice in one kit model (0.9.1)",
+                      isinstance(ps, dict) and ps.get("size") and ps["size"][0] > 0.3 and abs(ps["size"][1] - 0.092) < 0.002, json.dumps(ps)[:300])
+                if has_s3d:
+                    s3 = mv.get("s3d") or {}
+                    m = s3.get("mats") or {}
+                    cp, wn, zz = m.get("car_paint") or {}, m.get("walnut") or {}, s3.get("z") or {}
+                    near = lambda a, b: bool(a) and all(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) <= 1 for i in (0, 2, 4))
+                    check("sand3d: metres, car_paint / walnut take the stage presets, program colour kept, front -Y -> +Z (0.9.1)",
+                          s3.get("stats", {}).get("size") and abs(s3["stats"]["size"][0] - 0.4) < 1e-3
+                          and cp.get("type") == "MeshPhysicalMaterial" and cp.get("cc") == 1 and cp.get("r") == 0.32 and near(cp.get("c"), "aa2222")
+                          and wn.get("r") == 0.7 and near(wn.get("c"), "5e3b25") and zz.get("walnut", -9) > zz.get("car_paint", 9),
+                          json.dumps(s3)[:400])
+                else:
+                    print("[SKIP] sand3d not installed:", sand3d_build.default_python())
 
                 # 3. terrain + river + scatter
                 tr = await ev("""(async () => {

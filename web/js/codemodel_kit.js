@@ -3,7 +3,8 @@
  *
  * Units are metres, Y is up, every part is created centred on its own origin; kit.at() places it. Materials are RT
  * material presets (materials.js MATERIAL_PRESETS: car_paint, chrome, rubber, clear_glass, glass, plastic, wood, fabric,
- * ceramic, brushed_metal, painted_metal, leather, concrete, rock, sand, emissive, water ...) plus a colour; the preset
+ * ceramic, brushed_metal, painted_metal, leather, concrete, rock, sand, emissive, water ...; 0.9.1 also sand3d's names:
+ * oak, brass, marble, moss ... see MATERIAL_ALIASES) plus a colour; the preset
  * name stays on material.userData.rtMat so the editor can re-apply library textures later.
  *
  *   kit.group(name)                               kit.at(obj, x, y, z, {rx, ry, rz (deg), s | sx, sy, sz})
@@ -16,8 +17,10 @@
  *   kit.tree({height, seed, kind: 'broadleaf'|'pine'|'bush', trunk, leaves})
  *   kit.array(obj, n, [dx, dy, dz])                kit.mirrorX(obj)          kit.rand(seed) -> () => [0, 1)
  *   kit.mat(preset | {roughness, metalness, ...}, color)
+ *   kit.part('code:<name>' | library id)  (0.9.1, build_model worker only: a library model, e.g. one sand3d built, at its
+ *                                           own size and materials, without texture maps; the page loads it beforehand)
  */
-import { MATERIAL_PRESETS } from './materials.js';
+import { presetMaterial } from './materials.js?v=0.9.1&r=1';
 
 export function mulberry32(seed) {
   let a = (Number(seed) >>> 0) || 0x9e3779b9;
@@ -54,29 +57,14 @@ export function makeNoise3(seed) {
   return n;
 }
 
-const PHYS_KEYS = { clearcoat: 'clearcoat', clearcoat_roughness: 'clearcoatRoughness', sheen: 'sheen', sheen_roughness: 'sheenRoughness',
-                    transmission: 'transmission', ior: 'ior', thickness: 'thickness', iridescence: 'iridescence' };
-
 export function makeKit(THREE) {
   const matCache = new Map();
   const deg = Math.PI / 180;
 
   function mat(spec = 'plastic', color = null) {
     const key = JSON.stringify([spec, color]);
-    if (matCache.has(key)) return matCache.get(key);
-    const p = typeof spec === 'string' ? (MATERIAL_PRESETS[spec] || MATERIAL_PRESETS.plastic) : (spec || {});
-    const phys = Object.keys(PHYS_KEYS).some(k => p[k]);
-    const m = phys ? new THREE.MeshPhysicalMaterial() : new THREE.MeshStandardMaterial();
-    m.color.set(color || p.color || (spec === 'chrome' ? '#d8dde3' : spec === 'rubber' ? '#1c1c1e' : '#b8bcc4'));
-    m.roughness = p.roughness ?? 0.5;
-    m.metalness = p.metalness ?? 0;
-    if (p.emissive) { m.emissive.copy(p.emissive === 'self' ? m.color : new THREE.Color(p.emissive)); m.emissiveIntensity = p.emissive_intensity ?? 1; }
-    if (p.opacity !== undefined && p.opacity < 1) { m.transparent = true; m.opacity = p.opacity; m.depthWrite = false; }
-    if (phys) for (const [k, prop] of Object.entries(PHYS_KEYS)) if (p[k] !== undefined) m[prop] = p[k];
-    m.userData.rtMat = typeof spec === 'string' ? spec : 'custom';
-    m.name = typeof spec === 'string' ? spec : 'custom';
-    matCache.set(key, m);
-    return m;
+    if (!matCache.has(key)) matCache.set(key, presetMaterial(THREE, spec, color));
+    return matCache.get(key);
   }
 
   function mesh(geo, o = {}) {

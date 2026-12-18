@@ -1,4 +1,4 @@
-# RT 3D VP Studio (v0.9.0) — 通用 Agent 指令（Codex / Antigravity / 其它 AGENTS.md 客户端）
+# RT 3D VP Studio (v0.9.1) — 通用 Agent 指令（Codex / Antigravity / 其它 AGENTS.md 客户端）
 
 - 完整导演规则：`skills/rt-3d-vp/SKILL.md`（与 Claude 的 `CLAUDE.md` 同步，去掉了 Claude 专属的后台唤醒 / 内置浏览器部分）。先读它。
 - 工具：MCP 服务 `rt-3d-vp`（`mcp_server.py`，同时服务独立工作室 :8199 和 ComfyUI :8188，返回里的 `_host` 写明连的是哪边）。

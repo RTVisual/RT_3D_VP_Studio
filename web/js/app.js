@@ -1,19 +1,19 @@
 /* RT 3D VP Studio v0.7.1 */
 import { KeyframeEngine } from './keyframe_engine.js?v=0.8.6&r=1';
-import { SceneManager } from './scene_manager.js?v=0.9.0&r=7';
+import { SceneManager } from './scene_manager.js?v=0.9.1&r=1';
 import { CurveEditorComponent } from './curve_editor.js?v=0.8.6&r=2';
 import { GizmoManager } from './gizmo_manager.js?v=0.8.6&r=1';
-import { applySceneIOMixin } from './scene_io.js?v=0.9.0&r=3';
-import { mergeQuality } from './render_quality.js?v=0.8.9&r=5';
+import { applySceneIOMixin } from './scene_io.js?v=0.9.1&r=2';
+import { mergeQuality } from './render_quality.js?v=0.9.1&r=1';
 import { applyEnvironment, normalizeEnvironment, matchEnvPreset, ENV_PRESETS } from './environment.js?v=0.8.6&r=1';
-import { applyMaterial, normalizeMaterial, MATERIAL_PRESETS, MATERIAL_KEYS, texturesReady } from './materials.js?v=0.8.6&r=1';
+import { applyMaterial, normalizeMaterial, MATERIAL_PRESETS, MATERIAL_KEYS, texturesReady } from './materials.js?v=0.9.1&r=1';
 import { applyInspectorUIMixin } from './inspector_ui.js?v=0.8.9&r=1';
 import { applyShotMotion, shotMotion, MOTION_PRESETS, MOTION_KEYS } from './motion_panel.js?v=0.8.6&r=1';
 import { TrackAudioPlayer } from './audio_tracks.js?v=0.8.7&r=1';
-import { applyModelLoaderMixin } from './model_loader.js?v=0.8.6&r=2';
+import { applyModelLoaderMixin } from './model_loader.js?v=0.9.1&r=1';
 import { applyTrackManagerMixin } from './track_manager.js?v=0.8.9&r=8';
 import { applyVPConditioningMixin } from './vp_conditioning.js?v=0.8.9&r=2';
-import { applyWorldGenMixin, WORLDGEN_OPS } from './worldgen.js?v=0.8.6&r=1';
+import { applyWorldGenMixin, WORLDGEN_OPS } from './worldgen.js?v=0.9.1&r=3';
 // Grid object (type 'plane'): agent object_type aliases
 const PLANE_TYPES = ['plane', 'floor', 'ground', 'grid_plane'];
 // View state: where the user looks, how the viewport is split, the playhead. Saved with the scene but not part of the
@@ -3307,12 +3307,30 @@ export class SceneKeyframeApp {
       lut: cfg.lut !== undefined ? normalizeLutKey(cfg.lut) : (prev.lut || 'none')
     };
     sm.viewportFx = next;
-    if (next.enabled && !sm.viewportFxRenderer) {
+    if (next.enabled) await this.ensureViewportFxRenderer();
+    let error = null;
+    if (next.enabled) {
+      try { await sm.viewportFxRenderer.prepare(next); } catch (e) {
+        error = e.message || String(e);
+        if (next.lut !== 'none' && !next.follow) { next.lut = 'none'; await sm.viewportFxRenderer.prepare(next).catch(() => {}); }
+      }
+    }
+    this.syncViewportFxUI();
+    sm.render?.();
+    if (!silent) this.notifyChange?.({ suppressUndo: true });
+    return error ? { ...next, error } : next;
+  }
+
+  /** The camera panes' look renderer (sm.viewportFxRenderer), made once. 0.9.1: also without 成片预览 on WebGPU pages
+   *  whose scene modules have a post(): scene_manager then draws the camera panes through it with the modules' chain. */
+  async ensureViewportFxRenderer() {
+    const sm = this.sceneManager;
+    if (!sm.viewportFxRenderer) {
       const THREE = this.THREE || window.THREE;
       let r;
       if (sm.renderer?.isWebGPURenderer) {
         // WebGPU: the render look itself (webgpu_look.js GpuLook) at the pane's size
-        const { GpuViewportFx } = await import('./webgpu_look.js?v=0.8.7&r=8');
+        const { GpuViewportFx } = await import('./webgpu_look.js?v=0.9.1&r=1');
         r = new GpuViewportFx(THREE, sm.renderer);
         r.colorSource = () => this._renderProfile?.quality?.color || null;
         r.modulesSource = () => this.sceneModules?.posts || [];
@@ -3325,17 +3343,7 @@ export class SceneKeyframeApp {
       r.onLoaded = () => sm.requestRender();  // 0.9: its lazy loads (AO addon, LUT file, WebGPU pipeline) landed
       sm.viewportFxRenderer = r;
     }
-    let error = null;
-    if (next.enabled) {
-      try { await sm.viewportFxRenderer.prepare(next); } catch (e) {
-        error = e.message || String(e);
-        if (next.lut !== 'none' && !next.follow) { next.lut = 'none'; await sm.viewportFxRenderer.prepare(next).catch(() => {}); }
-      }
-    }
-    this.syncViewportFxUI();
-    sm.render?.();
-    if (!silent) this.notifyChange?.({ suppressUndo: true });
-    return error ? { ...next, error } : next;
+    return sm.viewportFxRenderer;
   }
 
   syncViewportFxUI() {
@@ -5125,7 +5133,7 @@ export class SceneKeyframeApp {
   updateModelAnimations(frame, skipCameras = false) {
     // 0.8.7: the stage clock — scene modules' update(ctx) and TSL `time` (three_compat NodeFrame patch) read exactly this frame
     const T3 = this.THREE || window.THREE;
-    if (T3) { const t = frame / (this.engine.fps || 30), prev = T3.__rtClock; T3.__rtClock = { t, dt: prev ? Math.max(0, t - prev.t) : 0 }; }
+    if (T3) { const t = frame / (this.engine.fps || 30), prev = T3.__rtClock; T3.__rtClock = { t, dt: prev ? Math.max(0, t - prev.t) : 0 }; T3.__rtFrames = (T3.__rtFrames || 0) + 1; }
     this.sceneModules?.setFrame(frame);
     this.particles?.setFrame(frame);  // 0.8.5 particles (deterministic: frame N looks the same however it is reached)
     const hasMixers = !!(this.animationMixers && this.animationMixers.length > 0);

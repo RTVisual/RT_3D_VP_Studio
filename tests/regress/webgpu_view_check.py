@@ -129,6 +129,7 @@ async def main_async(tmp, scene_path):
                 # reflection) only per rendered frame; the render waits for and does both, the comparison is about the preview
                 await ev("(async () => {" + JS + " await offline(64, 36); return 1; })()", timeout=600)
 
+                follow_psnr = {}
                 looks = {"project": None, "ao_film_lut": {"ao": True, "lut": "kodak2383"}}
                 for name, extra in looks.items():
                     r = await ev("(async () => {" + JS + f"""
@@ -150,6 +151,7 @@ async def main_async(tmp, scene_path):
                     }})()""", timeout=600)
                     for k, url in ((r or {}).pop("dump", None) or {}).items():
                         open(os.path.join(os.environ["RTVP_VIEW_DUMP"], f"{name}_{k}.png"), "wb").write(base64.b64decode(url.split(",", 1)[1]))
+                    follow_psnr[name] = (r or {}).get("preview_vs_final", 0)
                     check(f"follow {name}: the camera pane matches the final render (PSNR >= 35 dB)",
                           not (r or {}).get("res", {}).get("error") and r.get("preview_vs_final", 0) >= 35
                           and not r.get("status", {}).get("error"), json.dumps(r, ensure_ascii=False)[:600])
@@ -170,6 +172,41 @@ async def main_async(tmp, scene_path):
                     open(os.environ["RTVP_VIEW_SHOT"], "wb").write(base64.b64decode(url.split(",", 1)[1]))
                 r = await ev("(async () => { const res = await app.setViewportFx({ enabled: false, lut: 'none' }); sm.renderNow(); return res; })()")
                 check("off again", r.get("enabled") is False, json.dumps(r))
+                # 0.9.1: with 成片预览 off, a scene module's post() (a page's own grade) still draws the camera pane
+                r = await ev("(async () => {" + JS + """
+                  if (!(app.sceneModules && app.sceneModules.posts.length)) return { skipped: 'no scene module post()' };
+                  if (!await ready()) return { ready: false, status: fx0() && fx0().status };
+                  const prev = await grab();
+                  const ref = await offline(prev.W, prev.H);
+                  return { status: { ...fx0().status }, preview_vs_final: psnr(prev.px, ref), mean_preview: mean(prev.px), mean_final: mean(ref) };
+                })()""", timeout=600)
+                if not r.get("skipped"):
+                    # as close to the final render as 成片预览 (follow) got above: a module scene's pane can differ from its
+                    # render by itself (temporal effects); the plain view (project colour only) is far off
+                    need = min(35, follow_psnr.get("project", 35) - 1)
+                    check(f"fx off: a scene module's post() draws the camera pane (PSNR >= {need:.1f} dB vs the final render)",
+                          r.get("preview_vs_final", 0) >= need and r.get("status", {}).get("modules"), json.dumps(r, ensure_ascii=False)[:500])
+                # 0.9.1: build_model's 4-view preview on WebGPU (it read pixels synchronously, WebGL only). A wide slab under
+                # a thin pole: in the front view (top-left quarter) most model pixels are in the lower half, not flipped
+                r = await ev("""(async () => {
+                  const res = await app.executeAgentLiveCommand({ ops: [{ action: 'build_model', name: 'WGPU Preview', save: false, place: false,
+                    code: "const g = kit.group('T'); const b = kit.box(0.8, 0.2, 0.8, {color:'#ffffff'}); kit.at(b, 0, 0.1, 0); g.add(b); const p = kit.cyl(0.03, 0.03, 0.8, {color:'#ffffff'}); kit.at(p, 0, 0.6, 0); g.add(p); return g;" }] });
+                  const op = res.applied_ops[0], url = res.previews && Object.values(res.previews)[0];
+                  if (!url) return { op };
+                  const im = new Image(); im.src = url; await im.decode();
+                  const c = w.document.createElement('canvas'); c.width = im.width; c.height = im.height;
+                  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+                  const px = g.getImageData(0, 0, 320, 320).data;
+                  let top = 0, bottom = 0;
+                  for (let y = 24; y < 320; y++) for (let x = 0; x < 320; x++) {
+                    const i = (y * 320 + x) * 4;
+                    if (Math.abs(px[i] - 0x30) + Math.abs(px[i + 1] - 0x35) + Math.abs(px[i + 2] - 0x3f) > 60) { if (y < 160) top++; else bottom++; }
+                  }
+                  return { op: { skipped: op.skipped, reason: op.reason, stats: op.stats }, size: [im.width, im.height], top, bottom };
+                })()""", timeout=120)
+                check("build_model on WebGPU: 4-view preview made, not empty, the right way up",
+                      not r.get("op", {}).get("skipped") and r.get("size") == [640, 640] and r.get("bottom", 0) > 2000
+                      and r["bottom"] > 3 * r.get("top", 0), json.dumps(r, ensure_ascii=False)[:500])
                 bad = [e for e in cdp.events if e["kind"] == "exception"]
                 check("no page exceptions", not bad, json.dumps(bad[:3], ensure_ascii=False)[:500])
                 task.cancel()

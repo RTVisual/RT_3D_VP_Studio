@@ -26,8 +26,9 @@
     const MODERN_BUILDS = {
         r187: { dir: "/rt_3d_vp/vendor/three-r187.0", label: "r187.0" },
         r186: { dir: "/rt_3d_vp/vendor/three-r186.1", label: "r186.1" },
-        // 0.8.7: three.js dev build f517b2b (188dev), opt-in per project (render_profile.three = "r188dev")
-        r188dev: { dir: "/rt_3d_vp/vendor/three-r188dev", label: "r188dev" }
+        // 0.8.7: three.js dev build (188dev; commit 4d1bdeb since 0.9.1, was f517b2b), opt-in per project (render_profile.three = "r188dev")
+        // "@<commit>/": the files are served as immutable, so a new pin needs new URLs (server_core.py drops the segment)
+        r188dev: { dir: "/rt_3d_vp/vendor/@4d1bdeb/three-r188dev", label: "r188dev" }
     };
 
     function resolveThreeVersion() {
@@ -134,7 +135,7 @@
         lighting = (renderer === "webgpu" || lighting === "standard") ? "standard" : (lighting === "physical" ? "physical" : "legacy");
         window.RT_VP_LIGHTING_PROFILE = lighting;
         if (!compatOff) {
-            const { applyThreeCompat } = await import("/extensions/RT_3D_VP_Studio/js/three_compat.js?v=0.8.8&r=3");
+            const { applyThreeCompat } = await import("/extensions/RT_3D_VP_Studio/js/three_compat.js?v=0.9.1&r=1");
             const rep = applyThreeCompat(T, { physical: lighting !== "legacy", standard: lighting === "standard" });
             if (rep.problems.length) console.error("[RT 3D VP Studio] three compat problems:", rep.problems);
         } else {

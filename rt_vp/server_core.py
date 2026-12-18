@@ -505,6 +505,8 @@ def build_route_table(host):
     async def _api_vendor_module(request):
         """three.js upgrade (U0): ES-module vendor builds kept outside web/ (ComfyUI auto-imports web/**/*.js)."""
         rel = request.match_info.get("path", "")
+        if rel.startswith("@"):  # 0.9.1 "@<pin>/<build>/...": cache-busting segment for a re-pinned build (vendor_loader.js)
+            rel = rel.partition("/")[2]
         fp = os.path.normpath(os.path.join(vendor_root, rel))
         # 0.8.7: .wasm too (three/addons DRACO / Basis decoders used by standard three.js scenes)
         if os.path.commonpath([vendor_root, fp]) != vendor_root or not os.path.isfile(fp) or not fp.endswith((".js", ".wasm")):

@@ -1,5 +1,5 @@
 /* RT 3D VP Studio v0.5.8.8 */
-import { jsonSafeMaterials } from './materials.js?v=0.8.6&r=1';
+import { jsonSafeMaterials, adoptSand3dMaterials } from './materials.js?v=0.9.1&r=1';
 
 class ModelLoaderModule {
   cleanBaseName(p) {
@@ -716,6 +716,7 @@ class ModelLoaderModule {
           try { child.geometry.computeVertexNormals(); } catch (e) {}
         }
       });
+      adoptSand3dMaterials(THREE, object);  // 0.9.1 sand3d's material names = the stage's presets (build_model, library)
 
       // 2. Build hierarchical tree graph preserving imported 3D asset hierarchy
       const rootRawName = object.name || '';

@@ -18,7 +18,7 @@
 
 const TONE = { aces: 'ACESFilmicToneMapping', agx: 'AgXToneMapping', neutral: 'NeutralToneMapping', none: 'NoToneMapping' };
 // knee / post_seed are settings of other features, not features; highlight_rolloff is the tone mapper's shoulder here
-const HANDLED = new Set(['color', 'post', 'highlight_rolloff', 'knee', 'post_seed', 'ao', 'lut']);
+const HANDLED = new Set(['color', 'post', 'highlight_rolloff', 'knee', 'post_seed', 'ao', 'lut', 'warmup']);  // warmup: scene_io.js
 const POST_HANDLED = new Set(['bloom']);
 
 export class GpuLook {
@@ -78,7 +78,10 @@ export class GpuLook {
       const { bloom } = await import('three/addons/tsl/display/BloomNode.js');
       const b = post.bloom;
       const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
-      out = out.add(bloom(out, num(b.intensity, 1), num(b.radius, 0.4), num(b.threshold, 0.8)));
+      // 0.9.1: bloom of the exposed picture (threshold in exposed units, as in three's examples), divided back since the
+      // exposure is applied after it: in physical units (sun in lux) a threshold on unexposed light blooms everything
+      const ex = this.exposure;
+      out = out.add(bloom(out.mul(ex), num(b.intensity, 1), num(b.radius, 0.4), num(b.threshold, 0.8)).div(ex));
     }
     let lutDone = false;
     if (q.lut) {
@@ -163,7 +166,7 @@ export class GpuViewportFx {
 
   /** Loads render_quality; rejects with a readable error for a manual LUT file that cannot be read. */
   async prepare(settings) {
-    if (!this.RQ) this.RQ = await import('./render_quality.js?v=0.8.9&r=5');
+    if (!this.RQ) this.RQ = await import('./render_quality.js?v=0.9.1&r=1');
     if (!settings?.follow && settings?.lut && settings.lut !== 'none') {
       const { ensureLut } = await import('./film_luts.js?v=0.8.7&r=1');
       await ensureLut(settings.lut);
@@ -184,7 +187,7 @@ export class GpuViewportFx {
     if (!this.ready) return false;
     const THREE = this.THREE, R = renderer;
     const Q = this._quality(settings);
-    const mods = settings?.follow ? (this.modulesSource?.() || []) : [];
+    const mods = settings?.follow || settings?.modules ? (this.modulesSource?.() || []) : [];  // modules: scene_manager 0.9.1
     let look = this.looks.get(camera.uuid);
     if (!look) {
       look = new GpuLook(THREE, R);
@@ -196,7 +199,7 @@ export class GpuViewportFx {
     const key = look._keyOf(Q, camera, mods), ctxs = mods.map(e => e.ctx);
     const failed = this._failed && this._failed.key === key && this._failed.ctxs.length === ctxs.length
       && this._failed.ctxs.every((c, i) => c === ctxs[i]) ? this._failed : null;
-    this.status = { follow: !!settings?.follow, color: Q?.color?.mode || null, post: !!Q?.post, lut: Q?.lut || 'none', ao: !!Q?.ao,
+    this.status = { follow: !!settings?.follow, modules: mods.length, color: Q?.color?.mode || null, post: !!Q?.post, lut: Q?.lut || 'none', ao: !!Q?.ao,
                     ev: typeof Q?.color?.exposure === 'number' ? Q.color.exposure : 0, skipped: look.skipped, renderer: 'webgpu',
                     ...(failed ? { error: failed.error } : {}) };
     if (!look.isReady(Q, camera, mods)) {

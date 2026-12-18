@@ -39,6 +39,90 @@ export const MATERIAL_PRESETS = {
 };
 export const MATERIAL_KEYS = Object.keys(MATERIAL_PRESETS);
 
+/**
+ * 0.9.1 one material vocabulary for both build_model backends. sand3d's preset names (sand3d/materials.py) that have
+ * no preset here map to the nearest one, with sand3d's default colour and what sets them apart; where both have a
+ * name (glass, chrome, rock ...) the preset above is the one used. kit.mat('oak'), s3d.material(part, 'oak') and
+ * set_material {preset:'oak'} mean the same surface. [preset, default colour, response overrides]
+ */
+export const MATERIAL_ALIASES = {
+  oak: ['wood', '#b48a5a'], walnut: ['wood', '#5e3b25'], pine: ['wood', '#d9b27c'], birch: ['wood', '#e2c9a0'],
+  bark: ['wood', '#69503b', { roughness: 0.9 }],
+  steel: ['brushed_metal', '#a8abb0', { roughness: 0.3, metalness: 1 }], brushed_steel: ['brushed_metal', '#b4b7bb'],
+  aluminium: ['brushed_metal', '#c9ccd0', { roughness: 0.4 }],
+  brass: ['brushed_metal', '#c9a24a', { roughness: 0.25, metalness: 1 }],
+  copper: ['brushed_metal', '#c47a52', { roughness: 0.25, metalness: 1 }],
+  glossy_plastic: ['plastic', '#d8d8d8', { roughness: 0.12, clearcoat: 0.5, clearcoat_roughness: 0.05 }],
+  marble: ['ceramic', '#e8e6e1'],
+  leaf: ['plastic', '#52703d', { roughness: 0.5 }], moss: ['fabric', '#596344'], grass: ['fabric', '#68794a', { roughness: 0.8 }],
+  soil: ['sand', '#66503c', { roughness: 1 }], snow: ['sand', '#eef1f3', { roughness: 0.85 }], foam: ['fabric', '#f5f5f2'],
+  light: ['emissive', '#fff1dc'], smoke: ['glass', '#ffffff', { opacity: 0.12 }], fog: ['glass', '#ffffff', { opacity: 0.08 }],
+};
+
+/** preset or sand3d name -> {preset (one of MATERIAL_PRESETS), color (default or undefined), ...response} | null */
+export function presetSpec(name) {
+  if (MATERIAL_PRESETS[name]) return { preset: name, ...MATERIAL_PRESETS[name] };
+  const a = MATERIAL_ALIASES[name];
+  return a ? { preset: a[0], ...MATERIAL_PRESETS[a[0]], color: a[1], ...(a[2] || {}) } : null;
+}
+
+const PHYS_PROPS = { clearcoat: 'clearcoat', clearcoat_roughness: 'clearcoatRoughness', sheen: 'sheen', sheen_roughness: 'sheenRoughness',
+                     transmission: 'transmission', ior: 'ior', thickness: 'thickness', iridescence: 'iridescence' };
+
+/** a new material for a preset / sand3d name (unknown: plastic) or a response object, in `color` or the preset's */
+export function presetMaterial(THREE, spec = 'plastic', color = null) {
+  const named = typeof spec === 'string';
+  const p = named ? (presetSpec(spec) || presetSpec('plastic')) : (spec || {});
+  const phys = Object.keys(PHYS_PROPS).some(k => p[k]);
+  const m = phys ? new THREE.MeshPhysicalMaterial() : new THREE.MeshStandardMaterial();
+  m.color.set(color || p.color || (p.preset === 'chrome' ? '#d8dde3' : p.preset === 'rubber' ? '#1c1c1e' : '#b8bcc4'));
+  m.roughness = p.roughness ?? 0.5;
+  m.metalness = p.metalness ?? 0;
+  if (p.emissive) { m.emissive.copy(p.emissive === 'self' ? m.color : new THREE.Color(p.emissive)); m.emissiveIntensity = p.emissive_intensity ?? 1; }
+  if (p.opacity !== undefined && p.opacity < 1) { m.transparent = true; m.opacity = p.opacity; m.depthWrite = false; }
+  if (phys) for (const [k, prop] of Object.entries(PHYS_PROPS)) if (p[k] !== undefined) m[prop] = p[k];
+  m.userData.rtMat = named ? spec : 'custom';
+  m.name = named ? spec : 'custom';
+  return m;
+}
+
+/**
+ * 0.9.1 materials made by build_model's sand3d backend (glTF extras `s3d` = {kind, set: what the program changed},
+ * written by sand3d_runner.py) become the stage's material of that name, so a sand3d 'oak' or 'car_paint' looks like
+ * the kit's. A colour, roughness, metallic, opacity or emission the program set stays; without one the kit's default
+ * for that name applies. Other files' materials are untouched. Mutates `root`; returns how many changed.
+ */
+export function adoptSand3dMaterials(THREE, root) {
+  const done = new Map();
+  let n = 0;
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    const list = Array.isArray(o.material) ? o.material : [o.material];
+    const out = list.map((m) => {
+      if (done.has(m)) return done.get(m);
+      const tag = m.userData?.s3d, spec = tag && presetSpec(tag.kind);
+      if (!spec || m.userData.rtMat) { done.set(m, m); return m; }
+      const set = new Set(tag.set || []), r = { ...spec };
+      if (set.has('roughness')) r.roughness = m.roughness;
+      if (set.has('metallic')) r.metalness = m.metalness;
+      if (set.has('opacity')) r.opacity = m.opacity;
+      if (set.has('emission')) { r.emissive = 'self'; r.emissive_intensity = m.emissiveIntensity; }
+      // glTF colours are linear; the stage may run without colour management (then getHexString does not convert), and
+      // kit colours are sRGB hex. No colour given: the same default the kit uses for this name
+      const c = m.color.clone();
+      if (!THREE.ColorManagement?.enabled) c.convertLinearToSRGB();
+      const nm = presetMaterial(THREE, r, set.has('color') ? '#' + c.getHexString() : null);
+      nm.name = m.name; nm.userData = { ...m.userData, rtMat: tag.kind };
+      if (m.vertexColors) nm.vertexColors = true;
+      nm.side = m.side;
+      done.set(m, nm); n++;
+      return nm;
+    });
+    o.material = Array.isArray(o.material) ? out : out[0];
+  });
+  return n;
+}
+
 const num = (v, lo, hi, d) => { const n = parseFloat(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
 const PHYS = { clearcoat: [0, 1], clearcoat_roughness: [0, 1], sheen: [0, 1], sheen_roughness: [0, 1], transmission: [0, 1],
                ior: [1, 2.333], thickness: [0, 10], iridescence: [0, 1] };
@@ -65,6 +149,10 @@ export function normalizeMaterial(m) {
   if (m == null || m === '' || m === false || m === 'none') return null;
   if (typeof m === 'string') m = { preset: m };
   if (typeof m !== 'object') return null;
+  if (!MATERIAL_PRESETS[m.preset] && MATERIAL_ALIASES[m.preset]) {  // 0.9.1 sand3d's names; the object keeps its colour
+    const { color, ...resp } = presetSpec(m.preset);
+    m = { ...resp, ...m, preset: resp.preset };
+  }
   const P = MATERIAL_PRESETS[m.preset] || {};
   const out = {
     preset: MATERIAL_PRESETS[m.preset] ? m.preset : 'custom',

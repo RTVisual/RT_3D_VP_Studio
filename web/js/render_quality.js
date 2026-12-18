@@ -23,6 +23,8 @@
  *     ao: true | {radius, intensity, falloff, samples}   // 0.8.5 N8AO ambient occlusion on every sample (render_fx.js)
  *     soft_shadows: true | {softness 0..1, samples}       // 0.8.5 accumulated soft shadows (lights jittered per sample)
  *     smaa: true                          // 0.8.5 SMAA on the final image
+ *     warmup: 0..64                       // 0.9.1 WebGPU: renders of the same frame before the kept one (stage clock
+ *                                         // held, frameId advanced): temporal effects (TRAA, history buffers) settle
  *     lut: 'kodak2383' | 'portra400' | ...   // 0.8.5 film / look LUT (film_luts.js). A 'log' LUT takes scene-linear light
  *                                         // as Cineon-style log and replaces the tone map; a 'display' LUT runs on the
  *                                         // display sRGB image after it. Works with any colour mode (also none / post).
@@ -75,6 +77,7 @@ export function normalizeQuality(q) {
     ao: normalizeAO(q.ao),
     soft_shadows: normalizeSoftShadows(q.soft_shadows),
     smaa: !!q.smaa,
+    warmup: int(q.warmup, 0, 64, 0),
     post_seed: int(q.seed, 0, 1e9, 7)
   };
   const lutKey = normalizeLutKey(q.lut);

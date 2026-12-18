@@ -251,7 +251,7 @@ export class ViewportFx {
 
   /** Loads what the settings need (N8AO, render_quality, a LUT file); rejects with a readable error for a bad LUT file. */
   async prepare(settings) {
-    if (!this.RQ) this.RQ = await import('./render_quality.js?v=0.8.9&r=5');
+    if (!this.RQ) this.RQ = await import('./render_quality.js?v=0.9.1&r=1');
     this._effKey = null;
     const eff = this.effective(settings);
     if (eff.ao) await n8ao();

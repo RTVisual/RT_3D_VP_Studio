@@ -11,7 +11,7 @@ https://github.com/user-attachments/assets/525e879b-edf9-48de-8423-e6c952e1eee3
 **代码视频和 AI Agent 之间的 3D 虚拟制片工作室：导入 three.js 场景 JSON 或场景代码，调整后交给 Agent 修改或直接出片。**<br>
 **Agent 搭场景、排机位、出通道，你随时接手微调；也可以接上 ComfyUI，细调运镜，把通道交给视频生成模型。**
 
-[![version](https://img.shields.io/badge/version-0.9.0-2ea44f)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.9.1-2ea44f)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20commercial-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![three.js](https://img.shields.io/badge/three.js-r187-000000?logo=threedotjs&logoColor=white)](THIRD_PARTY_NOTICES.md)

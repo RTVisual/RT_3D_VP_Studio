@@ -7,6 +7,8 @@ kept the old sub-files and an edit to them showed only after a page reload. The 
 
 Writes a two-file module to <input>/3d_assets/scenes/_rtvp_reload_check/ (removed afterwards): scene.js imports
 ./src/part.js, whose module object is put on the root. After a reload it must be a new object.
+0.9.1: the module is unloaded when the whole scene is replaced (another project opened, clear_scene), not only when
+its object is deleted on its own.
 """
 import json
 import os
@@ -27,7 +29,17 @@ JS = r"""(async () => {
   const a = part();
   await run({ action: 'update_scene_module', id: 'rl', reload: true });
   const b = part();
-  return JSON.stringify({ loaded: !!a, fresh: !!b && a !== b, error: sm().entries.get('rl')?.error || null });
+  const error = sm().entries.get('rl')?.error || null;
+  // 0.9.1: replacing the whole scene unloads the modules that are gone (opening another project posts INIT_SCENE_DATA;
+  // clear_scene). They used to stay loaded: their update() and post() kept running in the next project
+  const loadedAfter = async (fn) => { await run({ action: 'add_scene_module', id: 'rl', src: '_rtvp_reload_check/scene.js' });
+    const before = sm().entries.has('rl'); await fn(); await sleep(1500); await sm().ready();
+    return { before, after: sm().entries.has('rl'), posts: sm().posts.length }; };
+  const other = JSON.parse(app.exportSceneJSON());
+  other.objects = (other.objects || []).filter(o => o.type !== 'scene_module');
+  const openOther = await loadedAfter(async () => { app.sceneManager.renderer.domElement.ownerDocument.defaultView.postMessage({ type: 'INIT_SCENE_DATA', scene_dict: other }, '*'); });
+  const cleared = await loadedAfter(() => app.executeAgentLiveCommand({ ops: [{ action: 'clear_scene' }] }));
+  return JSON.stringify({ loaded: !!a, fresh: !!b && a !== b, error, openOther, cleared });
 })()"""
 
 
@@ -50,10 +62,15 @@ def main():
                 o = {"error": f"no result ({e}): {p.stdout[-400:]} {p.stderr[-400:]}"}
     finally:
         shutil.rmtree(MOD, ignore_errors=True)
-    ok = o.get("loaded") and o.get("fresh") and not o.get("error")
-    print(f"[{'PASS' if ok else 'FAIL'}] reload re-imports the module's sub-files  {json.dumps(o)}")
-    print("ALL PASS" if ok else "1 FAIL", "(1 checks)")
-    sys.exit(0 if ok else 1)
+    ok1 = bool(o.get("loaded") and o.get("fresh") and not o.get("error"))
+    print(f"[{'PASS' if ok1 else 'FAIL'}] reload re-imports the module's sub-files  {json.dumps(o)}")
+    gone = lambda k: bool((o.get(k) or {}).get("before")) and (o.get(k) or {}).get("after") is False
+    ok2 = gone("openOther") and gone("cleared")
+    print(f"[{'PASS' if ok2 else 'FAIL'}] opening another scene / clear_scene unloads the module  "
+          f"{json.dumps({k: o.get(k) for k in ('openOther', 'cleared')})}")
+    fails = [ok1, ok2].count(False)
+    print("ALL PASS" if not fails else f"{fails} FAIL", "(2 checks)")
+    sys.exit(0 if not fails else 1)
 
 
 if __name__ == "__main__":

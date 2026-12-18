@@ -3375,7 +3375,7 @@ class SceneIOModule {
             let look = null;
             const modPosts = modeKey === "shader" ? (this.sceneModules?.posts || []) : [];
             if ((gpuQ || modPosts.length) && modeKey === "shader") {
-              if (!this._gpuLook) { const { GpuLook } = await import('./webgpu_look.js?v=0.9.1&r=1'); this._gpuLook = new GpuLook(THREE, R); }
+              if (!this._gpuLook) { const { GpuLook } = await import('./webgpu_look.js?v=0.9.1&r=3'); this._gpuLook = new GpuLook(THREE, R); }
               look = this._gpuLook;
               await look.ensure(gpuQ, this.sceneManager.scene, camMesh, modPosts);
               if (qualityInfo) { qualityInfo.frames += 1; if (look.skipped.length) qualityInfo.webgpu_skipped = look.skipped; }

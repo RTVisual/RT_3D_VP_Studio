@@ -17,6 +17,28 @@ REF="${1:-main}"
 VERSION="$(git show "$REF:pyproject.toml" | sed -n 's/^version = "\(.*\)"/\1/p')"
 [ -n "$VERSION" ] || { echo "no version in $REF:pyproject.toml" >&2; exit 1; }
 TAG="v$VERSION"
+# the version is also written by hand in these files; a forgotten one ships silently (scene_io.js stamps every saved
+# scene). Match the version line itself: comments and cache queries (?v=) carry the new number before the bump.
+STALE=""
+while IFS='|' read -r f line; do
+  # grep reads to the end (no -q): under pipefail an early exit gives git show SIGPIPE on a large file, a false miss
+  git show "$REF:$f" 2>/dev/null | grep -F "$line" >/dev/null || STALE="$STALE  $f: $line"$'\n'
+done <<VERSIONS
+__init__.py|__version__ = "$VERSION"
+mcp_server.py|"version": "$VERSION"}
+rt_ctl.py|(v$VERSION)
+AGENTS.md|(v$VERSION)
+CLAUDE.md|(v$VERSION)
+README.md|version-$VERSION-
+README.zh-CN.md|version-$VERSION-
+README.ja.md|version-$VERSION-
+web/index.html|<title>RT 3D VP Studio v$VERSION
+web/js/scene_io.js|plugin_version: '$VERSION'
+web/ops.schema.json|"version": "$VERSION"
+AGENT_REFERENCE.md|schema $VERSION
+CHANGELOG.md|## [$VERSION]
+VERSIONS
+[ -z "$STALE" ] || { printf 'version %s missing (bump these first):\n%s' "$VERSION" "$STALE" >&2; exit 1; }
 
 IDX="$(mktemp)"; trap 'rm -f "$IDX"' EXIT
 export GIT_INDEX_FILE="$IDX"

@@ -4418,6 +4418,11 @@ export class SceneManager {
   deleteObject(id) {
     const record = this.sceneObjects.get(id);
     if (!record) return false;
+    // a scene module's code and a particle system live outside the record: unloaded with it on every path (opening
+    // another project, restoring a scene, clear_scene), not only the editor's delete. 0.9.1: a module left loaded from
+    // the previous project kept its post() in the camera view (pendulum's dark grade over moss: a black camera pane)
+    if (record.data?.type === 'scene_module') this.app?.sceneModules?.remove(id);
+    if (record.data?.type === 'particles') this.app?.particles?.remove(id);
 
     // Remove from parent's childrenIds if attached to a parent node
     if (record.parentId) {
@@ -5041,6 +5046,33 @@ export class SceneManager {
     this.requestRender();
   }
 
+  /** WebGPU: a draw with no tone map and linear output (depth / normal views) goes straight to the canvas, and its clear
+   *  wipes the whole canvas (a WebGPU clear ignores the scissor), the panes drawn before included. Such a pane renders
+   *  into its own target, which is then copied into the pane without a clear. x, y, w, h: CSS px, y from the top. */
+  _renderPaneOffscreen(cam, x, y, w, h) {
+    const R = this.renderer, T = this.THREE, pr = R.getPixelRatio();
+    const pw = Math.max(1, Math.round(w * pr)), ph = Math.max(1, Math.round(h * pr));
+    const rt = this._paneRT || (this._paneRT = new T.RenderTarget(pw, ph));
+    if (rt.width !== pw || rt.height !== ph) rt.setSize(pw, ph);
+    if (!this._paneBlit) {
+      const m = new T.NodeMaterial();
+      m.fragmentNode = T.TSL.vec4(T.TSL.texture(rt.texture).rgb, 1);
+      this._paneBlit = new T.QuadMesh(m);
+    }
+    const prev = R.getRenderTarget(), ac = R.autoClear;
+    try {
+      R.setRenderTarget(rt);
+      R.setViewport(0, 0, w, h); R.setScissorTest(false);
+      R.render(this.scene, cam);
+      R.setRenderTarget(prev);
+      R.autoClear = false;
+      R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.setScissorTest(true);
+      this._paneBlit.render(R);
+    } finally {
+      R.setRenderTarget(prev); R.autoClear = ac;
+    }
+  }
+
   /** Skeleton helpers and joint spheres show only for the character being posed. */
   _updatePoseHelpers() {
     for (const [id, rec] of this.sceneObjects.entries()) {
@@ -5187,9 +5219,11 @@ export class SceneManager {
         shadowMap.autoUpdate = shadowAuto && key !== shadowKey;
         shadowKey = key;
       }
-      const glY = height - (r.y + r.h);
-      this.renderer.setViewport(r.x, glY, r.w, r.h);
-      this.renderer.setScissor(r.x, glY, r.w, r.h);
+      // the pane's y for setViewport / setScissor: WebGL counts from the bottom, three's WebGPURenderer from the top
+      // (0.9.1: the bottom-based y put WebGPU panes in each other's place, top and bottom rows swapped)
+      const vpY = this.renderer.isWebGPURenderer ? r.y : height - (r.y + r.h);
+      this.renderer.setViewport(r.x, vpY, r.w, r.h);
+      this.renderer.setScissor(r.x, vpY, r.w, r.h);
       const paneClearHex = (effPassMode === 'normal') ? 0x8080ff : (['color', 'depth', 'mask'].includes(effPassMode) ? 0x000000 : 0x0e1117);
       this.renderer.setClearColor(paneClearHex, 1.0);
       // 0.8.5 "成片预览": camera panes in the shaded look render through render_fx.ViewportFx (AO + LUT)
@@ -5206,7 +5240,7 @@ export class SceneManager {
       // there and its canvas can't be read back headless to prove the picture unchanged
       if (!this.renderer.backend?.isWebGLBackend || !this.renderer.autoClear || fxPane) this.renderer.clear(true, true, false);
       const fxDone = !!(fxPane
-        && this.viewportFxRenderer.renderPane(this.renderer, this.scene, paneCam, r.x, glY, r.w, r.h, fxCfg, paneClearHex,
+        && this.viewportFxRenderer.renderPane(this.renderer, this.scene, paneCam, r.x, vpY, r.w, r.h, fxCfg, paneClearHex,
           [this.shadowPlane, this.gizmoManager?.gizmoGroup, this.cameraTrajectoryLine]));
       if (!fxDone) {
         // 0.8.7: data views are values, not colours: linear output and no tone mapping (standard profile / WebGPU)
@@ -5225,7 +5259,8 @@ export class SceneManager {
         // a WebGPU scene's sky node (scene module) would paint over the data view's clear colour
         const savedBgNode = this.scene.backgroundNode;
         if (dataView || flatView) this.scene.backgroundNode = null;
-        this.renderer.render(this.scene, paneCam);
+        if (dataView && this.renderer.isWebGPURenderer) this._renderPaneOffscreen(paneCam, r.x, vpY, r.w, r.h);
+        else this.renderer.render(this.scene, paneCam);
         this.scene.backgroundNode = savedBgNode;
         this.renderer.outputColorSpace = savedOCS;
         this.renderer.toneMapping = savedTM;
@@ -5233,7 +5268,7 @@ export class SceneManager {
       }
       // 0.8.6: reference picture over camera panes (viewport only, worldgen.js set_reference_image)
       if (isDir && effPassMode === 'shaded' && this.app?._refOverlay?.enabled) this.app.drawReferenceOverlay?.(this.renderer, r.w, r.h);
-      if (effPassMode === 'shaded' || effPassMode === 'wireframe') this._drawSelectionOutline(paneCam, r.x, glY, r.w, r.h);
+      if (effPassMode === 'shaded' || effPassMode === 'wireframe') this._drawSelectionOutline(paneCam, r.x, vpY, r.w, r.h);
 
       if (this.grid) this.grid.visible = prevGridVis;
       if (this.shadowPlane) this.shadowPlane.visible = prevShadowVis;

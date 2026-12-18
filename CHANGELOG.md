@@ -1,5 +1,10 @@
 ## [未发布]
 
+- **WebGPU 项目的分屏画面放错了格子**（`web/js/scene_manager.js`、`web/js/webgpu_look.js`）：WebGPU 项目点上下分屏、三分屏、四分屏后，上下两行的画面互相对调（比如“Top view”格里画的是左视图），窗格标题和取景框的位置是对的。从 0.8.7 支持 WebGPU 起就这样，WebGL 不受影响。原因：分屏按 WebGL 的习惯从画布底部算每个窗格的 y，three 的 WebGPU 渲染器是从顶部算的。现在 WebGPU 下按顶部算，成片预览和场景模块 `post()` 的相机窗格也一样。回归检查 `tests/regress/webgpu_view_check.py` 新增四分屏一项（旧代码上会失败）。
+- **在同一个工作室页面里换项目后，上一个项目的场景模块还在运行**（`web/js/scene_manager.js`、`web/js/app.js`）：比如先开 pendulum_cathedral 再开 moss_garden，pendulum 的模块没有卸载，它的 `post()` 仍参与相机视图，把 moss 的画面按 pendulum 极暗的曝光（−9.76 EV）出成一片黑；切换成片预览时只在新画面搭好前的一瞬间看到正常的普通视图。只有在编辑器里单独删除模块物体时才会卸载模块，打开别的项目、恢复场景都不会。现在模块和粒子在删除场景物体的公共函数里卸载，所有途径都生效。回归检查 `tests/regress/module_reload_check.py` 新增“打开别的场景 / clear_scene 后模块已卸载”（旧代码上会失败）。
+- **WebGPU 分屏时相机窗格把前面的窗格涂黑**（`web/js/webgpu_look.js`、`web/js/scene_manager.js`）：三分屏、四分屏里有相机窗格，且相机窗格走成片预览或场景模块 `post()`（比如 pendulum_cathedral）时，排在它前面的左上窗格（通常是 top 视图）整块变黑；深度 / 法线模式的窗格也会把它前面的所有窗格涂黑。原因：three 的 WebGPU 渲染器在不做色调映射、输出线性时直接画到画布上，`autoClear` 的清屏会清掉整个画布（WebGPU 的清屏不受裁剪框限制）。现在成片画面拷进窗格时不清屏；深度 / 法线窗格先画进自己的目标再拷进窗格。WebGL 不受影响。`webgpu_view_check.py` 的四分屏检查改为直接读画布像素（旧代码上会失败）。
+- **发版脚本检查版本号漏改**（`tools/make_release.sh`）：版本号除了 `pyproject.toml` 还手写在 13 个文件里（`scene_io.js` 会写进每个保存的场景），以前漏改一处也照样发布。现在逐个文件核对版本号那一行，有漏的就列出来并停止。
+
 ## [0.9.1] - 2026-12-18 - WebGPU 出片和建模修复、kit 和 sand3d 统一规则、导入的网页场景更接近原网页
 
 ### 本次新增和修复

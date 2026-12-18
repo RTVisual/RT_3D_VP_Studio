@@ -183,7 +183,7 @@ export class GpuViewportFx {
     return this.RQ.normalizeQuality(raw);
   }
 
-  renderPane(renderer, scene, camera, x, glY, w, h, settings, clearHex, hide = []) {
+  renderPane(renderer, scene, camera, x, y, w, h, settings, clearHex, hide = []) {  // y from the top (WebGPURenderer)
     if (!this.ready) return false;
     const THREE = this.THREE, R = renderer;
     const Q = this._quality(settings);
@@ -245,16 +245,19 @@ export class GpuViewportFx {
       m.fragmentNode = T.vec4(T.texture(rt.texture).rgb, 1);
       this.blit = new THREE.QuadMesh(m);
     }
-    const tm = R.toneMapping, ocs = R.outputColorSpace;
+    const tm = R.toneMapping, ocs = R.outputColorSpace, ac = R.autoClear;
     try {
       R.toneMapping = THREE.NoToneMapping;
       R.outputColorSpace = THREE.LinearSRGBColorSpace;
-      R.setViewport(x, glY, w, h);
-      R.setScissor(x, glY, w, h);
+      // no tone map + linear output draws straight to the canvas, and a WebGPU clear ignores the scissor: autoClear
+      // would wipe the panes drawn before this one (0.9.1: the top view black in tri / quad). The copy covers the pane
+      R.autoClear = false;
+      R.setViewport(x, y, w, h);
+      R.setScissor(x, y, w, h);
       R.setScissorTest(true);
       this.blit.render(R);
     } finally {
-      R.toneMapping = tm; R.outputColorSpace = ocs;
+      R.toneMapping = tm; R.outputColorSpace = ocs; R.autoClear = ac;
       R.setViewport(vp); R.setScissor(sc); R.setScissorTest(st);
     }
     return true;

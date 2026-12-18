@@ -1,9 +1,9 @@
 /* RT 3D VP Studio v0.7.1 */
 import { KeyframeEngine } from './keyframe_engine.js?v=0.8.6&r=1';
-import { SceneManager } from './scene_manager.js?v=0.9.1&r=1';
+import { SceneManager } from './scene_manager.js?v=0.9.1&r=4';
 import { CurveEditorComponent } from './curve_editor.js?v=0.8.6&r=2';
 import { GizmoManager } from './gizmo_manager.js?v=0.8.6&r=1';
-import { applySceneIOMixin } from './scene_io.js?v=0.9.1&r=2';
+import { applySceneIOMixin } from './scene_io.js?v=0.9.1&r=4';
 import { mergeQuality } from './render_quality.js?v=0.9.1&r=1';
 import { applyEnvironment, normalizeEnvironment, matchEnvPreset, ENV_PRESETS } from './environment.js?v=0.8.6&r=1';
 import { applyMaterial, normalizeMaterial, MATERIAL_PRESETS, MATERIAL_KEYS, texturesReady } from './materials.js?v=0.9.1&r=1';
@@ -3330,7 +3330,7 @@ export class SceneKeyframeApp {
       let r;
       if (sm.renderer?.isWebGPURenderer) {
         // WebGPU: the render look itself (webgpu_look.js GpuLook) at the pane's size
-        const { GpuViewportFx } = await import('./webgpu_look.js?v=0.9.1&r=1');
+        const { GpuViewportFx } = await import('./webgpu_look.js?v=0.9.1&r=3');
         r = new GpuViewportFx(THREE, sm.renderer);
         r.colorSource = () => this._renderProfile?.quality?.color || null;
         r.modulesSource = () => this.sceneModules?.posts || [];
@@ -4874,8 +4874,6 @@ export class SceneKeyframeApp {
       this.updateInspector?.();
       return true;
     }
-    if (rec.data?.type === 'particles') this.particles?.remove(targetId);
-    if (rec.data?.type === 'scene_module') this.sceneModules?.remove(targetId);
 
     // If user deletes a Path Curve / trajectory curve directly, clean up its target and remove the curve
     if (rec.data?.type === 'camera_trajectory_curve') {

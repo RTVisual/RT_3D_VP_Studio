@@ -6,6 +6,8 @@ Drives the real studio page in headless Chrome with WebGPU (CDP), like view_lut_
      camera and quality (PSNR), for the project's colour + bloom, and with AO + a film (log) LUT added
   2. follow off: the manual LUT (black_white) and AO apply to the pane (grey picture)
   3. switching it off gives the plain view back; no page exceptions
+  4. split views (0.9.1): every pane draws at its own place on WebGPU (its y counts from the top); none is blacked out by a
+     later pane drawn straight to the canvas (the camera pane's final look, a depth / normal pane)
 
     venv/bin/python custom_nodes/RT_3D_VP_Studio/tests/regress/webgpu_view_check.py [project.rtvp.json]
 A project file (e.g. a WebGPU scene of your own) is rendered instead of the golden scene; RTVP_VIEW_SHOT=<png path>
@@ -207,6 +209,51 @@ async def main_async(tmp, scene_path):
                 check("build_model on WebGPU: 4-view preview made, not empty, the right way up",
                       not r.get("op", {}).get("skipped") and r.get("size") == [640, 640] and r.get("bottom", 0) > 2000
                       and r["bottom"] > 3 * r.get("top", 0), json.dumps(r, ensure_ascii=False)[:500])
+                # 0.9.1: split views on WebGPU. three's WebGPURenderer counts the viewport / scissor y from the top; the
+                # panes passed WebGL's bottom-based y, so the top and bottom rows drew each other's picture. Record the
+                # scissor of one four-pane render (plain panes, and the camera pane through 成片预览) against the pane rects
+                r = await ev("""(async () => {
+                  const R = sm.renderer, calls = [], orig = R.setScissor;
+                  await app.setViewportFx({ enabled: true, follow: true });
+                  app.setViewportLayout('quad', true);
+                  for (let i = 0; i < 3; i++) { sm.renderNow(); await new Promise(res => setTimeout(res, 100)); }
+                  R.setScissor = function (x, y, ww, hh) { if (typeof x === 'number' && hh !== undefined) calls.push([x, y, ww, hh]); return orig.apply(this, arguments); };
+                  try { sm.renderNow(); } finally { R.setScissor = orig; }
+                  const rects = sm.getPaneRects().map(p => { const q = p.renderRect || p; return { view: p.view, x: q.x, y: q.y, w: q.w, h: q.h }; });  // camera panes draw letterboxed
+                  // the picture itself: each pane's mean brightness, read from the canvas texture in the render's own task
+                  // (a WebGPU canvas can't be screenshot headless). A pane drawn straight to the canvas used to clear the
+                  // whole canvas (a WebGPU clear ignores the scissor), blacking out the panes drawn before it
+                  const means = async () => {
+                    const be = R.backend, dev = be.device, c = R.domElement;
+                    sm.renderNow();
+                    const tex = be.context.getCurrentTexture(), W = tex.width, H = tex.height, bpr = Math.ceil(W * 4 / 256) * 256;
+                    const buf = dev.createBuffer({ size: bpr * H, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+                    const enc = dev.createCommandEncoder(); enc.copyTextureToBuffer({ texture: tex }, { buffer: buf, bytesPerRow: bpr }, [W, H]);
+                    dev.queue.submit([enc.finish()]); await buf.mapAsync(GPUMapMode.READ);
+                    const d = new Uint8Array(buf.getMappedRange()), pr = W / c.clientWidth;
+                    const out = sm.getPaneRects().map(p => { const q = p.renderRect || p; let s = 0, n = 0;
+                      for (let y = Math.floor(q.y * pr) + 4; y < (q.y + q.h) * pr - 4; y += 4) for (let x = Math.floor(q.x * pr) + 4; x < (q.x + q.w) * pr - 4; x += 4) {
+                        const o = y * bpr + x * 4; s += d[o] + d[o + 1] + d[o + 2]; n++; }
+                      return +(s / n / 3).toFixed(1); });
+                    buf.unmap(); buf.destroy(); return out;
+                  };
+                  const lit = await means();
+                  sm.panePassModes = sm.panePassModes || {}; const keep = sm.panePassModes[3];
+                  sm.panePassModes[3] = 'depth';
+                  let withDepth; try { withDepth = await means(); } finally { sm.panePassModes[3] = keep; }
+                  await app.setViewportFx({ enabled: false });
+                  app.setViewportLayout('single', true); sm.renderNow();
+                  const bad = calls.filter(([x, y, ww, hh]) => !rects.some(p => p.x === x && p.y === y && p.w === ww && p.h === hh));
+                  const seen = rects.map(p => calls.filter(([x, y]) => x === p.x && y === p.y).length);
+                  return { rects, calls: calls.length, seen, bad: bad.slice(0, 4), lit, withDepth };
+                })()""", timeout=120)
+                check("split views on WebGPU: every pane (and the camera pane's final look) draws at its own place",
+                      r.get("calls", 0) >= 4 and not r.get("bad") and all(n > 0 for n in r.get("seen", [0])) and len(r.get("rects", [])) == 4,
+                      json.dumps(r, ensure_ascii=False)[:600])
+                # 0.9.1: the camera pane's final look (and a depth / normal pane) no longer black out the panes before it
+                check("split views on WebGPU: no pane blacked out by a later one (final-look camera pane, a depth pane last)",
+                      len(r.get("lit", [])) == 4 and min(r["lit"]) > 6 and len(r.get("withDepth", [])) == 4 and min(r["withDepth"][:3]) > 6,
+                      json.dumps({k: r.get(k) for k in ("lit", "withDepth")}))
                 bad = [e for e in cdp.events if e["kind"] == "exception"]
                 check("no page exceptions", not bad, json.dumps(bad[:3], ensure_ascii=False)[:500])
                 task.cancel()

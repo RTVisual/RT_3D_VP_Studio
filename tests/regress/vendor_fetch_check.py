@@ -8,6 +8,8 @@ when RTVP_NPM_REGISTRY is set, and a failure is reported instead of raised. No i
   3. an unreachable mirror: ensure_all reports the set as failed, no exception
      3b. a set checked out with CRLF (Git for Windows) is repaired; a missing built file gets no mirror hint
   4. the studio checks at startup and reports it in /rt_3d_vp/standalone/info (state done, nothing failed here)
+  5. re-patching (every run of the script) leaves the tracked MANIFEST.json and the patched copies byte-identical,
+     also with Windows text-mode writes (LF -> CRLF, simulated): a CRLF MANIFEST made `git pull` refuse on Windows
 
     python3 tests/regress/vendor_fetch_check.py
 """
@@ -47,7 +49,37 @@ def load(path):
     return m
 
 
+def check_repatch_keeps_bytes():
+    """5: apply_three_patches as on Windows: a text-mode write without newline= turns LF into CRLF there."""
+    import builtins
+    dv = load(os.path.join(PLUGIN, "download_vendor.py"))
+
+    def win_open(file, mode="r", *a, **kw):
+        if "b" not in mode and any(c in mode for c in "wax") and kw.get("newline") is None and len(a) < 4:
+            kw["newline"] = "\r\n"
+        return builtins.open(file, mode, *a, **kw)
+
+    dv.open = win_open  # shadows the builtin inside download_vendor only
+    for name in dv.THREE_MODULE_PATCHES:
+        base = os.path.join(PLUGIN, "vendor_modules", name)
+        man = os.path.join(base, "MANIFEST.json")
+        if not os.path.isfile(man):
+            continue
+        before = open(man, "rb").read()
+        try:
+            ok = dv.apply_three_patches(name, log=lambda m: None)
+            after = open(man, "rb").read()
+            patched = json.loads(after).get("patched", {})
+            crlf = [k for k in patched if b"\r\n" in open(os.path.join(base, k), "rb").read()]
+        finally:
+            if open(man, "rb").read() != before:
+                open(man, "wb").write(before)
+        check(f"{name}: re-patching keeps MANIFEST.json byte-identical and LF (Windows writes simulated)",
+              ok and after == before and not crlf, f"changed={after != before} crlf_patched={crlf}")
+
+
 def main():
+    check_repatch_keeps_bytes()
     tmp = tempfile.mkdtemp(prefix="rtvp_vendor_")
     hits = []
 

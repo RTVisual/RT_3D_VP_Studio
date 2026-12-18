@@ -229,8 +229,14 @@ def apply_three_patches(name=DEFAULT_THREE_MODULES, log=print):
         patched[patch["dst"]] = {"from": patch["src"], "sha256": hashlib.sha256((header + text).encode("utf-8")).hexdigest()}
         log(f"[✓] patched {patch['dst']}")
     manifest["patched"] = patched
-    with open(man_path, "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=1)
+    # MANIFEST.json is tracked by git with no line-ending conversion (.gitattributes: vendor_modules/** -text): written
+    # with LF and only when it changed, else a Windows checkout shows it modified (CRLF) and `git pull` refuses
+    data = json.dumps(manifest, indent=1).encode("utf-8")
+    with open(man_path, "rb") as f:
+        same = f.read() == data
+    if not same:
+        with open(man_path, "wb") as f:
+            f.write(data)
     return True
 
 

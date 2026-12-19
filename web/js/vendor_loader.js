@@ -135,7 +135,7 @@
         lighting = (renderer === "webgpu" || lighting === "standard") ? "standard" : (lighting === "physical" ? "physical" : "legacy");
         window.RT_VP_LIGHTING_PROFILE = lighting;
         if (!compatOff) {
-            const { applyThreeCompat } = await import("/extensions/RT_3D_VP_Studio/js/three_compat.js?v=0.9.1&r=1");
+            const { applyThreeCompat } = await import("/extensions/RT_3D_VP_Studio/js/three_compat.js?v=0.9.1&r=2");
             const rep = applyThreeCompat(T, { physical: lighting !== "legacy", standard: lighting === "standard" });
             if (rep.problems.length) console.error("[RT 3D VP Studio] three compat problems:", rep.problems);
         } else {

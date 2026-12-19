@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RT 3D VP Studio v0.9.1 — Real-Time 3D Virtual Production</title>
   <link rel="stylesheet" href="./css/studio.css?v=0.8.6&r=2">
-  <script src="./js/vendor_loader.js?v=0.9.1&r=2"></script>
+  <script src="./js/vendor_loader.js?v=0.9.1&r=3"></script>
 </head>
 <body>
   <div id="app-container">
@@ -81,9 +81,10 @@
 
         <div id="viewport-fx-group" style="display:inline-flex;align-items:center;gap:4px;background:#181b24;border:1px solid #334155;border-radius:4px;padding:1px 6px;height:26px;box-sizing:border-box;flex-shrink:0;" title="成片效果预览：只作用于 camera 视图的成片显示；数据通道、出片不受影响">
           <button id="btn-viewport-fx" type="button" class="btn-secondary" style="height:20px;padding:1px 6px;" title="在 camera 视图里预览出片效果（会多占一些 GPU）">成片预览: 关</button>
-          <label style="display:inline-flex;align-items:center;gap:2px;font-size:11px;color:#94a3b8;" title="勾选：camera 视图按渲染设置（出片画质）的色彩、曝光、后期链、LUT、AO 显示（项目渲染配置 + 当前渲染设置）。不预览：超采样、运动模糊、景深、柔和阴影、天空光、SMAA，路径追踪按光栅显示。关掉后只用右边手选的 AO 和 LUT"><input id="chk-viewport-fx-follow" type="checkbox" checked style="margin:0;">渲染设置</label>
+          <label style="display:inline-flex;align-items:center;gap:2px;font-size:11px;color:#94a3b8;" title="勾选：camera 视图按渲染设置（出片画质）的色彩、曝光、后期链、LUT、AO 显示（项目渲染配置 + 当前渲染设置）。不预览：超采样、运动模糊、景深、柔和阴影、天空光、SMAA，路径追踪按光栅显示。关掉后只用右边手选的 AO。右边的 LUT 选了就盖住渲染设置的 LUT，只在视图里"><input id="chk-viewport-fx-follow" type="checkbox" checked style="margin:0;">渲染设置</label>
           <label style="display:inline-flex;align-items:center;gap:2px;font-size:11px;color:#94a3b8;" title="环境光遮蔽（N8AO，半分辨率预览）"><input id="chk-viewport-fx-ao" type="checkbox" checked style="margin:0;">AO</label>
-          <select id="viewport-fx-lut" title="手选预览的 LUT（不勾“渲染设置”时）；可导入自己的 .cube / .3dl" style="height:20px;max-width:120px;background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:3px;font-size:11px;"></select>
+          <select id="viewport-fx-lut" title="视图 LUT：叠在 camera 视图上，成片预览开或关都生效；只在视图里，不进出片（出片的 LUT 在渲染设置里）；可导入自己的 .cube / .3dl" style="height:20px;max-width:120px;background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:3px;font-size:11px;"></select>
+          <span id="viewport-fx-note" style="display:none;font-size:12px;color:#fbbf24;cursor:help;">ⓘ</span>
         </div>
 
         <div id="header-right-drawer-btns" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -494,7 +495,7 @@
   </div>
 
   <script type="module">
-    import { SceneKeyframeApp } from './js/app.js?v=0.9.1&r=9';
+    import { SceneKeyframeApp } from './js/app.js?v=0.9.1&r=12';
     window.addEventListener('DOMContentLoaded', async () => {
       const statusBanner = document.getElementById('engine-status-banner');
       const updateBanner = (msg) => {

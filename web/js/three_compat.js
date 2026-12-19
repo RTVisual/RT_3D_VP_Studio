@@ -250,6 +250,25 @@ export function applyThreeCompat(T, opts = {}) {
     }
   } catch (e) { fail('height fog: ' + e.message); }
 
+  // 7. (0.9.1, WebGPU) three's ClusteredLighting addon replaces its light grid storage when a render needs a bigger grid
+  //    than any before (a larger render target) and destroys the old one, but BundleGroups recorded earlier keep
+  //    replaying draws bound to it: WebGPU then rejects the pass, so that picture and every later one is black. The grid
+  //    is fitted here, right before the render, and the scene's bundles are recorded again when the storage changed.
+  if (T.WebGPURenderer && T.BundleGroup) try {
+    const render = T.WebGPURenderer.prototype.render;
+    T.WebGPURenderer.prototype.render = function (scene, camera) {
+      const active = this.lighting?._activeRenders;  // only ClusteredLighting has it; a render nested in itself has its own grid
+      const node = active && scene && !active.get(scene) ? this.lighting.getNode(scene) : null;
+      if (node?.isClusteredLightsNode && node.updateSize) {
+        const before = node._lightIndexes?.value;
+        node.updateSize();
+        if (before && node._lightIndexes.value !== before) scene.traverse(o => { if (o.isBundleGroup) o.needsUpdate = true; });
+      }
+      return render.call(this, scene, camera);
+    };
+    ok('ClusteredLighting grid growth records BundleGroups again');
+  } catch (e) { fail('ClusteredLighting: ' + e.message); }
+
   T.__rtCompat = report;
   return report;
 }

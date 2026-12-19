@@ -169,6 +169,26 @@ async def main_async(tmp):
                       bool(r.get("bad_error")) and "needs 64 rows" in r["bad_error"] and r.get("bad_lut") == "none" and r.get("same_after_bad", 0) > 35,
                       json.dumps({k: r.get(k) for k in ("bad_error", "bad_lut", "same_after_bad")}, ensure_ascii=False))
 
+                # 0.9.2: the toolbar LUT is a layer of its own: picked in the toolbar it shows with the preview off (and
+                # leaves the switch alone), and over the render's LUT with 渲染设置 checked (the ⓘ says it is not in renders)
+                r = await ev("(async () => {" + PANE_JS + """
+                  const d = w.document, sel = d.getElementById('viewport-fx-lut'), wait = () => new Promise(r => setTimeout(r, 400));
+                  await app.setViewportFx({ enabled: false, follow: true, ao: false, lut: 'none' }); await wait();
+                  const plain = pane();
+                  sel.value = 'file:luts/invert.cube'; await sel.onchange(); await wait();
+                  const off = pane(), fxOff = { ...sm.viewportFx };
+                  await app.setViewportFx({ enabled: true, follow: true }); await wait();
+                  const follow = pane(), disabled = sel.disabled;
+                  app.syncViewportFxNote(); const note = d.getElementById('viewport-fx-note').title;
+                  await app.setViewportFx({ lut: 'none' }); await wait();
+                  const followPlain = pane();
+                  await app.setViewportFx({ enabled: false, lut: 'none' });
+                  return { fxOff, off_inv: inv(plain.px, off.px), follow_inv: inv(followPlain.px, follow.px), disabled, note };
+                })()""")
+                check("viewport: the toolbar LUT shows with the preview off and over the render's LUT with follow; picking it leaves the switch off",
+                      r.get("fxOff", {}).get("enabled") is False and r.get("off_inv", 99) < 4 and r.get("follow_inv", 99) < 6
+                      and r.get("disabled") is False and "LUT" in (r.get("note") or ""), json.dumps(r, ensure_ascii=False)[:500])
+
                 # 3. follow the final quality
                 looks = {
                     "agx": {"color": {"mode": "agx", "exposure": 0.5}},

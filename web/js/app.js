@@ -1,9 +1,9 @@
 /* RT 3D VP Studio v0.7.1 */
 import { KeyframeEngine } from './keyframe_engine.js?v=0.8.6&r=1';
-import { SceneManager } from './scene_manager.js?v=0.9.1&r=4';
+import { SceneManager } from './scene_manager.js?v=0.9.1&r=7';
 import { CurveEditorComponent } from './curve_editor.js?v=0.8.6&r=2';
 import { GizmoManager } from './gizmo_manager.js?v=0.8.6&r=1';
-import { applySceneIOMixin } from './scene_io.js?v=0.9.1&r=4';
+import { applySceneIOMixin } from './scene_io.js?v=0.9.1&r=7';
 import { mergeQuality } from './render_quality.js?v=0.9.1&r=1';
 import { applyEnvironment, normalizeEnvironment, matchEnvPreset, ENV_PRESETS } from './environment.js?v=0.8.6&r=1';
 import { applyMaterial, normalizeMaterial, MATERIAL_PRESETS, MATERIAL_KEYS, texturesReady } from './materials.js?v=0.9.1&r=1';
@@ -3294,12 +3294,13 @@ export class SceneKeyframeApp {
 
   /** 0.8.5 "成片预览" in the camera panes: {enabled, follow, ao, lut}. Saved with the scene (viewport_fx).
    *  0.8.7 follow (default on): the panes show the final render quality (finalQuality(): colour, exposure, post chain,
-   *  LUT, AO); follow off: the editor's colours plus the manual ao / lut. A LUT file that cannot be loaded is dropped
-   *  and reported in `error`. */
+   *  LUT, AO); follow off: the editor's colours plus the manual ao. 0.9.2: `lut` (the toolbar's LUT) is a layer of its
+   *  own on the camera panes: it shows with the preview off, on, and over the render's LUT with follow; it never reaches
+   *  a render. A LUT file that cannot be loaded is dropped and reported in `error`. */
   async setViewportFx(cfg = {}, { silent = false } = {}) {
     const sm = this.sceneManager;
     const prev = sm.viewportFx || { enabled: false, follow: true, ao: true, lut: 'none' };
-    const { normalizeLutKey } = await import('./film_luts.js?v=0.8.7&r=1');
+    const { normalizeLutKey, ensureLut } = await import('./film_luts.js?v=0.8.7&r=1');
     const next = {
       enabled: cfg.enabled !== undefined ? !!cfg.enabled : !!prev.enabled,
       follow: cfg.follow !== undefined ? !!cfg.follow : prev.follow !== false,
@@ -3307,14 +3308,15 @@ export class SceneKeyframeApp {
       lut: cfg.lut !== undefined ? normalizeLutKey(cfg.lut) : (prev.lut || 'none')
     };
     sm.viewportFx = next;
-    if (next.enabled) await this.ensureViewportFxRenderer();
     let error = null;
-    if (next.enabled) {
-      try { await sm.viewportFxRenderer.prepare(next); } catch (e) {
-        error = e.message || String(e);
-        if (next.lut !== 'none' && !next.follow) { next.lut = 'none'; await sm.viewportFxRenderer.prepare(next).catch(() => {}); }
-      }
+    // a LUT file that cannot be read is dropped here, whichever mode would show it
+    if (next.lut !== 'none') try { await ensureLut(next.lut); } catch (e) { error = e.message || String(e); next.lut = 'none'; }
+    if (next.enabled || next.lut !== 'none') {  // the LUT alone also draws the panes through the look renderer
+      await this.ensureViewportFxRenderer();
+      const cfg = next.enabled ? next : { enabled: true, follow: false, ao: false, lut: next.lut };  // as scene_manager draws it
+      try { await sm.viewportFxRenderer.prepare(cfg); } catch (e) { error = error || e.message || String(e); }
     }
+    this._viewportFxError = error;  // shown by syncViewportFxNote (e.g. the AO addon or a LUT file that cannot load)
     this.syncViewportFxUI();
     sm.render?.();
     if (!silent) this.notifyChange?.({ suppressUndo: true });
@@ -3322,7 +3324,7 @@ export class SceneKeyframeApp {
   }
 
   /** The camera panes' look renderer (sm.viewportFxRenderer), made once. 0.9.1: also without 成片预览 on WebGPU pages
-   *  whose scene modules have a post(): scene_manager then draws the camera panes through it with the modules' chain. */
+   *  whose scene modules have a post(): scene_manager then draws the camera panes through it (0.9.2: without the modules' chain). */
   async ensureViewportFxRenderer() {
     const sm = this.sceneManager;
     if (!sm.viewportFxRenderer) {
@@ -3330,7 +3332,7 @@ export class SceneKeyframeApp {
       let r;
       if (sm.renderer?.isWebGPURenderer) {
         // WebGPU: the render look itself (webgpu_look.js GpuLook) at the pane's size
-        const { GpuViewportFx } = await import('./webgpu_look.js?v=0.9.1&r=3');
+        const { GpuViewportFx } = await import('./webgpu_look.js?v=0.9.1&r=5');
         r = new GpuViewportFx(THREE, sm.renderer);
         r.colorSource = () => this._renderProfile?.quality?.color || null;
         r.modulesSource = () => this.sceneModules?.posts || [];
@@ -3339,7 +3341,9 @@ export class SceneKeyframeApp {
         r = new ViewportFx(THREE);
         r.frameSource = () => [this.engine?.currentFrame || 0, this.engine?.fps || 24];
       }
-      r.qualitySource = () => this.finalQuality();
+      // the toolbar LUT over the render's (0.9.2): the panes only, the render keeps its own
+      r.qualitySource = () => { const q = this.finalQuality(), lut = sm.viewportFx?.lut;
+        return lut && lut !== 'none' ? { ...(q || {}), lut } : q; };
       r.onLoaded = () => sm.requestRender();  // 0.9: its lazy loads (AO addon, LUT file, WebGPU pipeline) landed
       sm.viewportFxRenderer = r;
     }
@@ -3361,8 +3365,45 @@ export class SceneKeyframeApp {
     if (sel) {
       if (fx.lut && fx.lut !== 'none' && ![...sel.options].some(o => o.value === fx.lut)) this._addLutOption(sel, fx.lut);
       sel.value = fx.lut || 'none';
-      sel.disabled = fx.follow !== false;
     }
+  }
+
+  /** 0.9.2: the ⓘ next to the 成片预览 controls says what the camera panes really show (the look renderer's status after a draw):
+   *  a scene module that makes the picture itself, render settings the pane or WebGPU leaves out, a load error. */
+  syncViewportFxNote() {
+    const el = document.getElementById('viewport-fx-note');
+    if (!el) return;
+    const sm = this.sceneManager, fx = sm.viewportFx || {};
+    const gpu = !!sm.renderer?.isWebGPURenderer;
+    // WebGPU draws the camera panes through the look renderer whenever a scene module has a post(), also with fx off
+    const st = (fx.enabled || (gpu && this.sceneModules?.posts?.length)) ? (sm.viewportFxRenderer?.status || {}) : {};
+    const LABEL = { motion_blur: '运动模糊', dof: '景深', sky: '天空光', soft_shadows: '柔和阴影', pathtrace: '路径追踪' };
+    // WebGPU: what its look leaves out (webgpu_look.js skipped); WebGL: what only the render adds to the pane's look
+    const q = !gpu && fx.enabled && fx.follow ? (this.finalQuality() || {}) : {};
+    const left = (gpu ? (st.skipped || []).filter(k => LABEL[k] || k.startsWith('post.')) : Object.keys(LABEL).filter(k => q[k])).map(k => LABEL[k] || k);
+    const error = st.error || (fx.enabled && this._viewportFxError);
+    let text = '', tip = '';
+    const lutOver = fx.enabled && fx.follow !== false && fx.lut && fx.lut !== 'none';
+    if (error) { text = '预览出错'; tip = error; }
+    else if (st.own) { text = '模块自带成片'; tip = `场景模块 ${st.own} 自己输出成片画面：色彩、曝光、后期由它决定，这里最多只影响 AO 和 LUT。关掉成片预览看不带模块后期的画面`; }
+    else if (!fx.enabled) { /* plain view */ }
+    else if (left.length) {
+      text = gpu ? `${left.length} 项不生效` : `${left.length} 项未预览`;
+      tip = (gpu ? 'WebGPU 不渲染这些，出片也一样：' : '这些只在出片时有：') + left.join('、');
+    } else if (st.follow && (!st.color || st.color === 'none') && !st.post && st.lut === 'none' && !st.ao) {
+      text = '无可预览效果'; tip = '当前渲染设置里没有色彩、后期、LUT、AO：成片预览只隐藏辅助线';
+    }
+    if (lutOver && !error) {
+      const name = document.getElementById('viewport-fx-lut')?.selectedOptions?.[0]?.textContent || fx.lut;
+      const lutTip = `camera 视图套的是工具栏的 LUT（${name}）；出片用渲染设置里的 LUT，工具栏的不进出片。要和出片一致，把工具栏 LUT 选回“无”`;
+      tip = tip ? tip + '\n' + lutTip : lutTip;
+      text = text || '视图 LUT 不进出片';
+    }
+    // a mark with the text in its tooltip: the toolbar row is full, a label there wraps it and costs viewport height
+    const title = text ? text + '\n' + tip : '';
+    if (this._viewportFxNote === title) return;  // not el.title: the page translates it (i18n.js)
+    this._viewportFxNote = el.title = title;
+    el.style.display = text ? '' : 'none';
   }
 
   _addLutOption(sel, key) {
@@ -3425,7 +3466,7 @@ export class SceneKeyframeApp {
         if (!lut) { this.syncViewportFxUI(); return; }
         if (![...sel.options].some(o => o.value === lut)) this._addLutOption(sel, lut);
       }
-      const r = await this.setViewportFx({ lut, enabled: lut !== 'none' ? true : undefined });
+      const r = await this.setViewportFx({ lut });  // 0.9.2: on its own, the preview switch stays as it is
       if (r.error) alert('成片预览：' + r.error);
     };
   }
@@ -5437,6 +5478,7 @@ export class SceneKeyframeApp {
       }
       this.updateDirectorHudOverlay();
       this.sceneManager.renderNow();
+      this.syncViewportFxNote();
     };
 
     requestAnimationFrame(loop);

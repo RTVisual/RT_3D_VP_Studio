@@ -8,6 +8,9 @@ Drives the real studio page in headless Chrome with WebGPU (CDP), like view_lut_
   3. switching it off gives the plain view back; no page exceptions
   4. split views (0.9.1): every pane draws at its own place on WebGPU (its y counts from the top); none is blacked out by a
      later pane drawn straight to the canvas (the camera pane's final look, a depth / normal pane)
+  5. 0.9.2: the same frame rendered again with other render settings is a new picture (the frame cache key had no quality
+     on WebGPU); a change in the studio's render settings asks the editor for a frame, and the options WebGPU does not
+     render are greyed out there; follow off keeps a scene module's post() (it was dropped), and the toolbar's ⓘ says so
 
     venv/bin/python custom_nodes/RT_3D_VP_Studio/tests/regress/webgpu_view_check.py [project.rtvp.json]
 A project file (e.g. a WebGPU scene of your own) is rendered instead of the golden scene; RTVP_VIEW_SHOT=<png path>
@@ -47,6 +50,8 @@ def make_scene(path=None):
         scene["meta"][k] = 48
     scene["render_profile"] = {"renderer": "webgpu", "quality": {"color": {"mode": "agx", "exposure": 0.5},
                                                                  "post": {"bloom": {"intensity": 0.3, "radius": 0.5, "threshold": 0.8}}}}
+    # saved before 0.9.2 (no lut_free): this LUT was not showing (渲染设置 checked), so it must not show now either
+    scene["viewport_fx"] = {"enabled": False, "follow": True, "ao": True, "lut": "black_white"}
     return scene
 
 
@@ -67,7 +72,7 @@ JS = """
     return +(10 * Math.log10(255 * 255 / Math.max(1e-9, s / n))).toFixed(2); };
   const mean = (a) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += a[i] + a[i + 1] + a[i + 2]; return +(s / (a.length / 4 * 3)).toFixed(2); };
   const grey = (a) => { let m = 0; for (let i = 0; i < a.length; i += 4) m = Math.max(m, Math.abs(a[i] - a[i + 1]), Math.abs(a[i + 1] - a[i + 2])); return m; };
-  const offline = async (W, H) => { const outs = await app.renderShotsOutPassesOffscreen({ high_quality: true,
+  const offline = async (W, H, quality) => { const outs = await app.renderShotsOutPassesOffscreen({ high_quality: true, quality,
     width: W, height: H, render_width: W, render_height: H, total_frames: 48, fps: 24,
     groups: [{ camera: camName, shot: camName, output: true, frame: 0, passes: ['shader'], frame_linked: true, pass_linked: [false] }] });
     return decode(outs[0][0], W, H); };
@@ -84,6 +89,21 @@ async def main_async(tmp, scene_path):
     from rt3dvp.rt_vp import platform_util as pu
     sp = os.path.join(tmp, "view.json")
     json.dump(make_scene(scene_path), open(sp, "w"))
+    if not scene_path:  # a scene module whose post() makes the finished picture: red only
+        mod = os.path.join(tmp, "data", "input", "3d_assets", "scenes", "_fx_post")
+        os.makedirs(mod)
+        open(os.path.join(mod, "scene.js"), "w").write(
+            "export default { init() {}, update() {}, post(ctx, { color }) {\n"
+            "  return { node: ctx.THREE.TSL.vec4(color.r, 0, 0, 1), colorTransform: false }; } };\n")
+        # three's ClusteredLighting with a BundleGroup (as the moss page): the light grid grows with the render size
+        os.makedirs(mod.replace("_fx_post", "_cluster"))
+        open(os.path.join(mod.replace("_fx_post", "_cluster"), "scene.js"), "w").write(
+            "import { ClusteredLighting } from 'three/addons/lighting/ClusteredLighting.js';\n"
+            "export default { init(ctx) { const T = ctx.THREE, R = ctx.renderer; ctx.state = { lighting: R.lighting };\n"
+            "  R.lighting = new ClusteredLighting(64, 32, 24, 64);\n"
+            "  const g = new T.BundleGroup(); g.add(new T.Mesh(new T.SphereGeometry(1), new T.MeshStandardNodeMaterial()));\n"
+            "  const l = new T.PointLight(0xffffff, 40); l.position.set(0, 3, 3); ctx.root.add(g, l); },\n"
+            "  update() {}, dispose(ctx) { ctx.renderer.lighting.dispose?.(); ctx.renderer.lighting = ctx.state.lighting; } };\n")
     port, cport = free_port(), free_port()
     S = f"http://127.0.0.1:{port}"
     # a project of the user's keeps its assets: served from the real data root
@@ -125,13 +145,15 @@ async def main_async(tmp, scene_path):
                         break
                     await asyncio.sleep(0.5)
                 check("page on WebGPU with the scene", ok)
+                if ok and not scene_path:
+                    r = await ev("({ ...sm.viewportFx })")
+                    check("a scene saved before 0.9.2 with a toolbar LUT that was not showing opens without it", r.get("lut") == "none", json.dumps(r))
                 if not ok:
                     return
                 # a warm-up render: a scene module can bake its lighting after load and update some state (canyon: the ball's
                 # reflection) only per rendered frame; the render waits for and does both, the comparison is about the preview
                 await ev("(async () => {" + JS + " await offline(64, 36); return 1; })()", timeout=600)
 
-                follow_psnr = {}
                 looks = {"project": None, "ao_film_lut": {"ao": True, "lut": "kodak2383"}}
                 for name, extra in looks.items():
                     r = await ev("(async () => {" + JS + f"""
@@ -153,7 +175,6 @@ async def main_async(tmp, scene_path):
                     }})()""", timeout=600)
                     for k, url in ((r or {}).pop("dump", None) or {}).items():
                         open(os.path.join(os.environ["RTVP_VIEW_DUMP"], f"{name}_{k}.png"), "wb").write(base64.b64decode(url.split(",", 1)[1]))
-                    follow_psnr[name] = (r or {}).get("preview_vs_final", 0)
                     check(f"follow {name}: the camera pane matches the final render (PSNR >= 35 dB)",
                           not (r or {}).get("res", {}).get("error") and r.get("preview_vs_final", 0) >= 35
                           and not r.get("status", {}).get("error"), json.dumps(r, ensure_ascii=False)[:600])
@@ -168,6 +189,25 @@ async def main_async(tmp, scene_path):
                 check("follow off: the manual LUT (black_white) and AO apply to the pane",
                       r.get("res", {}).get("lut") == "black_white" and r.get("grey", 99) <= 3 and r.get("status", {}).get("ao")
                       and r.get("mean", 0) > 5, json.dumps(r, ensure_ascii=False)[:500])
+                # 0.9.2: the toolbar LUT is a layer of its own: picked in the toolbar it shows with the preview off (and
+                # leaves the switch alone), and over the render's LUT with 渲染设置 checked (the ⓘ says it is not in renders)
+                r = await ev("(async () => {" + JS + """
+                  const d = w.document, sel = d.getElementById('viewport-fx-lut');
+                  await app.setViewportFx({ enabled: false, follow: true, ao: false, lut: 'none' });
+                  sel.value = 'black_white'; await sel.onchange();
+                  const fxOff = { ...sm.viewportFx };
+                  if (!await ready()) return { fxOff, ready: false };
+                  const off = grey((await grab()).px);
+                  await app.setViewportFx({ enabled: true, follow: true });
+                  if (!await ready()) return { fxOff, off, ready: false };
+                  const follow = grey((await grab()).px), status = { ...fx0().status };
+                  app.syncViewportFxNote();
+                  return { fxOff, off, follow, status, disabled: sel.disabled, note: d.getElementById('viewport-fx-note').title };
+                })()""", timeout=300)
+                check("the toolbar LUT shows with the preview off and over the render's LUT with follow; picking it leaves the switch off",
+                      r.get("fxOff", {}).get("enabled") is False and r.get("fxOff", {}).get("lut") == "black_white" and r.get("off", 99) <= 3
+                      and r.get("follow", 99) <= 3 and r.get("disabled") is False and "LUT" in (r.get("note") or ""),
+                      json.dumps(r, ensure_ascii=False)[:500])
                 if os.environ.get("RTVP_VIEW_SHOT"):
                     # the WebGPU canvas, read in the same task as the render (headless screenshots show it empty)
                     url = await ev("(sm.renderNow(), w.document.getElementById('three-canvas').toDataURL('image/png'))")
@@ -178,16 +218,13 @@ async def main_async(tmp, scene_path):
                 r = await ev("(async () => {" + JS + """
                   if (!(app.sceneModules && app.sceneModules.posts.length)) return { skipped: 'no scene module post()' };
                   if (!await ready()) return { ready: false, status: fx0() && fx0().status };
-                  const prev = await grab();
-                  const ref = await offline(prev.W, prev.H);
-                  return { status: { ...fx0().status }, preview_vs_final: psnr(prev.px, ref), mean_preview: mean(prev.px), mean_final: mean(ref) };
+                  return { status: { ...fx0().status }, mean_preview: mean((await grab()).px) };
                 })()""", timeout=600)
                 if not r.get("skipped"):
-                    # as close to the final render as 成片预览 (follow) got above: a module scene's pane can differ from its
-                    # render by itself (temporal effects); the plain view (project colour only) is far off
-                    need = min(35, follow_psnr.get("project", 35) - 1)
-                    check(f"fx off: a scene module's post() draws the camera pane (PSNR >= {need:.1f} dB vs the final render)",
-                          r.get("preview_vs_final", 0) >= need and r.get("status", {}).get("modules"), json.dumps(r, ensure_ascii=False)[:500])
+                    # 0.9.2: off is the work view (the project colour and exposure, without the modules' post()); 0.9.1 drew
+                    # the modules' picture there too, so the switch changed nothing in these projects
+                    check("fx off: the camera pane shows the scene without the scene modules' post(), not black or white",
+                          r.get("status", {}).get("modules") == 0 and 3 < r.get("mean_preview", 0) < 245, json.dumps(r, ensure_ascii=False)[:500])
                 # 0.9.1: build_model's 4-view preview on WebGPU (it read pixels synchronously, WebGL only). A wide slab under
                 # a thin pole: in the front view (top-left quarter) most model pixels are in the lower half, not flipped
                 r = await ev("""(async () => {
@@ -254,6 +291,66 @@ async def main_async(tmp, scene_path):
                 check("split views on WebGPU: no pane blacked out by a later one (final-look camera pane, a depth pane last)",
                       len(r.get("lit", [])) == 4 and min(r["lit"]) > 6 and len(r.get("withDepth", [])) == 4 and min(r["withDepth"][:3]) > 6,
                       json.dumps({k: r.get(k) for k in ("lit", "withDepth")}))
+                # 0.9.2: on WebGPU the quality was not in the frame cache key: the same frame with other render settings
+                # came back as the cached picture (the scene itself unchanged)
+                r = await ev("(async () => {" + JS + """
+                  if (app.sceneModules && app.sceneModules.posts.length) return { skipped: 'a scene module makes the picture' };
+                  const a = mean(await offline(64, 36, { color: { mode: 'agx', exposure: 0.5 } }));
+                  const b = mean(await offline(64, 36, { color: { mode: 'agx', exposure: -3 } }));
+                  return { a, b };
+                })()""", timeout=300)
+                if not r.get("skipped"):
+                    check("the same frame rendered with other render settings is a new picture (frame cache)",
+                          r.get("a", 0) > 2 * r.get("b", 1e9) and r.get("b", 0) > 0, json.dumps(r))
+                # 0.9.2: the studio's render settings (host page): a change asks the editor for a frame (成片预览 follows
+                # them, the editor draws on demand); what WebGPU does not render is greyed out
+                r = await ev("""(async () => {
+                  const d = w.parent.document, el = d.getElementById('rAo');
+                  const flip = () => { el.checked = !el.checked; el.dispatchEvent(new w.parent.Event('change')); };
+                  sm._renderUntil = 0; flip();
+                  const asked = sm._renderUntil > w.performance.now();  // the editor frame's clock, not this page's
+                  const greyed = ['rSsaa', 'rMb', 'rDof', 'rSky', 'rSoftShadows', 'rSmaa'].filter(id => d.getElementById(id).disabled);
+                  flip();
+                  return { asked, greyed, ao: d.getElementById('rAo').disabled, color: d.getElementById('rColor').disabled };
+                })()""")
+                check("render settings: a change asks for a frame; the options WebGPU does not render are greyed out",
+                      r.get("asked") and len(r.get("greyed", [])) == 6 and r.get("ao") is False and r.get("color") is False, json.dumps(r))
+                if not scene_path:
+                    # 0.9.2: follow off (manual AO / LUT) dropped the scene modules' post(): the pane showed a picture the
+                    # project never renders. The module here outputs red only
+                    r = await ev("(async () => {" + JS + """
+                      await app.executeAgentLiveCommand({ ops: [{ action: 'add_scene_module', id: 'fxpost', src: '_fx_post/scene.js' }] });
+                      await app.sceneModules.ready();
+                      const res = await app.setViewportFx({ enabled: true, follow: false, ao: false, lut: 'none' });
+                      const error = (app.sceneModules.entries.get('fxpost') || {}).error || null;
+                      if (!await ready()) return { res, ready: false, error, status: fx0() && fx0().status };
+                      const px = (await grab()).px; let red = 0, other = 0;
+                      for (let i = 0; i < px.length; i += 4) { red = Math.max(red, px[i]); other = Math.max(other, px[i + 1], px[i + 2]); }
+                      const status = { ...fx0().status };
+                      app.syncViewportFxNote();
+                      const note = w.document.getElementById('viewport-fx-note').title;
+                      await app.setViewportFx({ enabled: false });
+                      let offOther = 0;  // 成片预览 off: the scene without the module's post(), so not red only
+                      if (await ready()) { const p = (await grab()).px; for (let i = 0; i < p.length; i += 4) offOther = Math.max(offOther, p[i + 1], p[i + 2]); }
+                      return { red, other, error, note, own: status.own, modules: status.modules, offOther, offModules: fx0().status.modules };
+                    })()""", timeout=300)
+                    check("follow off keeps a scene module's post(), 成片预览 off drops it; the toolbar's note names the module",
+                          r.get("red", 0) > 20 and r.get("other", 99) <= 2 and r.get("own") == "fxpost" and "fxpost" in (r.get("note") or "")
+                          and r.get("offOther", 0) > 20 and r.get("offModules") == 0,
+                          json.dumps(r, ensure_ascii=False)[:500])
+                    # 0.9.2: a render larger than any before made ClusteredLighting replace its grid storage; BundleGroups
+                    # recorded earlier kept drawing with the destroyed one: that picture and every later one was black
+                    r = await ev("(async () => {" + JS + """
+                      await app.executeAgentLiveCommand({ ops: [{ action: 'add_scene_module', id: 'cluster', src: '_cluster/scene.js' }] });
+                      await app.sceneModules.ready();
+                      const error = (app.sceneModules.entries.get('cluster') || {}).error || null;
+                      for (let i = 0; i < 5; i++) { sm.renderNow(); await new Promise(r => setTimeout(r, 100)); }
+                      const small = mean(await offline(64, 36)), big = mean(await offline(1920, 1080)), after = mean(await offline(128, 72));  // not the cached 64x36
+                      return { error, clustered: !!sm.renderer.lighting._activeRenders, small, big, after };
+                    })()""", timeout=300)
+                    check("a larger render with ClusteredLighting and a BundleGroup is not black, nor the ones after it",
+                          r.get("clustered") and not r.get("error") and r.get("small", 0) > 2 and r.get("big", 0) > r["small"] / 2
+                          and r.get("after", 0) > r["small"] / 2, json.dumps(r, ensure_ascii=False)[:500])
                 bad = [e for e in cdp.events if e["kind"] == "exception"]
                 check("no page exceptions", not bad, json.dumps(bad[:3], ensure_ascii=False)[:500])
                 task.cancel()

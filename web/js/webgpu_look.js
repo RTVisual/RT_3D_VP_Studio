@@ -70,6 +70,7 @@ export class GpuLook {
       if (o.frame) this.frames.push(o.frame);
       if (o.colorTransform === false) { display = e.id; break; }
     }
+    this.own = display || null;
     if (display) {
       for (const k of ['color', 'post']) if (q[k]) this.skipped.push(`${k} (scene module ${display} makes its own output)`);
       this.toneMapping = THREE.NoToneMapping; this.exposure = 1; post = {};
@@ -148,9 +149,9 @@ export class GpuLook {
 
 /** "成片预览" in the camera panes of a WebGPU page: the render look (GpuLook) drawn into the pane, so the pane shows
  *  what Shots out renders. Same interface as render_fx.ViewportFx (the WebGL one): prepare(settings),
- *  renderPane(...) -> false = draw the plain view, status. follow: the final quality (qualitySource) and the scene
- *  modules' post chains (modulesSource); follow off: the editor's look (colorSource: the project colour, as the plain
- *  WebGPU view) plus the manual ao / lut. */
+ *  renderPane(...) -> false = draw the plain view, status. follow: the final quality (qualitySource); follow off: the
+ *  editor's look (colorSource: the project colour, as the plain WebGPU view) plus the manual ao / lut. The scene
+ *  modules' post chains (modulesSource) run in both, as in the render; not when 成片预览 is off (settings.modules false). */
 export class GpuViewportFx {
   constructor(THREE, renderer) {
     this.THREE = THREE;
@@ -187,7 +188,9 @@ export class GpuViewportFx {
     if (!this.ready) return false;
     const THREE = this.THREE, R = renderer;
     const Q = this._quality(settings);
-    const mods = settings?.follow || settings?.modules ? (this.modulesSource?.() || []) : [];  // modules: scene_manager 0.9.1
+    // also with follow off: without them the manual ao / lut sat on a picture the project never renders.
+    // settings.modules false: 成片预览 is off (scene_manager), the pane shows the scene without the modules' post()
+    const mods = settings?.modules === false ? [] : this.modulesSource?.() || [];
     let look = this.looks.get(camera.uuid);
     if (!look) {
       look = new GpuLook(THREE, R);
@@ -200,7 +203,7 @@ export class GpuViewportFx {
     const failed = this._failed && this._failed.key === key && this._failed.ctxs.length === ctxs.length
       && this._failed.ctxs.every((c, i) => c === ctxs[i]) ? this._failed : null;
     this.status = { follow: !!settings?.follow, modules: mods.length, color: Q?.color?.mode || null, post: !!Q?.post, lut: Q?.lut || 'none', ao: !!Q?.ao,
-                    ev: typeof Q?.color?.exposure === 'number' ? Q.color.exposure : 0, skipped: look.skipped, renderer: 'webgpu',
+                    ev: typeof Q?.color?.exposure === 'number' ? Q.color.exposure : 0, skipped: look.skipped, own: look.own || null, renderer: 'webgpu',
                     ...(failed ? { error: failed.error } : {}) };
     if (!look.isReady(Q, camera, mods)) {
       // the pipeline is built async (addon imports, LUT file): the plain view meanwhile; a frame is asked for when it lands

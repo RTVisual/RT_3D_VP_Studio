@@ -5228,11 +5228,15 @@ export class SceneManager {
       this.renderer.setClearColor(paneClearHex, 1.0);
       // 0.8.5 "成片预览": camera panes in the shaded look render through render_fx.ViewportFx (AO + LUT)
       let fxCfg = this.viewportFx;
-      // 0.9.1 WebGPU: scene modules' post() (a page's own grade / output) shows in camera panes without 成片预览 too,
-      // over the project colour as the plain view (GpuViewportFx follow off, no manual ao / lut)
-      if (!fxCfg?.enabled && isDir && effPassMode === 'shaded' && this.renderer.isWebGPURenderer && this.app?.sceneModules?.posts?.length) {
-        if (!this.viewportFxRenderer?.ready) this._modFx ||= this.app.ensureViewportFxRenderer().then(r => r.prepare({})).then(() => this.requestRender?.()).catch(e => console.warn('[RT VP] module output view:', e)).finally(() => { this._modFx = null; });
-        fxCfg = { enabled: true, follow: false, ao: false, lut: 'none', modules: true };
+      // WebGPU pages whose scene modules have a post(): camera panes go through the look renderer without 成片预览 too,
+      // for the project colour and exposure (a real-luminance scene is white without). 0.9.2: without the modules'
+      // post() there, so that 成片预览 off / on is the work view / the finished picture
+      // 0.9.2: the toolbar LUT is a layer of its own: it shows without 成片预览 too (the work view plus that LUT)
+      const offLut = !fxCfg?.enabled && fxCfg?.lut && fxCfg.lut !== 'none' ? fxCfg.lut : 'none';
+      if (!fxCfg?.enabled && isDir && effPassMode === 'shaded'
+          && (offLut !== 'none' || (this.renderer.isWebGPURenderer && this.app?.sceneModules?.posts?.length))) {
+        fxCfg = { enabled: true, follow: false, ao: false, lut: offLut, modules: false };
+        if (!this.viewportFxRenderer?.ready) this._modFx ||= this.app.ensureViewportFxRenderer().then(r => r.prepare(fxCfg)).then(() => this.requestRender?.()).catch(e => console.warn('[RT VP] camera pane look:', e)).finally(() => { this._modFx = null; });
       }
       const fxPane = isDir && effPassMode === 'shaded' && fxCfg?.enabled && this.viewportFxRenderer;
       // WebGPURenderer on its WebGL2 fallback (no WebGPU in the browser): each clear() is one more full-screen output

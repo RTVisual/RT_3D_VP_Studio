@@ -450,7 +450,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 | `pane_views` | array |  | orbit|camera|top|bottom|left|right|front|back (director = camera). camera:<camera id or name> gives that pane its own camera; each camera pane keeps its camera until changed. Result pane_views shows what each pane shows. |
 | `pane_pass_modes` | array |  | shaded|color|graybox|depth|normal|checker|wireframe|mask per pane |
 | `display_mode` | string |  | applies to every pane unless pane_pass_modes is given |
-| `fx` | object |  | 0.8.5 成片预览 in camera panes: {enabled, follow (0.8.7, default true: show the final render quality — colour, exposure, post chain, LUT, AO; result fx_status), ao (bool), lut (key|file:<path>|none; manual, used when follow is false)}; viewport only, renders unaffected; WebGL and WebGPU pages (WebGPU: the render look itself, webgpu_look.js) |
+| `fx` | object |  | 0.8.5 成片预览 in camera panes: {enabled, follow (0.8.7, default true: show the final render quality — colour, exposure, post chain, LUT, AO; result fx_status), ao (bool), lut (key|file:<path>|none; 0.9.2: a layer of its own on the camera panes — shown with enabled false too, and over the render's LUT with follow; setting it does not change enabled)}; viewport only, renders unaffected; WebGL and WebGPU pages (WebGPU: the render look itself, webgpu_look.js) |
 
 ### `add_object`（别名：update_object, upsert_object）
 | 参数 | 类型 | 默认 | 说明 |

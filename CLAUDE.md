@@ -46,7 +46,7 @@
 - **真实感（0.8.5）**：
   - 出片画质对象可带 `ao: true`（环境光遮蔽）、`soft_shadows: true | {softness 0–1}`（柔和阴影，会增加采样数）、`smaa: true`，只影响 shader 通道。
   - 地面用 `set_material` 的 `reflective_floor` / `wet_floor` 做反光。
-  - 视口预览用 `set_viewport` 的 `fx: {enabled, follow, ao, lut}`。0.8.7 起 `follow` 默认开：camera 视图按出片画质显示（色彩、曝光、后期链、LUT、AO，隐藏编辑器辅助线），返回 `fx_status`；`follow:false` 才用手选的 `ao` / `lut`。
+  - 视口预览用 `set_viewport` 的 `fx: {enabled, follow, ao, lut}`。0.8.7 起 `follow` 默认开：camera 视图按出片画质显示（色彩、曝光、后期链、LUT、AO，隐藏编辑器辅助线），返回 `fx_status`；`follow:false` 才用手选的 `ao`。`lut`（工具栏的视图 LUT）是独立的一层（0.9.2）：预览关着也生效，`follow` 时盖住出片 LUT，设它不会改 `enabled`，也不进出片；出片的 LUT 用画质对象的 `lut`。带 `post()` 的场景模块项目（WebGPU）：预览关着时 camera 视图不带模块后期，开着才是成片（0.9.2）。
   - 自己的 LUT（0.8.7）：把 `.cube` / `.3dl` 放进 `ComfyUI/input/3d_assets/`（建议 `luts/` 子目录），画质里写 `"lut": "file:luts/名字.cube"`；sRGB 进、sRGB 出，在色调映射之后套用。文件坏了或找不到时出片直接报错。
 - **粒子（0.8.5）**：`{"action":"add_particles","name":"Fire","preset":"fire","pos":[0,0,0]}`，预设有 fire / smoke / dust / sparks / embers / rain / snow / mist。雨和雪放在场景上方（如 y 6，用 `area` 设宽度）。默认只进 shader 通道，`mask:true` 才进 mask，depth / normal 里永远没有；路径追踪不渲染粒子。
 - **群体运动（0.8.5）**：`{"action":"simulate_crowd","match":"Walker","mode":"follow_path","curve":"路径曲线","start":0,"end":96}`，模式还有 `goto`（`target`）、`wander`、`flock`。会自动避开彼此和场景里的物体，结果写成关键帧；重跑只替换上次烘焙的关键帧，`clear:true` 删除。把返回里的 `overlaps` / `warnings` 告诉用户。

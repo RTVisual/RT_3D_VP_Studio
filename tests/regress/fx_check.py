@@ -104,11 +104,15 @@ async def main_async(tmp):
                   const on = grab();
                   const saved = (() => { const j = app.exportSceneJSON(); const d = typeof j === 'string' ? JSON.parse(j) : j; return d.viewport_fx; })();
                   await app.setViewportFx({ enabled: false });
+                  await new Promise(r => setTimeout(r, 300));
+                  const lutOnly = grab();  // 0.9.2: the toolbar LUT is a layer of its own, it stays with the preview off
+                  await app.setViewportFx({ lut: 'none' });
                   const back = grab();
-                  return { off, on, back, saved, n8: !!sm.viewportFxRenderer?.cache?.aoPasses?.size };
+                  return { off, on, lutOnly, back, saved, n8: !!sm.viewportFxRenderer?.cache?.aoPasses?.size };
                 })()""")
-                check("viewport 成片预览: AO + LUT change the camera pane, off restores it, saved with the scene",
-                      vp["on"] != vp["off"] and vp["back"] == vp["off"] and vp["saved"] == {"enabled": True, "follow": False, "ao": True, "lut": "kodak2383"} and vp["n8"],
+                check("viewport 成片预览: AO + LUT change the camera pane, off keeps the LUT, LUT none restores it, saved with the scene",
+                      vp["on"] != vp["off"] and vp["lutOnly"] not in (vp["off"], vp["on"]) and vp["back"] == vp["off"]
+                      and vp["saved"] == {"enabled": True, "follow": False, "ao": True, "lut": "kodak2383", "lut_free": True} and vp["n8"],
                       json.dumps(vp))
 
                 # 2. particles

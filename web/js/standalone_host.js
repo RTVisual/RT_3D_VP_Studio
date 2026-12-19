@@ -426,13 +426,20 @@ export function startStandaloneStudio(iframe) {
     if (pt && $('rColor').value === 'none') $('rColor').value = 'agx';
     $('rFstopBox').style.opacity = $('rDof').checked ? '1' : '.35';
     $('rFstop').disabled = !$('rDof').checked;
+    // a WebGPU project renders only colour, exposure, LUT, AO and bloom (webgpu_look.js): the rest is greyed out here and
+    // keeps its value for the WebGL projects
+    const gpu = !!studio()?.sceneManager?.renderer?.isWebGPURenderer;
+    for (const id of ['rSsaa', 'rMb', 'rDof', 'rSky']) $(id).disabled = gpu;
+    if (gpu) for (const id of ['rFstop', 'rSoftShadows', 'rSmaa']) $(id).disabled = true;
+    for (const id of ['rMethod', 'rPreset']) $(id).querySelector('option[value="pathtrace"]').disabled = gpu;
     $('rExposure').disabled = $('rColor').value === 'none';
     const sp = lutSpace($('rLut').value);
     $('rLutSpace').textContent = sp ? (sp === 'log' ? 'Log 输入' : 'sRGB') : '';
     $('rLutSpace').title = sp ? LUT_SPACE_LABELS[sp] : '';
     const S = readRenderSettings();
     $('rPreset').value = matchPreset(S);
-    $('rSummary').textContent = describeSettings(S) + (settingsToQuality(S) ? '' : '（与 ComfyUI Shots out 草稿逐像素一致）');
+    $('rSummary').textContent = describeSettings(S) + (settingsToQuality(S) ? '' : '（与 ComfyUI Shots out 草稿逐像素一致）')
+      + (gpu ? '。WebGPU 项目：变灰的选项不生效' : '');
   }
   function initRenderSettings() {
     const lutSel = $('rLut');
@@ -462,7 +469,10 @@ export function startStandaloneStudio(iframe) {
     for (const id of ['rMethod', 'rSamples', 'rSsaa', 'rMb', 'rDof', 'rFstop', 'rSky', 'rColor', 'rExposure', 'rLut', 'rAo', 'rSoftShadows', 'rSmaa']) {
       $(id).addEventListener('change', () => { refreshRenderSettings(); remember(); });
     }
-    function remember() { try { localStorage.setItem('rtvp.renderSettings', JSON.stringify(readRenderSettings())); } catch (e) {} }
+    function remember() {
+      try { localStorage.setItem('rtvp.renderSettings', JSON.stringify(readRenderSettings())); } catch (e) {}
+      studio()?.sceneManager?.requestRender?.();  // 成片预览 follows these settings and the editor draws on demand
+    }
   }
 
   // ------------------------------------------------------------------ scene check-up (rt_vp/scene_lint.py)
@@ -518,6 +528,7 @@ export function startStandaloneStudio(iframe) {
     if (prevShot && [...sel.options].some(o => o.value === prevShot)) sel.value = prevShot;
     if (!st.rendering) $('rGo').disabled = !sel.value;  // while rendering it is the stop button
     syncFrameMode(true);
+    refreshRenderSettings();  // the open project's renderer decides which options apply
     pop.classList.add('show');
     runLint();  // one-line summary above "开始渲染"
   }

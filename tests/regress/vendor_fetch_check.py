@@ -60,7 +60,7 @@ def check_repatch_keeps_bytes():
         return builtins.open(file, mode, *a, **kw)
 
     dv.open = win_open  # shadows the builtin inside download_vendor only
-    for name in dv.THREE_MODULE_PATCHES:
+    for name in dv.THREE_MODULE_SETS:
         base = os.path.join(PLUGIN, "vendor_modules", name)
         man = os.path.join(base, "MANIFEST.json")
         if not os.path.isfile(man):

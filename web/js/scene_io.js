@@ -1922,7 +1922,11 @@ class SceneIOModule {
     }
     if (!this._isHeadlessStage?.()) this.restoreReferenceOverlay?.(sceneDict.reference_image || null);
     if (sceneDict.viewport_fx && typeof sceneDict.viewport_fx === 'object' && !this._isHeadlessStage?.()) {
-      this.setViewportFx?.(sceneDict.viewport_fx, { silent: true }).catch?.(() => {});
+      // 0.9.2: the toolbar LUT shows on its own. Before, it showed only with the preview on and 渲染设置 off: a scene
+      // saved then (no lut_free) with a LUT chosen that was not showing keeps not showing it
+      const fx = { ...sceneDict.viewport_fx };
+      if (!fx.lut_free && !(fx.enabled && fx.follow === false)) fx.lut = 'none';
+      this.setViewportFx?.(fx, { silent: true }).catch?.(() => {});
     }
     if (sceneDict.user_hide_helpers !== undefined) {
       this.sceneManager.toggleUserHideHelpers(!!sceneDict.user_hide_helpers);
@@ -2373,7 +2377,7 @@ class SceneIOModule {
       studio_lighting_enabled: !!this.sceneManager.studioLightingEnabled,
       studio_lighting_intensity: this.sceneManager.studioLightingIntensity !== undefined ? this.sceneManager.studioLightingIntensity : 0.5,
       viewport_display_mode: this.sceneManager.viewportDisplayMode || 'shaded',
-      ...(this.sceneManager.viewportFx ? { viewport_fx: { ...this.sceneManager.viewportFx } } : {}),
+      ...(this.sceneManager.viewportFx ? { viewport_fx: { ...this.sceneManager.viewportFx, lut_free: true } } : {}),
       ...(this.referenceOverlayState?.() ? { reference_image: this.referenceOverlayState() } : {}),
       user_hide_helpers: !!this.sceneManager.userHideHelpers,
       viewport_layout: this.sceneManager.viewportLayout || 'single',
@@ -3208,7 +3212,9 @@ class SceneIOModule {
         const camSig = camMesh
           ? `${camMesh.position.x.toFixed(3)},${camMesh.position.y.toFixed(3)},${camMesh.position.z.toFixed(3)}|${camMesh.rotation.x.toFixed(3)},${camMesh.rotation.y.toFixed(3)},${camMesh.rotation.z.toFixed(3)}|${(camMesh.fov || 50).toFixed(2)}`
           : 'nocam';
-        const qTag = (isHighQuality ? "hq_ssaa" : "fast") + qualitySignature(Q);
+        // WebGPU pages carry the quality in gpuQ (Q is null there): without it a re-render of the same frame with other
+        // render settings returned the cached picture
+        const qTag = (isHighQuality ? "hq_ssaa" : "fast") + qualitySignature(Q || gpuQ);
         const sceneSig = hasAnimatedSceneObjects
           ? `${W}x${H}|${qTag}|${this._sceneRevisionCounter || 1}|${frameIdx}|${camSig}`
           : `${W}x${H}|${qTag}|${this._sceneRevisionCounter || 1}|${camSig}`;
@@ -3375,7 +3381,7 @@ class SceneIOModule {
             let look = null;
             const modPosts = modeKey === "shader" ? (this.sceneModules?.posts || []) : [];
             if ((gpuQ || modPosts.length) && modeKey === "shader") {
-              if (!this._gpuLook) { const { GpuLook } = await import('./webgpu_look.js?v=0.9.1&r=3'); this._gpuLook = new GpuLook(THREE, R); }
+              if (!this._gpuLook) { const { GpuLook } = await import('./webgpu_look.js?v=0.9.1&r=5'); this._gpuLook = new GpuLook(THREE, R); }
               look = this._gpuLook;
               await look.ensure(gpuQ, this.sceneManager.scene, camMesh, modPosts);
               if (qualityInfo) { qualityInfo.frames += 1; if (look.skipped.length) qualityInfo.webgpu_skipped = look.skipped; }

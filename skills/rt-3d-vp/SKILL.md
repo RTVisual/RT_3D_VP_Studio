@@ -79,7 +79,7 @@ MCP 调用最多等 45 秒：没做完返回 `status: running` + `job_id`。用 
 - `lut`（0.8.5，胶片 / 风格 LUT）：`portra400` `portra160` `velvia50` `velvia100` `kodachrome25` `kodachrome64` `vision3_250d` `vision3_500t` `kodak2383` `kodak2393` `fuji3513` `fuji3510` `cinestill800t` `teal_orange` `dark_moody` `warm_vintage` `bleach_bypass` `pastel_film` `black_white`（名字不区分大小写和空格）。Vision3 / 2383 / 2393 / 3513 / 3510 / CineStill 吃场景线性光的 Log、代替 `color.mode` 的色调映射；其余在 sRGB 显示空间、色调映射之后套用。例：`{"ssaa":2,"color":{"mode":"neutral","exposure":"auto"},"lut":"kodak2383"}`。这些是近似模拟，不是厂商官方 LUT，告诉用户时照实说。
 - 真实感（0.8.5）：`quality` 还可以带 `ao: true`、`soft_shadows: true`（或 `{softness: 0.3}`，会增加采样）、`smaa: true`，只改 shader 通道。地面反光用 `set_material` 的 `preset: "reflective_floor"` / `"wet_floor"`。
 - 自己的 LUT（0.8.7）：`.cube` / `.3dl` 放在 `ComfyUI/input/3d_assets/` 下，`lut: "file:luts/名字.cube"`（sRGB 进出，色调映射之后）。
-- 视口“成片预览”`set_viewport` 的 `fx: {enabled: true}` 默认按渲染设置显示，即跟随出片画质（0.8.7 `follow`，编辑器里的勾选项叫“渲染设置”），看 `fx_status`；不预览超采样、运动模糊、景深、柔和阴影、天空光、SMAA，路径追踪按光栅显示。WebGPU 工程同样可用（预览走出片的 GpuLook，含模块自带后期），自动曝光按 0 EV。
+- 视口“成片预览”`set_viewport` 的 `fx: {enabled: true}` 默认按渲染设置显示，即跟随出片画质（0.8.7 `follow`，编辑器里的勾选项叫“渲染设置”），看 `fx_status`；`fx.lut`（工具栏的视图 LUT）是独立的一层（0.9.2）：预览关着也生效，跟随时盖住出片 LUT，设它不改 `enabled`，不进出片；不预览超采样、运动模糊、景深、柔和阴影、天空光、SMAA，路径追踪按光栅显示。WebGPU 工程同样可用（预览走出片的 GpuLook，含模块自带后期；关掉预览时 camera 视图不带模块后期，只套项目的色彩和曝光），自动曝光按 0 EV。
 - ComfyUI 出片同样可以带 `quality`（含 `lut`）：`rt_configure_shots_out_and_queue` 的 `quality` 或 `groups[i].quality`。
 - 图生图：`comfyui:krea2-turbo`，mode `i2i`，`strength` 0.3–0.4，提示词描述整个画面。
 - 视频：`comfyui:minimax-h3-flf2v`，mode `flf2v`，最好先把首尾帧各做一次 i2i。

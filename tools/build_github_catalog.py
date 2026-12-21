@@ -3,7 +3,7 @@ licences so the asset library can find and fetch them on demand (rt_vp/asset_lib
 sand3d: / glsl-studies:). Files are fetched from raw.githubusercontent.com at the commit pinned here.
 
     python3 tools/build_github_catalog.py
-    python3 tools/build_github_catalog.py --only animajs,eteru    (0.9.2: just these sources; the others keep their pins)
+    python3 tools/build_github_catalog.py --only animajs,eteru,tsubunova    (0.9.2: just these sources; the others keep their pins)
 
 Licences: the repositories' own licence covers their code; three.js' example *assets* carry their own (README /
 licence file next to them, Khronos sample-asset metadata). Only what is verified there is unrestricted; the rest is
@@ -151,7 +151,39 @@ def eteru():
             "archive": {"url": assets[zname], "sha256": sha, "prefix": zname[:-len("-offline.zip")] + "/"}}, items
 
 
-EXTRA = {"animajs": animajs, "eteru": eteru}
+def tsubunova():
+    """0.9.2 TsubuNova (MIT): the 344 parts of its release (88 of them finished combinations) as project files, to be
+    rendered into flipbooks by the user's own TsubuNova (add_flipbook; rt_vp/tsubunova_render.py). Taken from the
+    release's Parts zip, pinned by its SHA256SUMS; the zip's manifest.json lists them."""
+    import hashlib
+    import io
+    import zipfile
+    repo = "HarukiExplorer/TsubuNova"
+    rel = gh(f"repos/{repo}/releases/latest")
+    tag = rel["tag_name"]
+    assets = {a["name"]: a["browser_download_url"] for a in rel["assets"]}
+    zname = "TsubuNova-Parts.zip"
+    sums = urllib.request.urlopen(urllib.request.Request(assets["SHA256SUMS.txt"], headers=UA), timeout=60).read().decode("utf-8")
+    sha = next(ln.split()[0] for ln in sums.splitlines() if ln.strip().endswith(zname))
+    body = urllib.request.urlopen(urllib.request.Request(assets[zname], headers=UA), timeout=300).read()
+    assert hashlib.sha256(body).hexdigest() == sha, "TsubuNova-Parts.zip does not match SHA256SUMS.txt"
+    z = zipfile.ZipFile(io.BytesIO(body))
+    prefix = next(n for n in z.namelist() if n.endswith("/manifest.json"))[:-len("manifest.json")]
+    man = json.loads(z.read(prefix + "manifest.json").decode("utf-8"))
+    mit = {"license": "MIT", "license_url": f"https://github.com/{repo}/blob/{tag}/LICENSE", "author": "TsubuNova contributors"}
+    items = []
+    for p in man["projects"]:
+        names = p.get("names") or {}
+        items.append({"id": "tsubunova:" + p["id"], "kind": "module", "name": names.get("en") or words(p["id"]), "files": [p["file"]],
+                      "tags": ["vfx", "effect", "flipbook", "tsubunova", p["group"]] + words(p["id"]).lower().split()
+                              + words(names.get("en") or "").lower().split(), "category": p["group"], **mit,
+                      "notes": 'add_flipbook {"project":"tsubunova:%s"} (needs the user\'s own TsubuNova; rt_doctor); %s s; %s layer(s); %s'
+                               % (p["id"], round(float(p.get("duration") or 0), 2), p.get("layers", "?"), names.get("zh-CN") or "")})
+    return {"repo": repo, "ref": head(repo, tag), "tag": tag, "license": "MIT", "dest": "scenes/flipbook/tsubunova",
+            "archive": {"url": assets[zname], "sha256": sha, "prefix": prefix}}, items
+
+
+EXTRA = {"animajs": animajs, "eteru": eteru, "tsubunova": tsubunova}
 
 
 def main():

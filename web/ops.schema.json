@@ -249,6 +249,22 @@
         "save": {"type": "boolean", "desc": "default true"}, "replace": {"type": "boolean", "desc": "0.9.1 replace a library model of the same name built by the other backend (objects placed from it lose their model)"}
       }
     },
+    "add_flipbook": {
+      "aliases": [], "target": "stage", "desc": "0.9.2 A sprite-sheet effect (fire burst, magic circle, impact ...) on a card that faces the camera: built-in scene module flipbook/scene.js, upsert by id / name. Either `file`: a flipbook the user exported from TsubuNova (Atlas.json with Atlas.png and Project.tsubunova.json next to it) or any rows x columns PNG, below input/3d_assets/scenes/flipbook/. Or `project`: a TsubuNova project rendered into a flipbook by the user's own TsubuNova install (RTVP_TSUBUNOVA or ~/TsubuNova, see rt_doctor; not installed: skipped with the download address, tell the user, do not install it), seen from where `camera` stands relative to `pos`; the same project and options are rendered once (36 frames of 256 px take seconds to minutes on the CPU). The card is a flat picture from that one direction: for a camera that moves around the effect render it again from the new side, or use particles / the vfx module. Plays on the stage clock (any frame, any order); the effect's real size and height come from the project; WebGL and WebGPU; beauty pass only (not in mask / depth / normal), not path traced. TsubuNova is MIT: say so when you use its parts.",
+      "params": {
+        "name": {"type": "string"}, "id": {"type": "string"}, "pos": {"type": "array", "desc": "where the effect's origin (its ground point) stands"},
+        "file": {"type": "string", "desc": "Atlas.json or a sheet PNG, relative to input/3d_assets/scenes/flipbook/"},
+        "project": {"type": "string", "desc": "library id tsubunova:<id> (rt_library kind module, query tsubunova + what you look for; 344 parts, category recipes = finished effects), or a .tsubunova.json below input/3d_assets/scenes/flipbook/"},
+        "camera": {"type": "string|boolean", "desc": "with project: the camera whose direction the flipbook is rendered from (default: the active camera; false: TsubuNova's own three-quarter view)"},
+        "aim_height": {"type": "number", "desc": "with project: height above pos (metres) the camera's direction is measured to, default 0"},
+        "options": {"type": "object", "desc": "with project, TsubuNova's flipbook options: frames 16|36|64, tile 128|256|512, yaw / pitch (degrees; given: camera is not used. yaw 0 = from the stage's front +Z, pitch up = from above), zoom 0.1-12, ortho, start / end (seconds), scale 1|2, samples 1|2|4, shutter 0-1, trim"},
+        "size": {"type": "number", "desc": "height of the card in metres (default: the effect's own; 1 for a plain sheet)"},
+        "start": {"type": "number", "desc": "stage seconds at which it starts (hidden before)"}, "speed": {"type": "number"},
+        "loop": {"type": "boolean", "desc": "default: as the sheet says"}, "hide_after": {"type": "boolean", "desc": "a one-shot disappears after its last frame (default true)"},
+        "blend": {"type": "string", "enum": ["normal", "add"]}, "opacity": {"type": "number"},
+        "columns": {"type": "integer"}, "rows": {"type": "integer"}, "frames": {"type": "integer"}, "fps": {"type": "number", "desc": "columns / rows / frames / fps: for a plain sheet PNG"}
+      }
+    },
     "generate_terrain": {
       "aliases": [], "target": "stage", "desc": "0.8.6 Seeded terrain (ground): hills|mountains|valley|plains|dunes|canyon, optional river with a water surface, flat action area around flat.center (y = 0 there), slope / height colouring, library texture (triplanar). Same id = replace.",
       "params": {

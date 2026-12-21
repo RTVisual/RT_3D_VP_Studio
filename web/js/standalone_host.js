@@ -35,7 +35,10 @@ export function startStandaloneStudio(iframe) {
     const t = $('toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
     clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, ms);
   };
-  const setDirty = (d) => { $('dirty').style.visibility = d ? 'visible' : 'hidden'; };
+  const setDirty = (d) => { st.dirty = !!d; $('dirty').style.visibility = d ? 'visible' : 'hidden'; };
+  // the editor page of a first start (studio.html): a blank project goes back to it, whatever renderer / three build /
+  // lighting the last project restarted the editor with (app.js reloadPageForRenderProfile)
+  const HOME = iframe.src;
   const setProjectLabel = () => {
     const p = st.project || {};
     $('proj').textContent = p.name || 'untitled';
@@ -73,10 +76,10 @@ export function startStandaloneStudio(iframe) {
     setDirty(!!r.dirty);
     const scene = r.scene && typeof r.scene === 'object' ? r.scene : {};
     // A new / empty project has no scene ({}), which the editor ignores (it keeps what it shows). When the editor is
-    // showing something, reload it: a fresh editor is the blank default scene, exactly like a first start.
-    if (Object.keys(scene).length === 0 && st.editorHasScene) {
-      st.reloading = true; st.ready = false; st.editorHasScene = false;
-      iframe.contentWindow?.location.reload();
+    // showing something, or is not the page of a first start, start it again there: the blank default scene.
+    if (Object.keys(scene).length === 0 && (st.editorHasScene || iframe.contentWindow?.location.href !== HOME)) {
+      st.reloading = true; st.ready = false; st.editorHasScene = false; st.latestJson = null;
+      iframe.contentWindow?.location.replace(HOME);
       return;
     }
     if (Object.keys(scene).length > 0) st.editorHasScene = true;
@@ -118,7 +121,7 @@ export function startStandaloneStudio(iframe) {
     let name = asName;
     if (!name && !(st.project && st.project.path)) {
       name = prompt('项目名称', (st.project && st.project.name) || 'untitled');
-      if (!name) return;
+      if (!name) return false;
     }
     try {
       const r = await postJSON('/rt_3d_vp/standalone/project/save', { scene, ...(name ? { name } : {}) });
@@ -126,7 +129,24 @@ export function startStandaloneStudio(iframe) {
       st.project = { ...(st.project || {}), name: r.name, path: r.path };
       setProjectLabel(); setDirty(false);
       toast('已保存：' + r.path);
-    } catch (e) { toast('保存失败：' + e.message, true); }
+      return true;
+    } catch (e) { toast('保存失败：' + e.message, true); return false; }
+  }
+
+  // The one rule for leaving the current project (新建 / 打开 / 示例 / 项目文件夹): nothing unsaved, go; otherwise ask
+  // 保存 / 不保存 / 取消. -> true when the caller may go on. "Unsaved" is the server's answer (setDirty) after the
+  // editor's last edit has reached it.
+  async function leaveProject() {
+    clearTimeout(st.saveTimer);
+    const sApp = studio();
+    if (st.ready && sApp?._notifyTimeout) st.latestJson = sApp.exportSceneJSON();  // an edit inside notifyChange's 200 ms wait
+    await syncScene();
+    if (!st.dirty || st.readOnly) return true;
+    const dlg = $('unsavedDlg');
+    $('unsavedText').textContent = `“${(st.project && st.project.name) || 'untitled'}”有未保存的修改。`;
+    dlg.returnValue = '';  // Esc closes it with the value it had
+    const choice = await new Promise((done) => { dlg.addEventListener('close', () => done(dlg.returnValue), { once: true }); dlg.showModal(); });
+    return choice === 'save' ? save() : choice === 'discard';
   }
 
   // 0.9.0 "project": project folders (rt_vp/project_dir.py) — input / output / previews of one production
@@ -167,7 +187,7 @@ export function startStandaloneStudio(iframe) {
     } catch (e) { toast(e.status === 404 ? OLD_SERVER : '系统文件夹选择器打不开：' + e.message, true, 8000); }
   }
   async function pdApply(action) {
-    if ($('dirty').style.visibility === 'visible' && !confirm('当前项目有未保存的修改，切换项目文件夹会丢失它们。继续？')) return;
+    if (!await leaveProject()) return;
     try {
       const r = await postJSON('/rt_3d_vp/standalone/project_dir', { action, path: $('pdPath').value, name: $('pdName').value.trim() || 'untitled' });
       $('popProj').classList.remove('show');
@@ -185,7 +205,7 @@ export function startStandaloneStudio(iframe) {
   }
 
   async function openPicked() {
-    if ($('dirty').style.visibility === 'visible' && !confirm('当前项目有未保存的修改，打开别的文件会丢失它们。继续？')) return;
+    if (!await leaveProject()) return;
     try {
       const r = await postJSON('/rt_3d_vp/standalone/project/pick_open', {});
       if (!r.path) return;  // cancelled
@@ -209,6 +229,7 @@ export function startStandaloneStudio(iframe) {
       d.firstChild.textContent = p.name;
       d.onclick = async () => {
         pop.classList.remove('show');
+        if (!await leaveProject()) return;
         try { await postJSON('/rt_3d_vp/standalone/project/open', { path: p.path }); await loadProjectIntoEditor(); toast('已打开：' + p.name); }
         catch (e) { toast('打开失败：' + e.message, true); }
       };
@@ -231,7 +252,7 @@ export function startStandaloneStudio(iframe) {
           d.title = [smp.description, ...(smp.walkthrough || []).map((t, i) => `${i + 1}. ${t}`)].join('\n');
           d.onclick = async () => {
             pop.classList.remove('show');
-            if ($('dirty').style.visibility === 'visible' && !confirm('当前项目有未保存的修改，打开示例会丢失它们。继续？')) return;
+            if (!await leaveProject()) return;
             try {
               const c = await postJSON('/rt_3d_vp/samples/copy', { key: smp.key });
               await postJSON('/rt_3d_vp/standalone/project/open', { path: c.path }); await loadProjectIntoEditor();
@@ -679,7 +700,7 @@ export function startStandaloneStudio(iframe) {
   $('bSave').onclick = () => save();
   $('bSaveAs').onclick = () => { const n = prompt('另存为（项目名称）', (st.project && st.project.name) || 'untitled'); if (n) save(n); };
   $('bNew').onclick = async () => {
-    if (!confirm('新建空白项目？当前项目未保存的修改会丢失。')) return;
+    if (!await leaveProject()) return;
     await postJSON('/rt_3d_vp/standalone/project/new', { name: 'untitled' }); await loadProjectIntoEditor();
   };
   $('bOpen').onclick = openList;
@@ -718,7 +739,7 @@ export function startStandaloneStudio(iframe) {
   };
   window.addEventListener('keydown', onKey);
   iframe.addEventListener('load', () => { try { iframe.contentWindow.addEventListener('keydown', onKey); } catch (e) {} });
-  window.addEventListener('beforeunload', (e) => { if ($('dirty').style.visibility === 'visible' && !$('autosave').checked) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (st.dirty && !$('autosave').checked) { e.preventDefault(); e.returnValue = ''; } });
 
   setDirty(false);
   connectWS();

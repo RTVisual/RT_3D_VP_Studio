@@ -172,6 +172,8 @@ CODEX_AGENTS = f"""{BEGIN}
 5. 动物、特效、bob（0.9.2）：动物 `add_scene_module` 的 `src:"wildlife/scene.js"`（`params.species`），特效 `src:"vfx/scene.js"`
    （`params.file`，只支持 WebGL），物种和效果用 `rt_library` 搜 `kind:"module"`；`build_model` 加 `"backend":"bob"` 写 Bob 脚本，
    先把返回的 `checks` 改到没有警告。bob 要用户自己装，不要替用户装（技能第 17 条）。
+6. 序列帧特效（0.9.2）：`add_flipbook`，`file` 播现成的序列帧（TsubuNova 导出的 `Atlas.json`，或行列式 PNG）；
+   `project:"tsubunova:<id>"` 调用户自己装的 TsubuNova 按相机方向渲染，没装时返回 `skipped`，不要替用户装（技能第 18 条）。
 {END}
 """
 
@@ -286,6 +288,8 @@ description: RT 3D VP Studio（rtvp）：3D 舞台、相机运镜、Shot Edit、
 - 动物、特效、bob（0.9.2）：动物用 `add_scene_module` 的 `src:"wildlife/scene.js"`（`params.species`），特效用 `src:"vfx/scene.js"`
   （`params.file`，只支持 WebGL），物种和效果用 `rt_library` 搜 `kind:"module"`；`build_model` 加 `"backend":"bob"` 写 Bob 脚本，
   先把返回的 `checks` 改到没有警告。bob 要用户自己装，不要替用户装（技能第 17 条）。
+- 序列帧特效（0.9.2）：`add_flipbook`，`file` 播现成的序列帧（TsubuNova 导出的 `Atlas.json`，或行列式 PNG）；
+  `project:"tsubunova:<id>"` 调用户自己装的 TsubuNova 按相机方向渲染，没装时返回 `skipped`，不要替用户装（技能第 18 条）。
 """
 
 

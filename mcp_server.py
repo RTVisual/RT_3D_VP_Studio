@@ -222,14 +222,16 @@ TOOLS = [
                         "telling the user the licence. 0.9.2 kind module: what add_scene_module can play, animajs:<species> "
                         "(animals for wildlife/scene.js, params.species = the part after the colon) and eteru:<name> (effect "
                         "documents for vfx/scene.js; each item's notes hold the ready call). The modules fetch these "
-                        "themselves on first use; eteru:blocks is the reference for writing a params.doc."),
+                        "themselves on first use; eteru:blocks is the reference for writing a params.doc. tsubunova:<id> "
+                        "(TsubuNova effect projects, MIT; category recipes = finished effects): add_flipbook {project: <id>} "
+                        "renders one into a flipbook with the user's own TsubuNova install (rt_doctor shows whether it is there)."),
         "inputSchema": {"type": "object", "properties": {
             "action": {"type": "string", "enum": ["search", "fetch", "list"], "default": "search"},
             "query": {"type": "string"},
             "kind": {"type": "string", "enum": ["model", "material", "hdri", "lut", "program", "shader", "example", "module"], "default": "model"},
             "style": {"type": "string", "enum": ["any", "realistic", "stylized"], "default": "any"},
             "asset": {"type": "string", "description": "id from search, for fetch"},
-            "source": {"type": "string", "description": "list: polyhaven | ambientcg | kenney | quaternius | code | threejs | sand3d | glsl-studies | animajs | eteru"},
+            "source": {"type": "string", "description": "list: polyhaven | ambientcg | kenney | quaternius | code | threejs | sand3d | glsl-studies | animajs | eteru | tsubunova"},
             "limit": {"type": "integer", "default": 10},
         }},
     },

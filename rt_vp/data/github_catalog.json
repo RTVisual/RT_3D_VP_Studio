@@ -33,6 +33,18 @@
 "sha256": "6d21952bdac13b88383facf67e0e43b67c24d68cc5a8669cdc2820e3f7b2d425",
 "prefix": "Eteru-ThreeJS-VFX-2026.12.12/"
 }
+},
+"tsubunova": {
+"repo": "HarukiExplorer/TsubuNova",
+"ref": "fe225a7102da2f6176b73e2ccb2d0f6749bedcb6",
+"tag": "v5.0.0",
+"license": "MIT",
+"dest": "scenes/flipbook/tsubunova",
+"archive": {
+"url": "https://github.com/HarukiExplorer/TsubuNova/releases/download/v5.0.0/TsubuNova-Parts.zip",
+"sha256": "e95409ee069b03e14741ef9a9bcdec65cf39238c1d630b7843054fb9b3535823",
+"prefix": "TsubuNova-5.0.0-Parts/"
+}
 }
 },
 "items": [
@@ -31306,6 +31318,8208 @@
 "src/blocks/catalog.js"
 ],
 "notes": "the blk-* kinds and their parameters, to write a params.doc for vfx/scene.js: {\"format\":\"eteru-vfx/1\",\"level\":\"effect\",\"palette\":[3 hex],\"duration\":s,\"seed\":n,\"render\":{\"kind\":\"blk-...\",\"params\":{}}}"
+},
+{
+"id": "tsubunova:silk-bloom",
+"kind": "module",
+"name": "Silk Bloom",
+"files": [
+"light/silk-bloom.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"light",
+"silk",
+"bloom",
+"silk",
+"bloom"
+],
+"category": "light",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:silk-bloom\"} (needs the user's own TsubuNova; rt_doctor); 6.0 s; 1 layer(s); 光之花瓣"
+},
+{
+"id": "tsubunova:solar-trails",
+"kind": "module",
+"name": "Solar Trails",
+"files": [
+"motion/solar-trails.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"motion",
+"solar",
+"trails",
+"solar",
+"trails"
+],
+"category": "motion",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:solar-trails\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 2 layer(s); 太阳轨迹"
+},
+{
+"id": "tsubunova:cyan-fountain",
+"kind": "module",
+"name": "Jade Fountain",
+"files": [
+"motion/cyan-fountain.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"motion",
+"cyan",
+"fountain",
+"jade",
+"fountain"
+],
+"category": "motion",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:cyan-fountain\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 翡翠喷泉"
+},
+{
+"id": "tsubunova:violet-rings",
+"kind": "module",
+"name": "Violet Rings",
+"files": [
+"light/violet-rings.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"light",
+"violet",
+"rings",
+"violet",
+"rings"
+],
+"category": "light",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:violet-rings\"} (needs the user's own TsubuNova; rt_doctor); 6.0 s; 3 layer(s); 紫色光环"
+},
+{
+"id": "tsubunova:fireflies",
+"kind": "module",
+"name": "Fireflies",
+"files": [
+"nature/fireflies.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"nature",
+"fireflies",
+"fireflies"
+],
+"category": "nature",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:fireflies\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 1 layer(s); 萤火虫"
+},
+{
+"id": "tsubunova:ion-shell",
+"kind": "module",
+"name": "Ion Shell",
+"files": [
+"light/ion-shell.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"light",
+"ion",
+"shell",
+"ion",
+"shell"
+],
+"category": "light",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ion-shell\"} (needs the user's own TsubuNova; rt_doctor); 6.0 s; 1 layer(s); 离子球"
+},
+{
+"id": "tsubunova:frost-rays",
+"kind": "module",
+"name": "Frost Rays",
+"files": [
+"motion/frost-rays.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"motion",
+"frost",
+"rays",
+"frost",
+"rays"
+],
+"category": "motion",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:frost-rays\"} (needs the user's own TsubuNova; rt_doctor); 1.96 s; 2 layer(s); 冰霜光束"
+},
+{
+"id": "tsubunova:crystal-core",
+"kind": "module",
+"name": "Crystal Core",
+"files": [
+"matter/crystal-core.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"matter",
+"crystal",
+"core",
+"crystal",
+"core"
+],
+"category": "matter",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:crystal-core\"} (needs the user's own TsubuNova; rt_doctor); 6.0 s; 1 layer(s); 水晶核心"
+},
+{
+"id": "tsubunova:petal-rain",
+"kind": "module",
+"name": "Petal Rain",
+"files": [
+"nature/petal-rain.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"nature",
+"petal",
+"rain",
+"petal",
+"rain"
+],
+"category": "nature",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:petal-rain\"} (needs the user's own TsubuNova; rt_doctor); 6.0 s; 2 layer(s); 花瓣雨"
+},
+{
+"id": "tsubunova:shock-shell",
+"kind": "module",
+"name": "Shock Shell",
+"files": [
+"light/shock-shell.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"light",
+"shock",
+"shell",
+"shock",
+"shell"
+],
+"category": "light",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:shock-shell\"} (needs the user's own TsubuNova; rt_doctor); 1.65 s; 1 layer(s); 球形冲击波"
+},
+{
+"id": "tsubunova:embers",
+"kind": "module",
+"name": "Ember Rain",
+"files": [
+"nature/embers.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"nature",
+"embers",
+"ember",
+"rain"
+],
+"category": "nature",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:embers\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 2 layer(s); 飘落余烬"
+},
+{
+"id": "tsubunova:ember-cloud",
+"kind": "module",
+"name": "Flame Cloud",
+"files": [
+"matter/ember-cloud.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"matter",
+"ember",
+"cloud",
+"flame",
+"cloud"
+],
+"category": "matter",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ember-cloud\"} (needs the user's own TsubuNova; rt_doctor); 2.2 s; 1 layer(s); 火焰云"
+},
+{
+"id": "tsubunova:gilded-dust",
+"kind": "module",
+"name": "Gold Dust",
+"files": [
+"nature/gilded-dust.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"nature",
+"gilded",
+"dust",
+"gold",
+"dust"
+],
+"category": "nature",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:gilded-dust\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 2 layer(s); 金色微尘"
+},
+{
+"id": "tsubunova:arc-pulse",
+"kind": "module",
+"name": "Arc Pulse",
+"files": [
+"motion/arc-pulse.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"motion",
+"arc",
+"pulse",
+"arc",
+"pulse"
+],
+"category": "motion",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:arc-pulse\"} (needs the user's own TsubuNova; rt_doctor); 2.2 s; 2 layer(s); 弧光脉冲"
+},
+{
+"id": "tsubunova:ice-spires",
+"kind": "module",
+"name": "Ice Spires",
+"files": [
+"matter/ice-spires.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"matter",
+"ice",
+"spires",
+"ice",
+"spires"
+],
+"category": "matter",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ice-spires\"} (needs the user's own TsubuNova; rt_doctor); 2.4 s; 1 layer(s); 冰刺"
+},
+{
+"id": "tsubunova:stardust",
+"kind": "module",
+"name": "Stardust",
+"files": [
+"nature/stardust.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"nature",
+"stardust",
+"stardust"
+],
+"category": "nature",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:stardust\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 1 layer(s); 星尘"
+},
+{
+"id": "tsubunova:spark-burst",
+"kind": "module",
+"name": "Ice Shards",
+"files": [
+"motion/spark-burst.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"motion",
+"spark",
+"burst",
+"ice",
+"shards"
+],
+"category": "motion",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:spark-burst\"} (needs the user's own TsubuNova; rt_doctor); 1.92 s; 1 layer(s); 冰晶碎片"
+},
+{
+"id": "tsubunova:afterglow",
+"kind": "module",
+"name": "Afterglow",
+"files": [
+"light/afterglow.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"light",
+"afterglow",
+"afterglow"
+],
+"category": "light",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:afterglow\"} (needs the user's own TsubuNova; rt_doctor); 1.8 s; 1 layer(s); 余辉"
+},
+{
+"id": "tsubunova:shatter",
+"kind": "module",
+"name": "Shatter",
+"files": [
+"matter/shatter.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"matter",
+"shatter",
+"shatter"
+],
+"category": "matter",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:shatter\"} (needs the user's own TsubuNova; rt_doctor); 2.65 s; 1 layer(s); 飞散碎片"
+},
+{
+"id": "tsubunova:mist-trail",
+"kind": "module",
+"name": "Mist Stone",
+"files": [
+"matter/mist-trail.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"matter",
+"mist",
+"trail",
+"mist",
+"stone"
+],
+"category": "matter",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:mist-trail\"} (needs the user's own TsubuNova; rt_doctor); 2.92 s; 3 layer(s); 雾中浮石"
+},
+{
+"id": "tsubunova:star-compass",
+"kind": "module",
+"name": "Star Compass",
+"files": [
+"magic/star-compass.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"magic",
+"star",
+"compass",
+"star",
+"compass"
+],
+"category": "magic",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:star-compass\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 星之罗盘"
+},
+{
+"id": "tsubunova:rune-halo",
+"kind": "module",
+"name": "Rune Halo",
+"files": [
+"magic/rune-halo.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"magic",
+"rune",
+"halo",
+"rune",
+"halo"
+],
+"category": "magic",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:rune-halo\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 符文光环"
+},
+{
+"id": "tsubunova:woven-ward",
+"kind": "module",
+"name": "Woven Ward",
+"files": [
+"magic/woven-ward.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"magic",
+"woven",
+"ward",
+"woven",
+"ward"
+],
+"category": "magic",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:woven-ward\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 光丝结界"
+},
+{
+"id": "tsubunova:gold-lotus",
+"kind": "module",
+"name": "Gold Lotus",
+"files": [
+"magic/gold-lotus.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"magic",
+"gold",
+"lotus",
+"gold",
+"lotus"
+],
+"category": "magic",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:gold-lotus\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 金莲"
+},
+{
+"id": "tsubunova:mirror-shield",
+"kind": "module",
+"name": "Mirror Shield",
+"files": [
+"magic/mirror-shield.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"magic",
+"mirror",
+"shield",
+"mirror",
+"shield"
+],
+"category": "magic",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:mirror-shield\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 镜面护盾"
+},
+{
+"id": "tsubunova:prism-seal",
+"kind": "module",
+"name": "Prism Seal",
+"files": [
+"magic/prism-seal.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"magic",
+"prism",
+"seal",
+"prism",
+"seal"
+],
+"category": "magic",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:prism-seal\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 棱镜封印"
+},
+{
+"id": "tsubunova:summon-spiral",
+"kind": "module",
+"name": "Summon Spiral",
+"files": [
+"magic/summon-spiral.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"magic",
+"summon",
+"spiral",
+"summon",
+"spiral"
+],
+"category": "magic",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:summon-spiral\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 召唤螺旋"
+},
+{
+"id": "tsubunova:lunar-thread",
+"kind": "module",
+"name": "Lunar Thread",
+"files": [
+"magic/lunar-thread.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"magic",
+"lunar",
+"thread",
+"lunar",
+"thread"
+],
+"category": "magic",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:lunar-thread\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 月之丝"
+},
+{
+"id": "tsubunova:opal-lattice",
+"kind": "module",
+"name": "Opal Lattice",
+"files": [
+"magic/opal-lattice.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"magic",
+"opal",
+"lattice",
+"opal",
+"lattice"
+],
+"category": "magic",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:opal-lattice\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 蛋白石晶格"
+},
+{
+"id": "tsubunova:windmill-seal",
+"kind": "module",
+"name": "Windmill Seal",
+"files": [
+"magic/windmill-seal.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"magic",
+"windmill",
+"seal",
+"windmill",
+"seal"
+],
+"category": "magic",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:windmill-seal\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 风车之印"
+},
+{
+"id": "tsubunova:sky-fork",
+"kind": "module",
+"name": "Forked Bolt",
+"files": [
+"electric/sky-fork.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"electric",
+"sky",
+"fork",
+"forked",
+"bolt"
+],
+"category": "electric",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sky-fork\"} (needs the user's own TsubuNova; rt_doctor); 0.79 s; 2 layer(s); 分叉闪电"
+},
+{
+"id": "tsubunova:plasma-cage",
+"kind": "module",
+"name": "Plasma Cage",
+"files": [
+"electric/plasma-cage.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"electric",
+"plasma",
+"cage",
+"plasma",
+"cage"
+],
+"category": "electric",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:plasma-cage\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 等离子笼"
+},
+{
+"id": "tsubunova:tesla-coil",
+"kind": "module",
+"name": "Tesla Coil",
+"files": [
+"electric/tesla-coil.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"electric",
+"tesla",
+"coil",
+"tesla",
+"coil"
+],
+"category": "electric",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:tesla-coil\"} (needs the user's own TsubuNova; rt_doctor); 1.8 s; 2 layer(s); 特斯拉线圈"
+},
+{
+"id": "tsubunova:static-globe",
+"kind": "module",
+"name": "Static Globe",
+"files": [
+"electric/static-globe.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"electric",
+"static",
+"globe",
+"static",
+"globe"
+],
+"category": "electric",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:static-globe\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 球状电光"
+},
+{
+"id": "tsubunova:relay-flash",
+"kind": "module",
+"name": "Relay Flash",
+"files": [
+"electric/relay-flash.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"electric",
+"relay",
+"flash",
+"relay",
+"flash"
+],
+"category": "electric",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:relay-flash\"} (needs the user's own TsubuNova; rt_doctor); 0.74 s; 3 layer(s); 放电闪光"
+},
+{
+"id": "tsubunova:pulse-grid",
+"kind": "module",
+"name": "Pulse Grid",
+"files": [
+"electric/pulse-grid.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"electric",
+"pulse",
+"grid",
+"pulse",
+"grid"
+],
+"category": "electric",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:pulse-grid\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 脉冲网格"
+},
+{
+"id": "tsubunova:storm-pillar",
+"kind": "module",
+"name": "Storm Pillar",
+"files": [
+"electric/storm-pillar.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"electric",
+"storm",
+"pillar",
+"storm",
+"pillar"
+],
+"category": "electric",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:storm-pillar\"} (needs the user's own TsubuNova; rt_doctor); 1.6 s; 2 layer(s); 雷柱"
+},
+{
+"id": "tsubunova:fuse-sparks",
+"kind": "module",
+"name": "Fuse Sparks",
+"files": [
+"electric/fuse-sparks.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"electric",
+"fuse",
+"sparks",
+"fuse",
+"sparks"
+],
+"category": "electric",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:fuse-sparks\"} (needs the user's own TsubuNova; rt_doctor); 0.98 s; 2 layer(s); 电火花"
+},
+{
+"id": "tsubunova:field-lines",
+"kind": "module",
+"name": "Field Lines",
+"files": [
+"electric/field-lines.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"electric",
+"field",
+"lines",
+"field",
+"lines"
+],
+"category": "electric",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:field-lines\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 磁力线"
+},
+{
+"id": "tsubunova:volt-ring",
+"kind": "module",
+"name": "Volt Ring",
+"files": [
+"electric/volt-ring.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"electric",
+"volt",
+"ring",
+"volt",
+"ring"
+],
+"category": "electric",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:volt-ring\"} (needs the user's own TsubuNova; rt_doctor); 1.5 s; 2 layer(s); 电光环"
+},
+{
+"id": "tsubunova:torch-flame",
+"kind": "module",
+"name": "Torch Flame",
+"files": [
+"fire/torch-flame.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"fire",
+"torch",
+"flame",
+"torch",
+"flame"
+],
+"category": "fire",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:torch-flame\"} (needs the user's own TsubuNova; rt_doctor); 2.5 s; 2 layer(s); 火把"
+},
+{
+"id": "tsubunova:ghost-fire",
+"kind": "module",
+"name": "Ghost Fire",
+"files": [
+"fire/ghost-fire.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"fire",
+"ghost",
+"fire",
+"ghost",
+"fire"
+],
+"category": "fire",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ghost-fire\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 鬼火"
+},
+{
+"id": "tsubunova:ember-whirl",
+"kind": "module",
+"name": "Ember Whirl",
+"files": [
+"fire/ember-whirl.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"fire",
+"ember",
+"whirl",
+"ember",
+"whirl"
+],
+"category": "fire",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ember-whirl\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 2 layer(s); 火焰漩涡"
+},
+{
+"id": "tsubunova:coal-bed",
+"kind": "module",
+"name": "Glowing Coal",
+"files": [
+"fire/coal-bed.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"fire",
+"coal",
+"bed",
+"glowing",
+"coal"
+],
+"category": "fire",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:coal-bed\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 2 layer(s); 炽热煤块"
+},
+{
+"id": "tsubunova:wildfire",
+"kind": "module",
+"name": "Wildfire",
+"files": [
+"fire/wildfire.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"fire",
+"wildfire",
+"wildfire"
+],
+"category": "fire",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:wildfire\"} (needs the user's own TsubuNova; rt_doctor); 2.6 s; 2 layer(s); 野火"
+},
+{
+"id": "tsubunova:cinder-fall",
+"kind": "module",
+"name": "Cinder Fall",
+"files": [
+"fire/cinder-fall.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"fire",
+"cinder",
+"fall",
+"cinder",
+"fall"
+],
+"category": "fire",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:cinder-fall\"} (needs the user's own TsubuNova; rt_doctor); 2.4 s; 2 layer(s); 火星雨"
+},
+{
+"id": "tsubunova:flare-crown",
+"kind": "module",
+"name": "Flame Crown",
+"files": [
+"fire/flare-crown.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"fire",
+"flare",
+"crown",
+"flame",
+"crown"
+],
+"category": "fire",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:flare-crown\"} (needs the user's own TsubuNova; rt_doctor); 2.6 s; 2 layer(s); 火焰之冠"
+},
+{
+"id": "tsubunova:smoke-column",
+"kind": "module",
+"name": "Smoke Column",
+"files": [
+"fire/smoke-column.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"fire",
+"smoke",
+"column",
+"smoke",
+"column"
+],
+"category": "fire",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:smoke-column\"} (needs the user's own TsubuNova; rt_doctor); 3.2 s; 3 layer(s); 烟柱"
+},
+{
+"id": "tsubunova:magma-bubbles",
+"kind": "module",
+"name": "Magma Bubbles",
+"files": [
+"fire/magma-bubbles.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"fire",
+"magma",
+"bubbles",
+"magma",
+"bubbles"
+],
+"category": "fire",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:magma-bubbles\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 岩浆气泡"
+},
+{
+"id": "tsubunova:phoenix-wake",
+"kind": "module",
+"name": "Phoenix Wake",
+"files": [
+"fire/phoenix-wake.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"fire",
+"phoenix",
+"wake",
+"phoenix",
+"wake"
+],
+"category": "fire",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:phoenix-wake\"} (needs the user's own TsubuNova; rt_doctor); 2.1 s; 2 layer(s); 凤凰之迹"
+},
+{
+"id": "tsubunova:tide-orb",
+"kind": "module",
+"name": "Tide Orb",
+"files": [
+"water/tide-orb.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"water",
+"tide",
+"orb",
+"tide",
+"orb"
+],
+"category": "water",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:tide-orb\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 潮汐水球"
+},
+{
+"id": "tsubunova:ripple-basin",
+"kind": "module",
+"name": "Ripple Basin",
+"files": [
+"water/ripple-basin.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"water",
+"ripple",
+"basin",
+"ripple",
+"basin"
+],
+"category": "water",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ripple-basin\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 涟漪"
+},
+{
+"id": "tsubunova:geyser",
+"kind": "module",
+"name": "Geyser",
+"files": [
+"water/geyser.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"water",
+"geyser",
+"geyser"
+],
+"category": "water",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:geyser\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 间歇泉"
+},
+{
+"id": "tsubunova:crown-splash",
+"kind": "module",
+"name": "Crown Splash",
+"files": [
+"water/crown-splash.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"water",
+"crown",
+"splash",
+"crown",
+"splash"
+],
+"category": "water",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:crown-splash\"} (needs the user's own TsubuNova; rt_doctor); 1.66 s; 3 layer(s); 皇冠水花"
+},
+{
+"id": "tsubunova:deep-bubbles",
+"kind": "module",
+"name": "Deep Bubbles",
+"files": [
+"water/deep-bubbles.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"water",
+"deep",
+"bubbles",
+"deep",
+"bubbles"
+],
+"category": "water",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:deep-bubbles\"} (needs the user's own TsubuNova; rt_doctor); 3.5 s; 2 layer(s); 深海气泡"
+},
+{
+"id": "tsubunova:whirlpool",
+"kind": "module",
+"name": "Whirlpool",
+"files": [
+"water/whirlpool.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"water",
+"whirlpool",
+"whirlpool"
+],
+"category": "water",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:whirlpool\"} (needs the user's own TsubuNova; rt_doctor); 2.5 s; 2 layer(s); 漩涡"
+},
+{
+"id": "tsubunova:frozen-spray",
+"kind": "module",
+"name": "Frozen Spray",
+"files": [
+"water/frozen-spray.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"water",
+"frozen",
+"spray",
+"frozen",
+"spray"
+],
+"category": "water",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:frozen-spray\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 冰花飞溅"
+},
+{
+"id": "tsubunova:water-curtain",
+"kind": "module",
+"name": "Water Curtain",
+"files": [
+"water/water-curtain.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"water",
+"water",
+"curtain",
+"water",
+"curtain"
+],
+"category": "water",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:water-curtain\"} (needs the user's own TsubuNova; rt_doctor); 2.54 s; 3 layer(s); 水帘"
+},
+{
+"id": "tsubunova:reef-pulse",
+"kind": "module",
+"name": "Reef Pulse",
+"files": [
+"water/reef-pulse.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"water",
+"reef",
+"pulse",
+"reef",
+"pulse"
+],
+"category": "water",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:reef-pulse\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 3 layer(s); 珊瑚礁之光"
+},
+{
+"id": "tsubunova:whitecaps",
+"kind": "module",
+"name": "Whitecaps",
+"files": [
+"water/whitecaps.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"water",
+"whitecaps",
+"whitecaps"
+],
+"category": "water",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:whitecaps\"} (needs the user's own TsubuNova; rt_doctor); 2.15 s; 3 layer(s); 白浪"
+},
+{
+"id": "tsubunova:wind-ribbons",
+"kind": "module",
+"name": "Wind Ribbons",
+"files": [
+"wind/wind-ribbons.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"wind",
+"wind",
+"ribbons",
+"wind",
+"ribbons"
+],
+"category": "wind",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:wind-ribbons\"} (needs the user's own TsubuNova; rt_doctor); 2.5 s; 2 layer(s); 风之丝带"
+},
+{
+"id": "tsubunova:gust-front",
+"kind": "module",
+"name": "Gust Front",
+"files": [
+"wind/gust-front.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"wind",
+"gust",
+"front",
+"gust",
+"front"
+],
+"category": "wind",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:gust-front\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 阵风"
+},
+{
+"id": "tsubunova:twister",
+"kind": "module",
+"name": "Twister",
+"files": [
+"wind/twister.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"wind",
+"twister",
+"twister"
+],
+"category": "wind",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:twister\"} (needs the user's own TsubuNova; rt_doctor); 2.25 s; 2 layer(s); 龙卷风"
+},
+{
+"id": "tsubunova:soft-vortex",
+"kind": "module",
+"name": "Soft Vortex",
+"files": [
+"wind/soft-vortex.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"wind",
+"soft",
+"vortex",
+"soft",
+"vortex"
+],
+"category": "wind",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:soft-vortex\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 2 layer(s); 轻柔气旋"
+},
+{
+"id": "tsubunova:aero-blades",
+"kind": "module",
+"name": "Wind Vanes",
+"files": [
+"wind/aero-blades.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"wind",
+"aero",
+"blades",
+"wind",
+"vanes"
+],
+"category": "wind",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:aero-blades\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 风之羽翼"
+},
+{
+"id": "tsubunova:slipstream",
+"kind": "module",
+"name": "Slipstream",
+"files": [
+"wind/slipstream.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"wind",
+"slipstream",
+"slipstream"
+],
+"category": "wind",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:slipstream\"} (needs the user's own TsubuNova; rt_doctor); 2.34 s; 2 layer(s); 气流"
+},
+{
+"id": "tsubunova:updraft",
+"kind": "module",
+"name": "Updraft",
+"files": [
+"wind/updraft.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"wind",
+"updraft",
+"updraft"
+],
+"category": "wind",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:updraft\"} (needs the user's own TsubuNova; rt_doctor); 1.75 s; 2 layer(s); 上升气流"
+},
+{
+"id": "tsubunova:spiral-leaves",
+"kind": "module",
+"name": "Spiral Leaves",
+"files": [
+"wind/spiral-leaves.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"wind",
+"spiral",
+"leaves",
+"spiral",
+"leaves"
+],
+"category": "wind",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:spiral-leaves\"} (needs the user's own TsubuNova; rt_doctor); 3.25 s; 2 layer(s); 盘旋的树叶"
+},
+{
+"id": "tsubunova:barrier-rings",
+"kind": "module",
+"name": "Barrier Rings",
+"files": [
+"wind/barrier-rings.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"wind",
+"barrier",
+"rings",
+"barrier",
+"rings"
+],
+"category": "wind",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:barrier-rings\"} (needs the user's own TsubuNova; rt_doctor); 3.85 s; 3 layer(s); 风之屏障"
+},
+{
+"id": "tsubunova:cloud-wisp",
+"kind": "module",
+"name": "Cloud Wisp",
+"files": [
+"wind/cloud-wisp.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"wind",
+"cloud",
+"wisp",
+"cloud",
+"wisp"
+],
+"category": "wind",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:cloud-wisp\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 流云"
+},
+{
+"id": "tsubunova:pinwheel-galaxy",
+"kind": "module",
+"name": "Pinwheel Galaxy",
+"files": [
+"cosmos/pinwheel-galaxy.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"cosmos",
+"pinwheel",
+"galaxy",
+"pinwheel",
+"galaxy"
+],
+"category": "cosmos",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:pinwheel-galaxy\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 3 layer(s); 旋涡星系"
+},
+{
+"id": "tsubunova:polar-star",
+"kind": "module",
+"name": "Polar Star",
+"files": [
+"cosmos/polar-star.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"cosmos",
+"polar",
+"star",
+"polar",
+"star"
+],
+"category": "cosmos",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:polar-star\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 北极星"
+},
+{
+"id": "tsubunova:comet-spray",
+"kind": "module",
+"name": "Comet Spray",
+"files": [
+"cosmos/comet-spray.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"cosmos",
+"comet",
+"spray",
+"comet",
+"spray"
+],
+"category": "cosmos",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:comet-spray\"} (needs the user's own TsubuNova; rt_doctor); 1.9 s; 2 layer(s); 彗尾"
+},
+{
+"id": "tsubunova:nebula-bloom",
+"kind": "module",
+"name": "Nebula Bloom",
+"files": [
+"cosmos/nebula-bloom.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"cosmos",
+"nebula",
+"bloom",
+"nebula",
+"bloom"
+],
+"category": "cosmos",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:nebula-bloom\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 3 layer(s); 星云之花"
+},
+{
+"id": "tsubunova:ringed-world",
+"kind": "module",
+"name": "Ringed World",
+"files": [
+"cosmos/ringed-world.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"cosmos",
+"ringed",
+"world",
+"ringed",
+"world"
+],
+"category": "cosmos",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ringed-world\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 3 layer(s); 光环行星"
+},
+{
+"id": "tsubunova:solar-corona",
+"kind": "module",
+"name": "Solar Corona",
+"files": [
+"cosmos/solar-corona.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"cosmos",
+"solar",
+"corona",
+"solar",
+"corona"
+],
+"category": "cosmos",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:solar-corona\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 3 layer(s); 日冕"
+},
+{
+"id": "tsubunova:eclipse-halo",
+"kind": "module",
+"name": "Eclipse Halo",
+"files": [
+"cosmos/eclipse-halo.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"cosmos",
+"eclipse",
+"halo",
+"eclipse",
+"halo"
+],
+"category": "cosmos",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:eclipse-halo\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 3 layer(s); 日食光环"
+},
+{
+"id": "tsubunova:star-nursery",
+"kind": "module",
+"name": "Star Nursery",
+"files": [
+"cosmos/star-nursery.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"cosmos",
+"star",
+"nursery",
+"star",
+"nursery"
+],
+"category": "cosmos",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:star-nursery\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 2 layer(s); 恒星摇篮"
+},
+{
+"id": "tsubunova:blue-pulsar",
+"kind": "module",
+"name": "Blue Pulsar",
+"files": [
+"cosmos/blue-pulsar.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"cosmos",
+"blue",
+"pulsar",
+"blue",
+"pulsar"
+],
+"category": "cosmos",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:blue-pulsar\"} (needs the user's own TsubuNova; rt_doctor); 3.25 s; 3 layer(s); 蓝色脉冲星"
+},
+{
+"id": "tsubunova:orbital-map",
+"kind": "module",
+"name": "Orbital Map",
+"files": [
+"cosmos/orbital-map.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"cosmos",
+"orbital",
+"map",
+"orbital",
+"map"
+],
+"category": "cosmos",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:orbital-map\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 3 layer(s); 天球图"
+},
+{
+"id": "tsubunova:powder-snow",
+"kind": "module",
+"name": "Powder Snow",
+"files": [
+"weather/powder-snow.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"weather",
+"powder",
+"snow",
+"powder",
+"snow"
+],
+"category": "weather",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:powder-snow\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 2 layer(s); 粉雪"
+},
+{
+"id": "tsubunova:heavy-rain",
+"kind": "module",
+"name": "Heavy Rain",
+"files": [
+"weather/heavy-rain.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"weather",
+"heavy",
+"rain",
+"heavy",
+"rain"
+],
+"category": "weather",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:heavy-rain\"} (needs the user's own TsubuNova; rt_doctor); 1.36 s; 3 layer(s); 暴雨"
+},
+{
+"id": "tsubunova:autumn-shower",
+"kind": "module",
+"name": "Autumn Shower",
+"files": [
+"weather/autumn-shower.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"weather",
+"autumn",
+"shower",
+"autumn",
+"shower"
+],
+"category": "weather",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:autumn-shower\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 落叶"
+},
+{
+"id": "tsubunova:aurora-drape",
+"kind": "module",
+"name": "Aurora Curtain",
+"files": [
+"weather/aurora-drape.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"weather",
+"aurora",
+"drape",
+"aurora",
+"curtain"
+],
+"category": "weather",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:aurora-drape\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 3 layer(s); 极光帷幕"
+},
+{
+"id": "tsubunova:dry-lightning",
+"kind": "module",
+"name": "Distant Storm",
+"files": [
+"weather/dry-lightning.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"weather",
+"dry",
+"lightning",
+"distant",
+"storm"
+],
+"category": "weather",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:dry-lightning\"} (needs the user's own TsubuNova; rt_doctor); 0.96 s; 2 layer(s); 远雷"
+},
+{
+"id": "tsubunova:blizzard",
+"kind": "module",
+"name": "Blizzard",
+"files": [
+"weather/blizzard.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"weather",
+"blizzard",
+"blizzard"
+],
+"category": "weather",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:blizzard\"} (needs the user's own TsubuNova; rt_doctor); 2.5 s; 3 layer(s); 暴风雪"
+},
+{
+"id": "tsubunova:low-fog",
+"kind": "module",
+"name": "Low Fog",
+"files": [
+"weather/low-fog.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"weather",
+"low",
+"fog",
+"low",
+"fog"
+],
+"category": "weather",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:low-fog\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 2 layer(s); 低雾"
+},
+{
+"id": "tsubunova:hailstones",
+"kind": "module",
+"name": "Hailstones",
+"files": [
+"weather/hailstones.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"weather",
+"hailstones",
+"hailstones"
+],
+"category": "weather",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:hailstones\"} (needs the user's own TsubuNova; rt_doctor); 1.46 s; 2 layer(s); 冰雹"
+},
+{
+"id": "tsubunova:sandstorm",
+"kind": "module",
+"name": "Sandstorm",
+"files": [
+"weather/sandstorm.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"weather",
+"sandstorm",
+"sandstorm"
+],
+"category": "weather",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sandstorm\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 3 layer(s); 沙尘暴"
+},
+{
+"id": "tsubunova:cloudburst",
+"kind": "module",
+"name": "Thunderstorm",
+"files": [
+"weather/cloudburst.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"weather",
+"cloudburst",
+"thunderstorm"
+],
+"category": "weather",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:cloudburst\"} (needs the user's own TsubuNova; rt_doctor); 2.2 s; 4 layer(s); 雷雨"
+},
+{
+"id": "tsubunova:veined-basalt",
+"kind": "module",
+"name": "Veined Basalt",
+"files": [
+"earth/veined-basalt.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"earth",
+"veined",
+"basalt",
+"veined",
+"basalt"
+],
+"category": "earth",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:veined-basalt\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 1 layer(s); 玄武岩脉"
+},
+{
+"id": "tsubunova:blue-geode",
+"kind": "module",
+"name": "Blue Geode",
+"files": [
+"earth/blue-geode.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"earth",
+"blue",
+"geode",
+"blue",
+"geode"
+],
+"category": "earth",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:blue-geode\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 2 layer(s); 蓝色晶洞"
+},
+{
+"id": "tsubunova:jade-moss",
+"kind": "module",
+"name": "Mossy Rock",
+"files": [
+"earth/jade-moss.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"earth",
+"jade",
+"moss",
+"mossy",
+"rock"
+],
+"category": "earth",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:jade-moss\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 2 layer(s); 青苔岩"
+},
+{
+"id": "tsubunova:layered-sandstone",
+"kind": "module",
+"name": "Sandstone",
+"files": [
+"earth/layered-sandstone.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"earth",
+"layered",
+"sandstone",
+"sandstone"
+],
+"category": "earth",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:layered-sandstone\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 1 layer(s); 层状砂岩"
+},
+{
+"id": "tsubunova:rift-crystal",
+"kind": "module",
+"name": "Rift Crystal",
+"files": [
+"earth/rift-crystal.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"earth",
+"rift",
+"crystal",
+"rift",
+"crystal"
+],
+"category": "earth",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:rift-crystal\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 2 layer(s); 裂隙晶体"
+},
+{
+"id": "tsubunova:quartz-garden",
+"kind": "module",
+"name": "Quartz Garden",
+"files": [
+"earth/quartz-garden.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"earth",
+"quartz",
+"garden",
+"quartz",
+"garden"
+],
+"category": "earth",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:quartz-garden\"} (needs the user's own TsubuNova; rt_doctor); 2.6 s; 3 layer(s); 水晶花园"
+},
+{
+"id": "tsubunova:rising-boulder",
+"kind": "module",
+"name": "Rising Boulder",
+"files": [
+"earth/rising-boulder.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"earth",
+"rising",
+"boulder",
+"rising",
+"boulder"
+],
+"category": "earth",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:rising-boulder\"} (needs the user's own TsubuNova; rt_doctor); 2.65 s; 2 layer(s); 上浮巨石"
+},
+{
+"id": "tsubunova:fracture-seam",
+"kind": "module",
+"name": "Glowing Fault",
+"files": [
+"earth/fracture-seam.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"earth",
+"fracture",
+"seam",
+"glowing",
+"fault"
+],
+"category": "earth",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:fracture-seam\"} (needs the user's own TsubuNova; rt_doctor); 2.8 s; 3 layer(s); 发光裂隙"
+},
+{
+"id": "tsubunova:rock-slide",
+"kind": "module",
+"name": "Rock Slide",
+"files": [
+"earth/rock-slide.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"earth",
+"rock",
+"slide",
+"rock",
+"slide"
+],
+"category": "earth",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:rock-slide\"} (needs the user's own TsubuNova; rt_doctor); 2.1 s; 2 layer(s); 崩岩"
+},
+{
+"id": "tsubunova:amethyst",
+"kind": "module",
+"name": "Amethyst",
+"files": [
+"earth/amethyst.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"earth",
+"amethyst",
+"amethyst"
+],
+"category": "earth",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:amethyst\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 2 layer(s); 紫水晶"
+},
+{
+"id": "tsubunova:spring-bud",
+"kind": "module",
+"name": "Spring Bud",
+"files": [
+"flora/spring-bud.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"flora",
+"spring",
+"bud",
+"spring",
+"bud"
+],
+"category": "flora",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:spring-bud\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 春芽"
+},
+{
+"id": "tsubunova:orchid",
+"kind": "module",
+"name": "Orchid",
+"files": [
+"flora/orchid.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"flora",
+"orchid",
+"orchid"
+],
+"category": "flora",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:orchid\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 3 layer(s); 兰花"
+},
+{
+"id": "tsubunova:lotus-pond",
+"kind": "module",
+"name": "Lotus Pond",
+"files": [
+"flora/lotus-pond.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"flora",
+"lotus",
+"pond",
+"lotus",
+"pond"
+],
+"category": "flora",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:lotus-pond\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 莲池"
+},
+{
+"id": "tsubunova:dandelion",
+"kind": "module",
+"name": "Dandelion",
+"files": [
+"flora/dandelion.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"flora",
+"dandelion",
+"dandelion"
+],
+"category": "flora",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:dandelion\"} (needs the user's own TsubuNova; rt_doctor); 3.6 s; 2 layer(s); 蒲公英"
+},
+{
+"id": "tsubunova:spore-cloud",
+"kind": "module",
+"name": "Spore Cloud",
+"files": [
+"flora/spore-cloud.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"flora",
+"spore",
+"cloud",
+"spore",
+"cloud"
+],
+"category": "flora",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:spore-cloud\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 2 layer(s); 孢子云"
+},
+{
+"id": "tsubunova:willow-dance",
+"kind": "module",
+"name": "Willow Dance",
+"files": [
+"flora/willow-dance.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"flora",
+"willow",
+"dance",
+"willow",
+"dance"
+],
+"category": "flora",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:willow-dance\"} (needs the user's own TsubuNova; rt_doctor); 4.6 s; 2 layer(s); 摇曳的柳枝"
+},
+{
+"id": "tsubunova:cherry-spiral",
+"kind": "module",
+"name": "Cherry Spiral",
+"files": [
+"flora/cherry-spiral.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"flora",
+"cherry",
+"spiral",
+"cherry",
+"spiral"
+],
+"category": "flora",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:cherry-spiral\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 樱花旋涡"
+},
+{
+"id": "tsubunova:forest-lights",
+"kind": "module",
+"name": "Forest Lights",
+"files": [
+"flora/forest-lights.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"flora",
+"forest",
+"lights",
+"forest",
+"lights"
+],
+"category": "flora",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:forest-lights\"} (needs the user's own TsubuNova; rt_doctor); 4.2 s; 2 layer(s); 林间微光"
+},
+{
+"id": "tsubunova:rose-window",
+"kind": "module",
+"name": "Rose Window",
+"files": [
+"flora/rose-window.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"flora",
+"rose",
+"window",
+"rose",
+"window"
+],
+"category": "flora",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:rose-window\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 玫瑰花窗"
+},
+{
+"id": "tsubunova:seed-whorl",
+"kind": "module",
+"name": "Seed Whorl",
+"files": [
+"flora/seed-whorl.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"flora",
+"seed",
+"whorl",
+"seed",
+"whorl"
+],
+"category": "flora",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:seed-whorl\"} (needs the user's own TsubuNova; rt_doctor); 2.4 s; 2 layer(s); 飞旋的种子"
+},
+{
+"id": "tsubunova:flash-burst",
+"kind": "module",
+"name": "Flash Burst",
+"files": [
+"impact/flash-burst.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"impact",
+"flash",
+"burst",
+"flash",
+"burst"
+],
+"category": "impact",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:flash-burst\"} (needs the user's own TsubuNova; rt_doctor); 1.2 s; 2 layer(s); 闪光"
+},
+{
+"id": "tsubunova:ice-crash",
+"kind": "module",
+"name": "Ice Crash",
+"files": [
+"impact/ice-crash.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"impact",
+"ice",
+"crash",
+"ice",
+"crash"
+],
+"category": "impact",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ice-crash\"} (needs the user's own TsubuNova; rt_doctor); 1.75 s; 2 layer(s); 碎冰"
+},
+{
+"id": "tsubunova:dust-kick",
+"kind": "module",
+"name": "Dust Kick",
+"files": [
+"impact/dust-kick.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"impact",
+"dust",
+"kick",
+"dust",
+"kick"
+],
+"category": "impact",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:dust-kick\"} (needs the user's own TsubuNova; rt_doctor); 1.85 s; 2 layer(s); 扬尘"
+},
+{
+"id": "tsubunova:thunderclap",
+"kind": "module",
+"name": "Thunderclap",
+"files": [
+"impact/thunderclap.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"impact",
+"thunderclap",
+"thunderclap"
+],
+"category": "impact",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:thunderclap\"} (needs the user's own TsubuNova; rt_doctor); 1.6 s; 3 layer(s); 雷鸣"
+},
+{
+"id": "tsubunova:fire-pulse",
+"kind": "module",
+"name": "Fire Pulse",
+"files": [
+"impact/fire-pulse.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"impact",
+"fire",
+"pulse",
+"fire",
+"pulse"
+],
+"category": "impact",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:fire-pulse\"} (needs the user's own TsubuNova; rt_doctor); 1.6 s; 2 layer(s); 爆炎"
+},
+{
+"id": "tsubunova:glass-break",
+"kind": "module",
+"name": "Glass Break",
+"files": [
+"impact/glass-break.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"impact",
+"glass",
+"break",
+"glass",
+"break"
+],
+"category": "impact",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:glass-break\"} (needs the user's own TsubuNova; rt_doctor); 2.13 s; 3 layer(s); 玻璃破碎"
+},
+{
+"id": "tsubunova:echo-waves",
+"kind": "module",
+"name": "Echo Waves",
+"files": [
+"impact/echo-waves.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"impact",
+"echo",
+"waves",
+"echo",
+"waves"
+],
+"category": "impact",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:echo-waves\"} (needs the user's own TsubuNova; rt_doctor); 1.96 s; 3 layer(s); 连续冲击波"
+},
+{
+"id": "tsubunova:rubble-ring",
+"kind": "module",
+"name": "Rubble Ring",
+"files": [
+"impact/rubble-ring.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"impact",
+"rubble",
+"ring",
+"rubble",
+"ring"
+],
+"category": "impact",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:rubble-ring\"} (needs the user's own TsubuNova; rt_doctor); 2.1 s; 3 layer(s); 碎石环"
+},
+{
+"id": "tsubunova:frost-shock",
+"kind": "module",
+"name": "Frost Shock",
+"files": [
+"impact/frost-shock.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"impact",
+"frost",
+"shock",
+"frost",
+"shock"
+],
+"category": "impact",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:frost-shock\"} (needs the user's own TsubuNova; rt_doctor); 1.6 s; 2 layer(s); 冰霜冲击"
+},
+{
+"id": "tsubunova:spark-finale",
+"kind": "module",
+"name": "Spark Finale",
+"files": [
+"impact/spark-finale.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"impact",
+"spark",
+"finale",
+"spark",
+"finale"
+],
+"category": "impact",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:spark-finale\"} (needs the user's own TsubuNova; rt_doctor); 2.56 s; 3 layer(s); 烟花终幕"
+},
+{
+"id": "tsubunova:mending-signs",
+"kind": "module",
+"name": "Mending Signs",
+"files": [
+"healing/mending-signs.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"mending",
+"signs",
+"mending",
+"signs"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:mending-signs\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 治疗印记"
+},
+{
+"id": "tsubunova:rising-dew",
+"kind": "module",
+"name": "Rising Dew",
+"files": [
+"healing/rising-dew.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"rising",
+"dew",
+"rising",
+"dew"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:rising-dew\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 升腾朝露"
+},
+{
+"id": "tsubunova:mint-breath",
+"kind": "module",
+"name": "Mint Breath",
+"files": [
+"healing/mint-breath.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"mint",
+"breath",
+"mint",
+"breath"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:mint-breath\"} (needs the user's own TsubuNova; rt_doctor); 3.25 s; 2 layer(s); 薄荷气息"
+},
+{
+"id": "tsubunova:life-veins",
+"kind": "module",
+"name": "Life Veins",
+"files": [
+"healing/life-veins.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"life",
+"veins",
+"life",
+"veins"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:life-veins\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 1 layer(s); 生命叶脉"
+},
+{
+"id": "tsubunova:clover-lift",
+"kind": "module",
+"name": "Clover Lift",
+"files": [
+"healing/clover-lift.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"clover",
+"lift",
+"clover",
+"lift"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:clover-lift\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 飞舞的苜蓿"
+},
+{
+"id": "tsubunova:sunlit-pollen",
+"kind": "module",
+"name": "Sunlit Pollen",
+"files": [
+"healing/sunlit-pollen.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"sunlit",
+"pollen",
+"sunlit",
+"pollen"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sunlit-pollen\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 阳光花粉"
+},
+{
+"id": "tsubunova:mercy-cup",
+"kind": "module",
+"name": "Mercy Cup",
+"files": [
+"healing/mercy-cup.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"mercy",
+"cup",
+"mercy",
+"cup"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:mercy-cup\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 慈爱之杯"
+},
+{
+"id": "tsubunova:pearl-stream",
+"kind": "module",
+"name": "Pearl Stream",
+"files": [
+"healing/pearl-stream.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"pearl",
+"stream",
+"pearl",
+"stream"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:pearl-stream\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 珍珠流"
+},
+{
+"id": "tsubunova:rose-salve",
+"kind": "module",
+"name": "Rose Salve",
+"files": [
+"healing/rose-salve.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"rose",
+"salve",
+"rose",
+"salve"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:rose-salve\"} (needs the user's own TsubuNova; rt_doctor); 1.92 s; 2 layer(s); 玫瑰灵药"
+},
+{
+"id": "tsubunova:silver-stitch",
+"kind": "module",
+"name": "Silver Stitch",
+"files": [
+"healing/silver-stitch.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"silver",
+"stitch",
+"silver",
+"stitch"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:silver-stitch\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 银色针脚"
+},
+{
+"id": "tsubunova:cleansing-rain",
+"kind": "module",
+"name": "Cleansing Rain",
+"files": [
+"healing/cleansing-rain.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"cleansing",
+"rain",
+"cleansing",
+"rain"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:cleansing-rain\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 3 layer(s); 净化之雨"
+},
+{
+"id": "tsubunova:renewal-well",
+"kind": "module",
+"name": "Renewal Well",
+"files": [
+"healing/renewal-well.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"renewal",
+"well",
+"renewal",
+"well"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:renewal-well\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 复苏之泉"
+},
+{
+"id": "tsubunova:downy-wings",
+"kind": "module",
+"name": "Downy Wings",
+"files": [
+"healing/downy-wings.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"downy",
+"wings",
+"downy",
+"wings"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:downy-wings\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 柔羽之翼"
+},
+{
+"id": "tsubunova:revival-flash",
+"kind": "module",
+"name": "Revival Flash",
+"files": [
+"healing/revival-flash.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"revival",
+"flash",
+"revival",
+"flash"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:revival-flash\"} (needs the user's own TsubuNova; rt_doctor); 2.12 s; 2 layer(s); 复活闪光"
+},
+{
+"id": "tsubunova:calm-halo",
+"kind": "module",
+"name": "Calm Halo",
+"files": [
+"healing/calm-halo.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"healing",
+"calm",
+"halo",
+"calm",
+"halo"
+],
+"category": "healing",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:calm-halo\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 静谧光环"
+},
+{
+"id": "tsubunova:venom-bubbles",
+"kind": "module",
+"name": "Venom Bubbles",
+"files": [
+"status/venom-bubbles.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"venom",
+"bubbles",
+"venom",
+"bubbles"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:venom-bubbles\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 毒泡"
+},
+{
+"id": "tsubunova:bitter-fume",
+"kind": "module",
+"name": "Bitter Fume",
+"files": [
+"status/bitter-fume.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"bitter",
+"fume",
+"bitter",
+"fume"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:bitter-fume\"} (needs the user's own TsubuNova; rt_doctor); 2.6 s; 3 layer(s); 苦涩烟雾"
+},
+{
+"id": "tsubunova:acid-drips",
+"kind": "module",
+"name": "Acid Drips",
+"files": [
+"status/acid-drips.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"acid",
+"drips",
+"acid",
+"drips"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:acid-drips\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 腐蚀液滴"
+},
+{
+"id": "tsubunova:sleep-moons",
+"kind": "module",
+"name": "Sleep Moons",
+"files": [
+"status/sleep-moons.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"sleep",
+"moons",
+"sleep",
+"moons"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sleep-moons\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 睡眠之月"
+},
+{
+"id": "tsubunova:dream-dust",
+"kind": "module",
+"name": "Dream Dust",
+"files": [
+"status/dream-dust.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"dream",
+"dust",
+"dream",
+"dust"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:dream-dust\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 梦尘"
+},
+{
+"id": "tsubunova:dizzy-stars",
+"kind": "module",
+"name": "Dizzy Stars",
+"files": [
+"status/dizzy-stars.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"dizzy",
+"stars",
+"dizzy",
+"stars"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:dizzy-stars\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 眩晕星星"
+},
+{
+"id": "tsubunova:binding-net",
+"kind": "module",
+"name": "Binding Net",
+"files": [
+"status/binding-net.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"binding",
+"net",
+"binding",
+"net"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:binding-net\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 1 layer(s); 束缚之网"
+},
+{
+"id": "tsubunova:thorn-lock",
+"kind": "module",
+"name": "Thorn Lock",
+"files": [
+"status/thorn-lock.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"thorn",
+"lock",
+"thorn",
+"lock"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:thorn-lock\"} (needs the user's own TsubuNova; rt_doctor); 2.7 s; 2 layer(s); 荆棘枷锁"
+},
+{
+"id": "tsubunova:curse-embers",
+"kind": "module",
+"name": "Curse Embers",
+"files": [
+"status/curse-embers.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"curse",
+"embers",
+"curse",
+"embers"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:curse-embers\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 2 layer(s); 诅咒余烬"
+},
+{
+"id": "tsubunova:silence-seal",
+"kind": "module",
+"name": "Silence Seal",
+"files": [
+"status/silence-seal.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"silence",
+"seal",
+"silence",
+"seal"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:silence-seal\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 1 layer(s); 沉默印记"
+},
+{
+"id": "tsubunova:fading-whispers",
+"kind": "module",
+"name": "Fading Whispers",
+"files": [
+"status/fading-whispers.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"fading",
+"whispers",
+"fading",
+"whispers"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:fading-whispers\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 消散的低语"
+},
+{
+"id": "tsubunova:slow-pulse",
+"kind": "module",
+"name": "Slow Pulse",
+"files": [
+"status/slow-pulse.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"slow",
+"pulse",
+"slow",
+"pulse"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:slow-pulse\"} (needs the user's own TsubuNova; rt_doctor); 3.45 s; 2 layer(s); 减速脉冲"
+},
+{
+"id": "tsubunova:speed-chevrons",
+"kind": "module",
+"name": "Speed Chevrons",
+"files": [
+"status/speed-chevrons.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"speed",
+"chevrons",
+"speed",
+"chevrons"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:speed-chevrons\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 1 layer(s); 加速箭头"
+},
+{
+"id": "tsubunova:power-updraft",
+"kind": "module",
+"name": "Power Updraft",
+"files": [
+"status/power-updraft.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"power",
+"updraft",
+"power",
+"updraft"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:power-updraft\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 2 layer(s); 力量升流"
+},
+{
+"id": "tsubunova:focus-flare",
+"kind": "module",
+"name": "Focus Flare",
+"files": [
+"status/focus-flare.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"status",
+"focus",
+"flare",
+"focus",
+"flare"
+],
+"category": "status",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:focus-flare\"} (needs the user's own TsubuNova; rt_doctor); 1.53 s; 2 layer(s); 专注闪光"
+},
+{
+"id": "tsubunova:portal-rim",
+"kind": "module",
+"name": "Portal Rim",
+"files": [
+"travel/portal-rim.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"portal",
+"rim",
+"portal",
+"rim"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:portal-rim\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 传送门边环"
+},
+{
+"id": "tsubunova:warp-streaks",
+"kind": "module",
+"name": "Warp Streaks",
+"files": [
+"travel/warp-streaks.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"warp",
+"streaks",
+"warp",
+"streaks"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:warp-streaks\"} (needs the user's own TsubuNova; rt_doctor); 2.5 s; 2 layer(s); 跃迁光轨"
+},
+{
+"id": "tsubunova:arrival-pulse",
+"kind": "module",
+"name": "Arrival Pulse",
+"files": [
+"travel/arrival-pulse.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"arrival",
+"pulse",
+"arrival",
+"pulse"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:arrival-pulse\"} (needs the user's own TsubuNova; rt_doctor); 1.63 s; 2 layer(s); 抵达脉冲"
+},
+{
+"id": "tsubunova:phase-steps",
+"kind": "module",
+"name": "Phase Steps",
+"files": [
+"travel/phase-steps.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"phase",
+"steps",
+"phase",
+"steps"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:phase-steps\"} (needs the user's own TsubuNova; rt_doctor); 2.5 s; 1 layer(s); 相位步"
+},
+{
+"id": "tsubunova:dash-ribbons",
+"kind": "module",
+"name": "Dash Ribbons",
+"files": [
+"travel/dash-ribbons.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"dash",
+"ribbons",
+"dash",
+"ribbons"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:dash-ribbons\"} (needs the user's own TsubuNova; rt_doctor); 1.52 s; 2 layer(s); 冲刺光带"
+},
+{
+"id": "tsubunova:heel-sparks",
+"kind": "module",
+"name": "Heel Sparks",
+"files": [
+"travel/heel-sparks.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"heel",
+"sparks",
+"heel",
+"sparks"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:heel-sparks\"} (needs the user's own TsubuNova; rt_doctor); 1.25 s; 2 layer(s); 足下火花"
+},
+{
+"id": "tsubunova:wind-tunnel",
+"kind": "module",
+"name": "Wind Tunnel",
+"files": [
+"travel/wind-tunnel.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"wind",
+"tunnel",
+"wind",
+"tunnel"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:wind-tunnel\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 风之隧道"
+},
+{
+"id": "tsubunova:feather-fall",
+"kind": "module",
+"name": "Feather Fall",
+"files": [
+"travel/feather-fall.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"feather",
+"fall",
+"feather",
+"fall"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:feather-fall\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 飘落之羽"
+},
+{
+"id": "tsubunova:landing-dust",
+"kind": "module",
+"name": "Landing Dust",
+"files": [
+"travel/landing-dust.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"landing",
+"dust",
+"landing",
+"dust"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:landing-dust\"} (needs the user's own TsubuNova; rt_doctor); 1.76 s; 3 layer(s); 落地扬尘"
+},
+{
+"id": "tsubunova:waypoint-star",
+"kind": "module",
+"name": "Waypoint Star",
+"files": [
+"travel/waypoint-star.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"waypoint",
+"star",
+"waypoint",
+"star"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:waypoint-star\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 路标之星"
+},
+{
+"id": "tsubunova:signal-column",
+"kind": "module",
+"name": "Signal Column",
+"files": [
+"travel/signal-column.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"signal",
+"column",
+"signal",
+"column"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:signal-column\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 信号光柱"
+},
+{
+"id": "tsubunova:trail-markers",
+"kind": "module",
+"name": "Trail Markers",
+"files": [
+"travel/trail-markers.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"trail",
+"markers",
+"trail",
+"markers"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:trail-markers\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 路径标记"
+},
+{
+"id": "tsubunova:folding-door",
+"kind": "module",
+"name": "Folding Door",
+"files": [
+"travel/folding-door.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"folding",
+"door",
+"folding",
+"door"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:folding-door\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 1 layer(s); 折叠之门"
+},
+{
+"id": "tsubunova:blink-shards",
+"kind": "module",
+"name": "Blink Shards",
+"files": [
+"travel/blink-shards.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"blink",
+"shards",
+"blink",
+"shards"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:blink-shards\"} (needs the user's own TsubuNova; rt_doctor); 1.32 s; 2 layer(s); 闪现碎片"
+},
+{
+"id": "tsubunova:exit-echo",
+"kind": "module",
+"name": "Exit Echo",
+"files": [
+"travel/exit-echo.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"travel",
+"exit",
+"echo",
+"exit",
+"echo"
+],
+"category": "travel",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:exit-echo\"} (needs the user's own TsubuNova; rt_doctor); 2.42 s; 3 layer(s); 传送余波"
+},
+{
+"id": "tsubunova:encoder-band",
+"kind": "module",
+"name": "Encoder Band",
+"files": [
+"tech/encoder-band.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"encoder",
+"band",
+"encoder",
+"band"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:encoder-band\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 刻度环带"
+},
+{
+"id": "tsubunova:coolant-vent",
+"kind": "module",
+"name": "Coolant Vent",
+"files": [
+"tech/coolant-vent.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"coolant",
+"vent",
+"coolant",
+"vent"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:coolant-vent\"} (needs the user's own TsubuNova; rt_doctor); 2.4 s; 2 layer(s); 冷却喷流"
+},
+{
+"id": "tsubunova:bearing-lights",
+"kind": "module",
+"name": "Bearing Lights",
+"files": [
+"tech/bearing-lights.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"bearing",
+"lights",
+"bearing",
+"lights"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:bearing-lights\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 轴承灯"
+},
+{
+"id": "tsubunova:scan-mesh",
+"kind": "module",
+"name": "Scan Mesh",
+"files": [
+"tech/scan-mesh.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"scan",
+"mesh",
+"scan",
+"mesh"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:scan-mesh\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 1 layer(s); 扫描网格"
+},
+{
+"id": "tsubunova:holo-slices",
+"kind": "module",
+"name": "Holo Slices",
+"files": [
+"tech/holo-slices.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"holo",
+"slices",
+"holo",
+"slices"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:holo-slices\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 3 layer(s); 全息切片"
+},
+{
+"id": "tsubunova:pixel-fall",
+"kind": "module",
+"name": "Pixel Fall",
+"files": [
+"tech/pixel-fall.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"pixel",
+"fall",
+"pixel",
+"fall"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:pixel-fall\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 像素雨"
+},
+{
+"id": "tsubunova:data-blocks",
+"kind": "module",
+"name": "Data Blocks",
+"files": [
+"tech/data-blocks.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"data",
+"blocks",
+"data",
+"blocks"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:data-blocks\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 1 layer(s); 数据块"
+},
+{
+"id": "tsubunova:uplink-burst",
+"kind": "module",
+"name": "Uplink Burst",
+"files": [
+"tech/uplink-burst.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"uplink",
+"burst",
+"uplink",
+"burst"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:uplink-burst\"} (needs the user's own TsubuNova; rt_doctor); 1.61 s; 2 layer(s); 上行脉冲"
+},
+{
+"id": "tsubunova:packet-loss",
+"kind": "module",
+"name": "Packet Loss",
+"files": [
+"tech/packet-loss.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"packet",
+"loss",
+"packet",
+"loss"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:packet-loss\"} (needs the user's own TsubuNova; rt_doctor); 1.8 s; 2 layer(s); 丢包"
+},
+{
+"id": "tsubunova:clockwork-rim",
+"kind": "module",
+"name": "Clockwork Rim",
+"files": [
+"tech/clockwork-rim.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"clockwork",
+"rim",
+"clockwork",
+"rim"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:clockwork-rim\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 齿轮环"
+},
+{
+"id": "tsubunova:copper-core",
+"kind": "module",
+"name": "Copper Core",
+"files": [
+"tech/copper-core.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"copper",
+"core",
+"copper",
+"core"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:copper-core\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 铜芯"
+},
+{
+"id": "tsubunova:grinding-sparks",
+"kind": "module",
+"name": "Grinding Sparks",
+"files": [
+"tech/grinding-sparks.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"grinding",
+"sparks",
+"grinding",
+"sparks"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:grinding-sparks\"} (needs the user's own TsubuNova; rt_doctor); 1.63 s; 2 layer(s); 打磨火花"
+},
+{
+"id": "tsubunova:radar-sweep",
+"kind": "module",
+"name": "Radar Sweep",
+"files": [
+"tech/radar-sweep.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"radar",
+"sweep",
+"radar",
+"sweep"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:radar-sweep\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 1 layer(s); 雷达扫描"
+},
+{
+"id": "tsubunova:locator-pings",
+"kind": "module",
+"name": "Locator Pings",
+"files": [
+"tech/locator-pings.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"locator",
+"pings",
+"locator",
+"pings"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:locator-pings\"} (needs the user's own TsubuNova; rt_doctor); 3.04 s; 3 layer(s); 定位脉冲"
+},
+{
+"id": "tsubunova:tracking-dots",
+"kind": "module",
+"name": "Tracking Dots",
+"files": [
+"tech/tracking-dots.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"tech",
+"tracking",
+"dots",
+"tracking",
+"dots"
+],
+"category": "tech",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:tracking-dots\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 追踪光点"
+},
+{
+"id": "tsubunova:jelly-bell",
+"kind": "module",
+"name": "Jelly Bell",
+"files": [
+"ocean/jelly-bell.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"jelly",
+"bell",
+"jelly",
+"bell"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:jelly-bell\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 1 layer(s); 水母伞盖"
+},
+{
+"id": "tsubunova:silk-tentacles",
+"kind": "module",
+"name": "Silk Tentacles",
+"files": [
+"ocean/silk-tentacles.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"silk",
+"tentacles",
+"silk",
+"tentacles"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:silk-tentacles\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 丝状触须"
+},
+{
+"id": "tsubunova:blue-plankton",
+"kind": "module",
+"name": "Blue Plankton",
+"files": [
+"ocean/blue-plankton.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"blue",
+"plankton",
+"blue",
+"plankton"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:blue-plankton\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 夜光浮游生物"
+},
+{
+"id": "tsubunova:darting-shoal",
+"kind": "module",
+"name": "Darting Shoal",
+"files": [
+"ocean/darting-shoal.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"darting",
+"shoal",
+"darting",
+"shoal"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:darting-shoal\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 穿梭鱼群"
+},
+{
+"id": "tsubunova:kelp-fronds",
+"kind": "module",
+"name": "Kelp Fronds",
+"files": [
+"ocean/kelp-fronds.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"kelp",
+"fronds",
+"kelp",
+"fronds"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:kelp-fronds\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 摇曳海藻"
+},
+{
+"id": "tsubunova:bubble-train",
+"kind": "module",
+"name": "Bubble Train",
+"files": [
+"ocean/bubble-train.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"bubble",
+"train",
+"bubble",
+"train"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:bubble-train\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 气泡串"
+},
+{
+"id": "tsubunova:coral-fan",
+"kind": "module",
+"name": "Coral Fan",
+"files": [
+"ocean/coral-fan.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"coral",
+"fan",
+"coral",
+"fan"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:coral-fan\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 海扇珊瑚"
+},
+{
+"id": "tsubunova:anemone",
+"kind": "module",
+"name": "Anemone",
+"files": [
+"ocean/anemone.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"anemone",
+"anemone"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:anemone\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 海葵"
+},
+{
+"id": "tsubunova:reef-spawn",
+"kind": "module",
+"name": "Reef Spawn",
+"files": [
+"ocean/reef-spawn.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"reef",
+"spawn",
+"reef",
+"spawn"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:reef-spawn\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 珊瑚产卵"
+},
+{
+"id": "tsubunova:moon-pearl",
+"kind": "module",
+"name": "Moon Pearl",
+"files": [
+"ocean/moon-pearl.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"moon",
+"pearl",
+"moon",
+"pearl"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:moon-pearl\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 月光珍珠"
+},
+{
+"id": "tsubunova:shell-folds",
+"kind": "module",
+"name": "Shell Folds",
+"files": [
+"ocean/shell-folds.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"shell",
+"folds",
+"shell",
+"folds"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:shell-folds\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 贝壳褶皱"
+},
+{
+"id": "tsubunova:sinking-gem",
+"kind": "module",
+"name": "Sinking Gem",
+"files": [
+"ocean/sinking-gem.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"sinking",
+"gem",
+"sinking",
+"gem"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sinking-gem\"} (needs the user's own TsubuNova; rt_doctor); 3.48 s; 2 layer(s); 下沉宝石"
+},
+{
+"id": "tsubunova:surface-swell",
+"kind": "module",
+"name": "Surface Swell",
+"files": [
+"ocean/surface-swell.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"surface",
+"swell",
+"surface",
+"swell"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:surface-swell\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 海面涌浪"
+},
+{
+"id": "tsubunova:foam-caps",
+"kind": "module",
+"name": "Foam Caps",
+"files": [
+"ocean/foam-caps.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"foam",
+"caps",
+"foam",
+"caps"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:foam-caps\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 浪花泡沫"
+},
+{
+"id": "tsubunova:undertow",
+"kind": "module",
+"name": "Undertow",
+"files": [
+"ocean/undertow.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"ocean",
+"undertow",
+"undertow"
+],
+"category": "ocean",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:undertow\"} (needs the user's own TsubuNova; rt_doctor); 2.45 s; 2 layer(s); 回流"
+},
+{
+"id": "tsubunova:paper-lantern",
+"kind": "module",
+"name": "Paper Lantern",
+"files": [
+"festival/paper-lantern.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"paper",
+"lantern",
+"paper",
+"lantern"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:paper-lantern\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 纸灯笼"
+},
+{
+"id": "tsubunova:floating-lights",
+"kind": "module",
+"name": "Floating Lights",
+"files": [
+"festival/floating-lights.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"floating",
+"lights",
+"floating",
+"lights"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:floating-lights\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 浮空灯火"
+},
+{
+"id": "tsubunova:gold-flakes",
+"kind": "module",
+"name": "Gold Flakes",
+"files": [
+"festival/gold-flakes.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"gold",
+"flakes",
+"gold",
+"flakes"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:gold-flakes\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 金箔"
+},
+{
+"id": "tsubunova:victory-wreath",
+"kind": "module",
+"name": "Victory Wreath",
+"files": [
+"festival/victory-wreath.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"victory",
+"wreath",
+"victory",
+"wreath"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:victory-wreath\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 胜利花环"
+},
+{
+"id": "tsubunova:reward-rays",
+"kind": "module",
+"name": "Reward Rays",
+"files": [
+"festival/reward-rays.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"reward",
+"rays",
+"reward",
+"rays"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:reward-rays\"} (needs the user's own TsubuNova; rt_doctor); 2.54 s; 2 layer(s); 奖励光束"
+},
+{
+"id": "tsubunova:coin-shower",
+"kind": "module",
+"name": "Coin Shower",
+"files": [
+"festival/coin-shower.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"coin",
+"shower",
+"coin",
+"shower"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:coin-shower\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 金币雨"
+},
+{
+"id": "tsubunova:ribbon-knot",
+"kind": "module",
+"name": "Ribbon Knot",
+"files": [
+"festival/ribbon-knot.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"ribbon",
+"knot",
+"ribbon",
+"knot"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ribbon-knot\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 1 layer(s); 缎带结"
+},
+{
+"id": "tsubunova:paper-streamers",
+"kind": "module",
+"name": "Paper Streamers",
+"files": [
+"festival/paper-streamers.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"paper",
+"streamers",
+"paper",
+"streamers"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:paper-streamers\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 彩带"
+},
+{
+"id": "tsubunova:confetti-pop",
+"kind": "module",
+"name": "Confetti Pop",
+"files": [
+"festival/confetti-pop.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"confetti",
+"pop",
+"confetti",
+"pop"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:confetti-pop\"} (needs the user's own TsubuNova; rt_doctor); 1.82 s; 3 layer(s); 缤纷纸屑"
+},
+{
+"id": "tsubunova:mirror-ball",
+"kind": "module",
+"name": "Mirror Ball",
+"files": [
+"festival/mirror-ball.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"mirror",
+"ball",
+"mirror",
+"ball"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:mirror-ball\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 镜面舞球"
+},
+{
+"id": "tsubunova:prism-fountain",
+"kind": "module",
+"name": "Prism Fountain",
+"files": [
+"festival/prism-fountain.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"prism",
+"fountain",
+"prism",
+"fountain"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:prism-fountain\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 彩虹喷泉"
+},
+{
+"id": "tsubunova:magenta-sparks",
+"kind": "module",
+"name": "Magenta Sparks",
+"files": [
+"festival/magenta-sparks.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"magenta",
+"sparks",
+"magenta",
+"sparks"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:magenta-sparks\"} (needs the user's own TsubuNova; rt_doctor); 2.34 s; 2 layer(s); 品红火花"
+},
+{
+"id": "tsubunova:firework-flower",
+"kind": "module",
+"name": "Firework Flower",
+"files": [
+"festival/firework-flower.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"firework",
+"flower",
+"firework",
+"flower"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:firework-flower\"} (needs the user's own TsubuNova; rt_doctor); 2.28 s; 1 layer(s); 菊花烟火"
+},
+{
+"id": "tsubunova:golden-willow",
+"kind": "module",
+"name": "Golden Willow",
+"files": [
+"festival/golden-willow.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"golden",
+"willow",
+"golden",
+"willow"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:golden-willow\"} (needs the user's own TsubuNova; rt_doctor); 2.34 s; 2 layer(s); 垂柳烟火"
+},
+{
+"id": "tsubunova:triple-bloom",
+"kind": "module",
+"name": "Triple Bloom",
+"files": [
+"festival/triple-bloom.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"festival",
+"triple",
+"bloom",
+"triple",
+"bloom"
+],
+"category": "festival",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:triple-bloom\"} (needs the user's own TsubuNova; rt_doctor); 2.07 s; 3 layer(s); 三重绽放"
+},
+{
+"id": "tsubunova:bubbling-flask",
+"kind": "module",
+"name": "Bubbling Flask",
+"files": [
+"alchemy/bubbling-flask.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"bubbling",
+"flask",
+"bubbling",
+"flask"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:bubbling-flask\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 冒泡烧瓶"
+},
+{
+"id": "tsubunova:violet-vapor",
+"kind": "module",
+"name": "Violet Vapor",
+"files": [
+"alchemy/violet-vapor.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"violet",
+"vapor",
+"violet",
+"vapor"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:violet-vapor\"} (needs the user's own TsubuNova; rt_doctor); 3.2 s; 2 layer(s); 紫色蒸气"
+},
+{
+"id": "tsubunova:reagent-drops",
+"kind": "module",
+"name": "Reagent Drops",
+"files": [
+"alchemy/reagent-drops.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"reagent",
+"drops",
+"reagent",
+"drops"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:reagent-drops\"} (needs the user's own TsubuNova; rt_doctor); 2.09 s; 2 layer(s); 试剂液滴"
+},
+{
+"id": "tsubunova:transmute-seal",
+"kind": "module",
+"name": "Transmute Seal",
+"files": [
+"alchemy/transmute-seal.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"transmute",
+"seal",
+"transmute",
+"seal"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:transmute-seal\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 转化法阵"
+},
+{
+"id": "tsubunova:raw-ore",
+"kind": "module",
+"name": "Raw Ore",
+"files": [
+"alchemy/raw-ore.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"raw",
+"ore",
+"raw",
+"ore"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:raw-ore\"} (needs the user's own TsubuNova; rt_doctor); 3.04 s; 1 layer(s); 原矿"
+},
+{
+"id": "tsubunova:gold-crystals",
+"kind": "module",
+"name": "Gold Crystals",
+"files": [
+"alchemy/gold-crystals.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"gold",
+"crystals",
+"gold",
+"crystals"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:gold-crystals\"} (needs the user's own TsubuNova; rt_doctor); 2.67 s; 2 layer(s); 金晶簇"
+},
+{
+"id": "tsubunova:molten-alloy",
+"kind": "module",
+"name": "Molten Alloy",
+"files": [
+"alchemy/molten-alloy.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"molten",
+"alloy",
+"molten",
+"alloy"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:molten-alloy\"} (needs the user's own TsubuNova; rt_doctor); 3.3 s; 2 layer(s); 熔融合金"
+},
+{
+"id": "tsubunova:slag-spray",
+"kind": "module",
+"name": "Slag Spray",
+"files": [
+"alchemy/slag-spray.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"slag",
+"spray",
+"slag",
+"spray"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:slag-spray\"} (needs the user's own TsubuNova; rt_doctor); 1.89 s; 2 layer(s); 飞溅熔渣"
+},
+{
+"id": "tsubunova:quench-steam",
+"kind": "module",
+"name": "Quench Steam",
+"files": [
+"alchemy/quench-steam.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"quench",
+"steam",
+"quench",
+"steam"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:quench-steam\"} (needs the user's own TsubuNova; rt_doctor); 2.83 s; 2 layer(s); 淬火蒸汽"
+},
+{
+"id": "tsubunova:gem-setting",
+"kind": "module",
+"name": "Gem Setting",
+"files": [
+"alchemy/gem-setting.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"gem",
+"setting",
+"gem",
+"setting"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:gem-setting\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 宝石底座"
+},
+{
+"id": "tsubunova:opal-heart",
+"kind": "module",
+"name": "Opal Heart",
+"files": [
+"alchemy/opal-heart.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"opal",
+"heart",
+"opal",
+"heart"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:opal-heart\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 欧泊核心"
+},
+{
+"id": "tsubunova:polish-glint",
+"kind": "module",
+"name": "Polish Glint",
+"files": [
+"alchemy/polish-glint.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"polish",
+"glint",
+"polish",
+"glint"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:polish-glint\"} (needs the user's own TsubuNova; rt_doctor); 1.85 s; 2 layer(s); 抛光闪光"
+},
+{
+"id": "tsubunova:equal-exchange",
+"kind": "module",
+"name": "Equal Exchange",
+"files": [
+"alchemy/equal-exchange.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"equal",
+"exchange",
+"equal",
+"exchange"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:equal-exchange\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 1 layer(s); 等价交换"
+},
+{
+"id": "tsubunova:twin-essence",
+"kind": "module",
+"name": "Twin Essence",
+"files": [
+"alchemy/twin-essence.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"twin",
+"essence",
+"twin",
+"essence"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:twin-essence\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 2 layer(s); 双生精华"
+},
+{
+"id": "tsubunova:catalyst",
+"kind": "module",
+"name": "Catalyst",
+"files": [
+"alchemy/catalyst.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"alchemy",
+"catalyst",
+"catalyst"
+],
+"category": "alchemy",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:catalyst\"} (needs the user's own TsubuNova; rt_doctor); 2.44 s; 2 layer(s); 催化剂"
+},
+{
+"id": "tsubunova:equalizer-bars",
+"kind": "module",
+"name": "Equalizer Bars",
+"files": [
+"rhythm/equalizer-bars.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"equalizer",
+"bars",
+"equalizer",
+"bars"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:equalizer-bars\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 1 layer(s); 均衡器条"
+},
+{
+"id": "tsubunova:meter-ticks",
+"kind": "module",
+"name": "Meter Ticks",
+"files": [
+"rhythm/meter-ticks.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"meter",
+"ticks",
+"meter",
+"ticks"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:meter-ticks\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 仪表刻度"
+},
+{
+"id": "tsubunova:sync-sparks",
+"kind": "module",
+"name": "Sync Sparks",
+"files": [
+"rhythm/sync-sparks.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"sync",
+"sparks",
+"sync",
+"sparks"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sync-sparks\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 节拍火花"
+},
+{
+"id": "tsubunova:bass-cone",
+"kind": "module",
+"name": "Bass Cone",
+"files": [
+"rhythm/bass-cone.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"bass",
+"cone",
+"bass",
+"cone"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:bass-cone\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 1 layer(s); 低音振膜"
+},
+{
+"id": "tsubunova:kick-rings",
+"kind": "module",
+"name": "Kick Rings",
+"files": [
+"rhythm/kick-rings.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"kick",
+"rings",
+"kick",
+"rings"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:kick-rings\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 3 layer(s); 底鼓光环"
+},
+{
+"id": "tsubunova:sub-burst",
+"kind": "module",
+"name": "Sub Burst",
+"files": [
+"rhythm/sub-burst.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"sub",
+"burst",
+"sub",
+"burst"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sub-burst\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 3 layer(s); 重低音脉冲"
+},
+{
+"id": "tsubunova:wave-trace",
+"kind": "module",
+"name": "Wave Trace",
+"files": [
+"rhythm/wave-trace.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"wave",
+"trace",
+"wave",
+"trace"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:wave-trace\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 1 layer(s); 波形轨迹"
+},
+{
+"id": "tsubunova:stereo-bands",
+"kind": "module",
+"name": "Stereo Bands",
+"files": [
+"rhythm/stereo-bands.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"stereo",
+"bands",
+"stereo",
+"bands"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:stereo-bands\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 立体声光带"
+},
+{
+"id": "tsubunova:treble-dust",
+"kind": "module",
+"name": "Treble Dust",
+"files": [
+"rhythm/treble-dust.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"treble",
+"dust",
+"treble",
+"dust"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:treble-dust\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 高音微粒"
+},
+{
+"id": "tsubunova:resonant-sand",
+"kind": "module",
+"name": "Resonant Sand",
+"files": [
+"rhythm/resonant-sand.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"resonant",
+"sand",
+"resonant",
+"sand"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:resonant-sand\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 1 layer(s); 共振沙纹"
+},
+{
+"id": "tsubunova:bell-pulse",
+"kind": "module",
+"name": "Bell Pulse",
+"files": [
+"rhythm/bell-pulse.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"bell",
+"pulse",
+"bell",
+"pulse"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:bell-pulse\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 钟声涟漪"
+},
+{
+"id": "tsubunova:chime-fall",
+"kind": "module",
+"name": "Chime Fall",
+"files": [
+"rhythm/chime-fall.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"chime",
+"fall",
+"chime",
+"fall"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:chime-fall\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 铃音雨"
+},
+{
+"id": "tsubunova:pendulum-dial",
+"kind": "module",
+"name": "Pendulum Dial",
+"files": [
+"rhythm/pendulum-dial.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"pendulum",
+"dial",
+"pendulum",
+"dial"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:pendulum-dial\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 1 layer(s); 摆锤表盘"
+},
+{
+"id": "tsubunova:tap-flash",
+"kind": "module",
+"name": "Tap Flash",
+"files": [
+"rhythm/tap-flash.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"tap",
+"flash",
+"tap",
+"flash"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:tap-flash\"} (needs the user's own TsubuNova; rt_doctor); 1.08 s; 2 layer(s); 轻击闪光"
+},
+{
+"id": "tsubunova:offbeat-stars",
+"kind": "module",
+"name": "Offbeat Stars",
+"files": [
+"rhythm/offbeat-stars.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"rhythm",
+"offbeat",
+"stars",
+"offbeat",
+"stars"
+],
+"category": "rhythm",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:offbeat-stars\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 2 layer(s); 弱拍星光"
+},
+{
+"id": "tsubunova:crimson-laser",
+"kind": "module",
+"name": "Crimson Laser",
+"files": [
+"beams/crimson-laser.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"beams",
+"crimson",
+"laser",
+"crimson",
+"laser"
+],
+"category": "beams",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:crimson-laser\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 1 layer(s); 绯红激光"
+},
+{
+"id": "tsubunova:helix-beam",
+"kind": "module",
+"name": "Helix Beam",
+"files": [
+"beams/helix-beam.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"beams",
+"helix",
+"beam",
+"helix",
+"beam"
+],
+"category": "beams",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:helix-beam\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 1 layer(s); 螺旋光束"
+},
+{
+"id": "tsubunova:plasma-beam",
+"kind": "module",
+"name": "Plasma Beam",
+"files": [
+"beams/plasma-beam.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"beams",
+"plasma",
+"beam",
+"plasma",
+"beam"
+],
+"category": "beams",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:plasma-beam\"} (needs the user's own TsubuNova; rt_doctor); 2.4 s; 1 layer(s); 等离子光束"
+},
+{
+"id": "tsubunova:pulse-rail",
+"kind": "module",
+"name": "Pulse Rail",
+"files": [
+"beams/pulse-rail.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"beams",
+"pulse",
+"rail",
+"pulse",
+"rail"
+],
+"category": "beams",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:pulse-rail\"} (needs the user's own TsubuNova; rt_doctor); 1.75 s; 1 layer(s); 脉冲轨道炮"
+},
+{
+"id": "tsubunova:orbital-lance",
+"kind": "module",
+"name": "Orbital Lance",
+"files": [
+"beams/orbital-lance.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"beams",
+"orbital",
+"lance",
+"orbital",
+"lance"
+],
+"category": "beams",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:orbital-lance\"} (needs the user's own TsubuNova; rt_doctor); 1.46 s; 3 layer(s); 轨道光矛"
+},
+{
+"id": "tsubunova:crossfire-lasers",
+"kind": "module",
+"name": "Crossfire Lasers",
+"files": [
+"beams/crossfire-lasers.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"beams",
+"crossfire",
+"lasers",
+"crossfire",
+"lasers"
+],
+"category": "beams",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:crossfire-lasers\"} (needs the user's own TsubuNova; rt_doctor); 2.14 s; 2 layer(s); 交叉激光"
+},
+{
+"id": "tsubunova:jade-arc",
+"kind": "module",
+"name": "Jade Arc",
+"files": [
+"beams/jade-arc.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"beams",
+"jade",
+"arc",
+"jade",
+"arc"
+],
+"category": "beams",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:jade-arc\"} (needs the user's own TsubuNova; rt_doctor); 2.6 s; 1 layer(s); 翡翠弧光"
+},
+{
+"id": "tsubunova:prism-cannon",
+"kind": "module",
+"name": "Prism Cannon",
+"files": [
+"beams/prism-cannon.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"beams",
+"prism",
+"cannon",
+"prism",
+"cannon"
+],
+"category": "beams",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:prism-cannon\"} (needs the user's own TsubuNova; rt_doctor); 2.2 s; 4 layer(s); 棱镜炮"
+},
+{
+"id": "tsubunova:silver-fang",
+"kind": "module",
+"name": "Silver Fang",
+"files": [
+"blades/silver-fang.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"blades",
+"silver",
+"fang",
+"silver",
+"fang"
+],
+"category": "blades",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:silver-fang\"} (needs the user's own TsubuNova; rt_doctor); 1.1 s; 1 layer(s); 银牙"
+},
+{
+"id": "tsubunova:ember-cleave",
+"kind": "module",
+"name": "Ember Cleave",
+"files": [
+"blades/ember-cleave.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"blades",
+"ember",
+"cleave",
+"ember",
+"cleave"
+],
+"category": "blades",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ember-cleave\"} (needs the user's own TsubuNova; rt_doctor); 1.1 s; 1 layer(s); 烈火劈斩"
+},
+{
+"id": "tsubunova:jade-sickle",
+"kind": "module",
+"name": "Jade Sickle",
+"files": [
+"blades/jade-sickle.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"blades",
+"jade",
+"sickle",
+"jade",
+"sickle"
+],
+"category": "blades",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:jade-sickle\"} (needs the user's own TsubuNova; rt_doctor); 1.1 s; 1 layer(s); 翠玉镰刀"
+},
+{
+"id": "tsubunova:violet-feint",
+"kind": "module",
+"name": "Violet Feint",
+"files": [
+"blades/violet-feint.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"blades",
+"violet",
+"feint",
+"violet",
+"feint"
+],
+"category": "blades",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:violet-feint\"} (needs the user's own TsubuNova; rt_doctor); 1.1 s; 1 layer(s); 紫罗兰佯攻"
+},
+{
+"id": "tsubunova:twin-fangs",
+"kind": "module",
+"name": "Twin Fangs",
+"files": [
+"blades/twin-fangs.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"blades",
+"twin",
+"fangs",
+"twin",
+"fangs"
+],
+"category": "blades",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:twin-fangs\"} (needs the user's own TsubuNova; rt_doctor); 1.14 s; 2 layer(s); 双牙"
+},
+{
+"id": "tsubunova:gale-wheel",
+"kind": "module",
+"name": "Gale Wheel",
+"files": [
+"blades/gale-wheel.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"blades",
+"gale",
+"wheel",
+"gale",
+"wheel"
+],
+"category": "blades",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:gale-wheel\"} (needs the user's own TsubuNova; rt_doctor); 1.65 s; 2 layer(s); 疾风轮"
+},
+{
+"id": "tsubunova:dusk-scythe",
+"kind": "module",
+"name": "Dusk Scythe",
+"files": [
+"blades/dusk-scythe.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"blades",
+"dusk",
+"scythe",
+"dusk",
+"scythe"
+],
+"category": "blades",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:dusk-scythe\"} (needs the user's own TsubuNova; rt_doctor); 1.4 s; 2 layer(s); 暮色巨镰"
+},
+{
+"id": "tsubunova:sun-combo",
+"kind": "module",
+"name": "Sun Combo",
+"files": [
+"blades/sun-combo.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"blades",
+"sun",
+"combo",
+"sun",
+"combo"
+],
+"category": "blades",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sun-combo\"} (needs the user's own TsubuNova; rt_doctor); 1.51 s; 3 layer(s); 烈阳三连斩"
+},
+{
+"id": "tsubunova:moon-garden",
+"kind": "module",
+"name": "Moon Garden",
+"files": [
+"recipes/moon-garden.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"moon",
+"garden",
+"moon",
+"garden"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:moon-garden\"} (needs the user's own TsubuNova; rt_doctor); 6.0 s; 5 layer(s); 月之庭"
+},
+{
+"id": "tsubunova:spring-charm",
+"kind": "module",
+"name": "Spring Charm",
+"files": [
+"recipes/spring-charm.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"spring",
+"charm",
+"spring",
+"charm"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:spring-charm\"} (needs the user's own TsubuNova; rt_doctor); 4.65 s; 6 layer(s); 春之庇护"
+},
+{
+"id": "tsubunova:aether-dome",
+"kind": "module",
+"name": "Aether Dome",
+"files": [
+"recipes/aether-dome.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"aether",
+"dome",
+"aether",
+"dome"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:aether-dome\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 7 layer(s); 苍穹结界"
+},
+{
+"id": "tsubunova:sun-crown",
+"kind": "module",
+"name": "Sun Crown",
+"files": [
+"recipes/sun-crown.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"sun",
+"crown",
+"sun",
+"crown"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sun-crown\"} (needs the user's own TsubuNova; rt_doctor); 4.25 s; 6 layer(s); 日轮冠冕"
+},
+{
+"id": "tsubunova:festival-sky",
+"kind": "module",
+"name": "Festival Sky",
+"files": [
+"recipes/festival-sky.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"festival",
+"sky",
+"festival",
+"sky"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:festival-sky\"} (needs the user's own TsubuNova; rt_doctor); 2.81 s; 8 layer(s); 庆典夜空"
+},
+{
+"id": "tsubunova:orchid-mist",
+"kind": "module",
+"name": "Orchid Mist",
+"files": [
+"recipes/orchid-mist.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"orchid",
+"mist",
+"orchid",
+"mist"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:orchid-mist\"} (needs the user's own TsubuNova; rt_doctor); 6.45 s; 7 layer(s); 兰花薄雾"
+},
+{
+"id": "tsubunova:will-o-wisp",
+"kind": "module",
+"name": "Will-o’-wisp",
+"files": [
+"recipes/will-o-wisp.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"will",
+"o",
+"wisp",
+"will",
+"o’",
+"wisp"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:will-o-wisp\"} (needs the user's own TsubuNova; rt_doctor); 4.25 s; 5 layer(s); 幽火之舞"
+},
+{
+"id": "tsubunova:first-light",
+"kind": "module",
+"name": "First Light",
+"files": [
+"recipes/first-light.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"first",
+"light",
+"first",
+"light"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:first-light\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 7 layer(s); 破晓"
+},
+{
+"id": "tsubunova:storm-engine",
+"kind": "module",
+"name": "Storm Engine",
+"files": [
+"recipes/storm-engine.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"storm",
+"engine",
+"storm",
+"engine"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:storm-engine\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 8 layer(s); 雷暴核心"
+},
+{
+"id": "tsubunova:frost-prison",
+"kind": "module",
+"name": "Frost Prison",
+"files": [
+"recipes/frost-prison.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"frost",
+"prison",
+"frost",
+"prison"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:frost-prison\"} (needs the user's own TsubuNova; rt_doctor); 2.2 s; 5 layer(s); 寒霜之牢"
+},
+{
+"id": "tsubunova:tidal-burst",
+"kind": "module",
+"name": "Tidal Burst",
+"files": [
+"recipes/tidal-burst.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"tidal",
+"burst",
+"tidal",
+"burst"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:tidal-burst\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 7 layer(s); 潮涌"
+},
+{
+"id": "tsubunova:ash-plume",
+"kind": "module",
+"name": "Ash Plume",
+"files": [
+"recipes/ash-plume.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"ash",
+"plume",
+"ash",
+"plume"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ash-plume\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 7 layer(s); 飞灰烟柱"
+},
+{
+"id": "tsubunova:fault-line",
+"kind": "module",
+"name": "Fault Line",
+"files": [
+"recipes/fault-line.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"fault",
+"line",
+"fault",
+"line"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:fault-line\"} (needs the user's own TsubuNova; rt_doctor); 2.65 s; 10 layer(s); 大地裂隙"
+},
+{
+"id": "tsubunova:autumn-gale",
+"kind": "module",
+"name": "Autumn Gale",
+"files": [
+"recipes/autumn-gale.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"autumn",
+"gale",
+"autumn",
+"gale"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:autumn-gale\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 秋日狂风"
+},
+{
+"id": "tsubunova:ocean-veil",
+"kind": "module",
+"name": "Ocean Veil",
+"files": [
+"recipes/ocean-veil.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"ocean",
+"veil",
+"ocean",
+"veil"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ocean-veil\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 深海帷幕"
+},
+{
+"id": "tsubunova:sleet-squall",
+"kind": "module",
+"name": "Sleet Squall",
+"files": [
+"recipes/sleet-squall.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"sleet",
+"squall",
+"sleet",
+"squall"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sleet-squall\"} (needs the user's own TsubuNova; rt_doctor); 2.5 s; 7 layer(s); 冻雨风暴"
+},
+{
+"id": "tsubunova:star-atlas",
+"kind": "module",
+"name": "Star Atlas",
+"files": [
+"recipes/star-atlas.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"star",
+"atlas",
+"star",
+"atlas"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:star-atlas\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 7 layer(s); 星图"
+},
+{
+"id": "tsubunova:prism-drive",
+"kind": "module",
+"name": "Prism Drive",
+"files": [
+"recipes/prism-drive.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"prism",
+"drive",
+"prism",
+"drive"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:prism-drive\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 6 layer(s); 棱光引擎"
+},
+{
+"id": "tsubunova:night-reef",
+"kind": "module",
+"name": "Night Reef",
+"files": [
+"recipes/night-reef.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"night",
+"reef",
+"night",
+"reef"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:night-reef\"} (needs the user's own TsubuNova; rt_doctor); 4.4 s; 8 layer(s); 夜间珊瑚礁"
+},
+{
+"id": "tsubunova:dune-relic",
+"kind": "module",
+"name": "Dune Relic",
+"files": [
+"recipes/dune-relic.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"dune",
+"relic",
+"dune",
+"relic"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:dune-relic\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 6 layer(s); 沙丘遗物"
+},
+{
+"id": "tsubunova:nova-chime",
+"kind": "module",
+"name": "Nova Chime",
+"files": [
+"recipes/nova-chime.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"nova",
+"chime",
+"nova",
+"chime"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:nova-chime\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 10 layer(s); 星铃"
+},
+{
+"id": "tsubunova:rift-gate",
+"kind": "module",
+"name": "Rift Gate",
+"files": [
+"recipes/rift-gate.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"rift",
+"gate",
+"rift",
+"gate"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:rift-gate\"} (needs the user's own TsubuNova; rt_doctor); 6.0 s; 8 layer(s); 裂隙之门"
+},
+{
+"id": "tsubunova:fire-dance",
+"kind": "module",
+"name": "Fire Dance",
+"files": [
+"recipes/fire-dance.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"fire",
+"dance",
+"fire",
+"dance"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:fire-dance\"} (needs the user's own TsubuNova; rt_doctor); 3.25 s; 6 layer(s); 焰舞"
+},
+{
+"id": "tsubunova:sky-temple",
+"kind": "module",
+"name": "Sky Temple",
+"files": [
+"recipes/sky-temple.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"sky",
+"temple",
+"sky",
+"temple"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sky-temple\"} (needs the user's own TsubuNova; rt_doctor); 4.15 s; 6 layer(s); 天空神殿"
+},
+{
+"id": "tsubunova:first-aid",
+"kind": "module",
+"name": "First Aid",
+"files": [
+"recipes/first-aid.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"first",
+"aid",
+"first",
+"aid"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:first-aid\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 紧急治疗"
+},
+{
+"id": "tsubunova:verdant-return",
+"kind": "module",
+"name": "Verdant Return",
+"files": [
+"recipes/verdant-return.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"verdant",
+"return",
+"verdant",
+"return"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:verdant-return\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 5 layer(s); 绿意复苏"
+},
+{
+"id": "tsubunova:rose-elixir",
+"kind": "module",
+"name": "Rose Elixir",
+"files": [
+"recipes/rose-elixir.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"rose",
+"elixir",
+"rose",
+"elixir"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:rose-elixir\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 玫瑰仙露"
+},
+{
+"id": "tsubunova:purifying-spring",
+"kind": "module",
+"name": "Purifying Spring",
+"files": [
+"recipes/purifying-spring.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"purifying",
+"spring",
+"purifying",
+"spring"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:purifying-spring\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 7 layer(s); 净化之泉"
+},
+{
+"id": "tsubunova:second-wind",
+"kind": "module",
+"name": "Second Wind",
+"files": [
+"recipes/second-wind.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"second",
+"wind",
+"second",
+"wind"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:second-wind\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 重振之翼"
+},
+{
+"id": "tsubunova:sanctuary",
+"kind": "module",
+"name": "Sanctuary",
+"files": [
+"recipes/sanctuary.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"sanctuary",
+"sanctuary"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sanctuary\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 7 layer(s); 圣域"
+},
+{
+"id": "tsubunova:poison-haze",
+"kind": "module",
+"name": "Poison Haze",
+"files": [
+"recipes/poison-haze.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"poison",
+"haze",
+"poison",
+"haze"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:poison-haze\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 7 layer(s); 毒雾"
+},
+{
+"id": "tsubunova:sweet-dreams",
+"kind": "module",
+"name": "Sweet Dreams",
+"files": [
+"recipes/sweet-dreams.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"sweet",
+"dreams",
+"sweet",
+"dreams"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sweet-dreams\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 甜梦"
+},
+{
+"id": "tsubunova:briar-curse",
+"kind": "module",
+"name": "Briar Curse",
+"files": [
+"recipes/briar-curse.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"briar",
+"curse",
+"briar",
+"curse"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:briar-curse\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 5 layer(s); 荆棘诅咒"
+},
+{
+"id": "tsubunova:hushed-world",
+"kind": "module",
+"name": "Hushed World",
+"files": [
+"recipes/hushed-world.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"hushed",
+"world",
+"hushed",
+"world"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:hushed-world\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 5 layer(s); 寂静世界"
+},
+{
+"id": "tsubunova:quickstep",
+"kind": "module",
+"name": "Quickstep",
+"files": [
+"recipes/quickstep.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"quickstep",
+"quickstep"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:quickstep\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 5 layer(s); 疾步"
+},
+{
+"id": "tsubunova:spell-break",
+"kind": "module",
+"name": "Spell Break",
+"files": [
+"recipes/spell-break.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"spell",
+"break",
+"spell",
+"break"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:spell-break\"} (needs the user's own TsubuNova; rt_doctor); 4.5 s; 8 layer(s); 破咒"
+},
+{
+"id": "tsubunova:return-gate",
+"kind": "module",
+"name": "Return Gate",
+"files": [
+"recipes/return-gate.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"return",
+"gate",
+"return",
+"gate"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:return-gate\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 归还之门"
+},
+{
+"id": "tsubunova:aqua-dash",
+"kind": "module",
+"name": "Aqua Dash",
+"files": [
+"recipes/aqua-dash.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"aqua",
+"dash",
+"aqua",
+"dash"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:aqua-dash\"} (needs the user's own TsubuNova; rt_doctor); 2.5 s; 5 layer(s); 水上冲刺"
+},
+{
+"id": "tsubunova:soft-landing",
+"kind": "module",
+"name": "Soft Landing",
+"files": [
+"recipes/soft-landing.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"soft",
+"landing",
+"soft",
+"landing"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:soft-landing\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 7 layer(s); 轻盈落地"
+},
+{
+"id": "tsubunova:home-beacon",
+"kind": "module",
+"name": "Home Beacon",
+"files": [
+"recipes/home-beacon.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"home",
+"beacon",
+"home",
+"beacon"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:home-beacon\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 归途信标"
+},
+{
+"id": "tsubunova:mirror-passage",
+"kind": "module",
+"name": "Mirror Passage",
+"files": [
+"recipes/mirror-passage.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"mirror",
+"passage",
+"mirror",
+"passage"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:mirror-passage\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 6 layer(s); 镜之通道"
+},
+{
+"id": "tsubunova:cloud-jump",
+"kind": "module",
+"name": "Cloud Jump",
+"files": [
+"recipes/cloud-jump.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"cloud",
+"jump",
+"cloud",
+"jump"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:cloud-jump\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 7 layer(s); 云端跳跃"
+},
+{
+"id": "tsubunova:cold-start",
+"kind": "module",
+"name": "Cold Start",
+"files": [
+"recipes/cold-start.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"cold",
+"start",
+"cold",
+"start"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:cold-start\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 冷启动"
+},
+{
+"id": "tsubunova:hologram",
+"kind": "module",
+"name": "Hologram",
+"files": [
+"recipes/hologram.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"hologram",
+"hologram"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:hologram\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 全息影像"
+},
+{
+"id": "tsubunova:signal-glitch",
+"kind": "module",
+"name": "Signal Glitch",
+"files": [
+"recipes/signal-glitch.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"signal",
+"glitch",
+"signal",
+"glitch"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:signal-glitch\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 5 layer(s); 信号干扰"
+},
+{
+"id": "tsubunova:brass-dynamo",
+"kind": "module",
+"name": "Brass Dynamo",
+"files": [
+"recipes/brass-dynamo.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"brass",
+"dynamo",
+"brass",
+"dynamo"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:brass-dynamo\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 黄铜发电机"
+},
+{
+"id": "tsubunova:sonar-search",
+"kind": "module",
+"name": "Sonar Search",
+"files": [
+"recipes/sonar-search.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"sonar",
+"search",
+"sonar",
+"search"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sonar-search\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 声呐搜索"
+},
+{
+"id": "tsubunova:power-transfer",
+"kind": "module",
+"name": "Power Transfer",
+"files": [
+"recipes/power-transfer.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"power",
+"transfer",
+"power",
+"transfer"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:power-transfer\"} (needs the user's own TsubuNova; rt_doctor); 5.0 s; 9 layer(s); 能量传输"
+},
+{
+"id": "tsubunova:lantern-jelly",
+"kind": "module",
+"name": "Lantern Jelly",
+"files": [
+"recipes/lantern-jelly.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"lantern",
+"jelly",
+"lantern",
+"jelly"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:lantern-jelly\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 5 layer(s); 发光水母"
+},
+{
+"id": "tsubunova:kelp-forest",
+"kind": "module",
+"name": "Kelp Forest",
+"files": [
+"recipes/kelp-forest.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"kelp",
+"forest",
+"kelp",
+"forest"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:kelp-forest\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 海藻森林"
+},
+{
+"id": "tsubunova:coral-garden",
+"kind": "module",
+"name": "Coral Garden",
+"files": [
+"recipes/coral-garden.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"coral",
+"garden",
+"coral",
+"garden"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:coral-garden\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 珊瑚花园"
+},
+{
+"id": "tsubunova:oyster-treasure",
+"kind": "module",
+"name": "Oyster Treasure",
+"files": [
+"recipes/oyster-treasure.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"oyster",
+"treasure",
+"oyster",
+"treasure"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:oyster-treasure\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 珍珠贝之宝"
+},
+{
+"id": "tsubunova:breaking-wave",
+"kind": "module",
+"name": "Breaking Wave",
+"files": [
+"recipes/breaking-wave.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"breaking",
+"wave",
+"breaking",
+"wave"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:breaking-wave\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 碎浪"
+},
+{
+"id": "tsubunova:midnight-dive",
+"kind": "module",
+"name": "Midnight Dive",
+"files": [
+"recipes/midnight-dive.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"midnight",
+"dive",
+"midnight",
+"dive"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:midnight-dive\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 9 layer(s); 午夜潜水"
+},
+{
+"id": "tsubunova:lantern-parade",
+"kind": "module",
+"name": "Lantern Parade",
+"files": [
+"recipes/lantern-parade.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"lantern",
+"parade",
+"lantern",
+"parade"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:lantern-parade\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 花灯游行"
+},
+{
+"id": "tsubunova:jackpot",
+"kind": "module",
+"name": "Jackpot",
+"files": [
+"recipes/jackpot.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"jackpot",
+"jackpot"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:jackpot\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 头奖"
+},
+{
+"id": "tsubunova:gift-wrap",
+"kind": "module",
+"name": "Gift Wrap",
+"files": [
+"recipes/gift-wrap.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"gift",
+"wrap",
+"gift",
+"wrap"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:gift-wrap\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 礼物包装"
+},
+{
+"id": "tsubunova:dance-floor",
+"kind": "module",
+"name": "Dance Floor",
+"files": [
+"recipes/dance-floor.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"dance",
+"floor",
+"dance",
+"floor"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:dance-floor\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 舞池"
+},
+{
+"id": "tsubunova:summer-finale",
+"kind": "module",
+"name": "Summer Finale",
+"files": [
+"recipes/summer-finale.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"summer",
+"finale",
+"summer",
+"finale"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:summer-finale\"} (needs the user's own TsubuNova; rt_doctor); 2.54 s; 6 layer(s); 盛夏终曲"
+},
+{
+"id": "tsubunova:level-up",
+"kind": "module",
+"name": "Level Up",
+"files": [
+"recipes/level-up.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"level",
+"up",
+"level",
+"up"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:level-up\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 7 layer(s); 升级"
+},
+{
+"id": "tsubunova:potion-brew",
+"kind": "module",
+"name": "Potion Brew",
+"files": [
+"recipes/potion-brew.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"potion",
+"brew",
+"potion",
+"brew"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:potion-brew\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 调制药水"
+},
+{
+"id": "tsubunova:ore-to-gold",
+"kind": "module",
+"name": "Ore To Gold",
+"files": [
+"recipes/ore-to-gold.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"ore",
+"to",
+"gold",
+"ore",
+"to",
+"gold"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ore-to-gold\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 5 layer(s); 点石成金"
+},
+{
+"id": "tsubunova:foundry",
+"kind": "module",
+"name": "Foundry",
+"files": [
+"recipes/foundry.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"foundry",
+"foundry"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:foundry\"} (needs the user's own TsubuNova; rt_doctor); 3.51 s; 6 layer(s); 铸造炉"
+},
+{
+"id": "tsubunova:opal-crown",
+"kind": "module",
+"name": "Opal Crown",
+"files": [
+"recipes/opal-crown.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"opal",
+"crown",
+"opal",
+"crown"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:opal-crown\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 6 layer(s); 欧泊王冠"
+},
+{
+"id": "tsubunova:essence-fusion",
+"kind": "module",
+"name": "Essence Fusion",
+"files": [
+"recipes/essence-fusion.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"essence",
+"fusion",
+"essence",
+"fusion"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:essence-fusion\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 5 layer(s); 精华融合"
+},
+{
+"id": "tsubunova:enchanted-ore",
+"kind": "module",
+"name": "Enchanted Ore",
+"files": [
+"recipes/enchanted-ore.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"enchanted",
+"ore",
+"enchanted",
+"ore"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:enchanted-ore\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 7 layer(s); 附魔矿石"
+},
+{
+"id": "tsubunova:sound-check",
+"kind": "module",
+"name": "Sound Check",
+"files": [
+"recipes/sound-check.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"sound",
+"check",
+"sound",
+"check"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:sound-check\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 5 layer(s); 试音"
+},
+{
+"id": "tsubunova:bass-drop",
+"kind": "module",
+"name": "Bass Drop",
+"files": [
+"recipes/bass-drop.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"bass",
+"drop",
+"bass",
+"drop"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:bass-drop\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 7 layer(s); 低音爆发"
+},
+{
+"id": "tsubunova:stereo-wave",
+"kind": "module",
+"name": "Stereo Wave",
+"files": [
+"recipes/stereo-wave.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"stereo",
+"wave",
+"stereo",
+"wave"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:stereo-wave\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 5 layer(s); 立体声波形"
+},
+{
+"id": "tsubunova:golden-chord",
+"kind": "module",
+"name": "Golden Chord",
+"files": [
+"recipes/golden-chord.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"golden",
+"chord",
+"golden",
+"chord"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:golden-chord\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 5 layer(s); 金色和弦"
+},
+{
+"id": "tsubunova:clock-tower",
+"kind": "module",
+"name": "Clock Tower",
+"files": [
+"recipes/clock-tower.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"clock",
+"tower",
+"clock",
+"tower"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:clock-tower\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 5 layer(s); 钟楼"
+},
+{
+"id": "tsubunova:encore",
+"kind": "module",
+"name": "Encore",
+"files": [
+"recipes/encore.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"encore",
+"encore"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:encore\"} (needs the user's own TsubuNova; rt_doctor); 4.0 s; 10 layer(s); 返场"
+},
+{
+"id": "tsubunova:ruby-sight",
+"kind": "module",
+"name": "Ruby Sight",
+"files": [
+"recipes/ruby-sight.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"ruby",
+"sight",
+"ruby",
+"sight"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ruby-sight\"} (needs the user's own TsubuNova; rt_doctor); 2.67 s; 4 layer(s); 红宝石瞄准镜"
+},
+{
+"id": "tsubunova:ion-gate",
+"kind": "module",
+"name": "Ion Gate",
+"files": [
+"recipes/ion-gate.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"ion",
+"gate",
+"ion",
+"gate"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:ion-gate\"} (needs the user's own TsubuNova; rt_doctor); 2.5 s; 5 layer(s); 离子门"
+},
+{
+"id": "tsubunova:violet-reactor",
+"kind": "module",
+"name": "Violet Reactor",
+"files": [
+"recipes/violet-reactor.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"violet",
+"reactor",
+"violet",
+"reactor"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:violet-reactor\"} (needs the user's own TsubuNova; rt_doctor); 2.61 s; 4 layer(s); 紫电反应堆"
+},
+{
+"id": "tsubunova:solar-accelerator",
+"kind": "module",
+"name": "Solar Accelerator",
+"files": [
+"recipes/solar-accelerator.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"solar",
+"accelerator",
+"solar",
+"accelerator"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:solar-accelerator\"} (needs the user's own TsubuNova; rt_doctor); 2.51 s; 5 layer(s); 太阳加速器"
+},
+{
+"id": "tsubunova:dawn-strike",
+"kind": "module",
+"name": "Dawn Strike",
+"files": [
+"recipes/dawn-strike.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"dawn",
+"strike",
+"dawn",
+"strike"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:dawn-strike\"} (needs the user's own TsubuNova; rt_doctor); 2.0 s; 7 layer(s); 破晓光击"
+},
+{
+"id": "tsubunova:neon-duel",
+"kind": "module",
+"name": "Neon Duel",
+"files": [
+"recipes/neon-duel.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"neon",
+"duel",
+"neon",
+"duel"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:neon-duel\"} (needs the user's own TsubuNova; rt_doctor); 2.27 s; 6 layer(s); 霓虹对决"
+},
+{
+"id": "tsubunova:spring-bridge",
+"kind": "module",
+"name": "Spring Bridge",
+"files": [
+"recipes/spring-bridge.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"spring",
+"bridge",
+"spring",
+"bridge"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:spring-bridge\"} (needs the user's own TsubuNova; rt_doctor); 2.86 s; 5 layer(s); 清泉之桥"
+},
+{
+"id": "tsubunova:spectrum-drive",
+"kind": "module",
+"name": "Spectrum Drive",
+"files": [
+"recipes/spectrum-drive.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"spectrum",
+"drive",
+"spectrum",
+"drive"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:spectrum-drive\"} (needs the user's own TsubuNova; rt_doctor); 2.67 s; 8 layer(s); 光谱引擎"
+},
+{
+"id": "tsubunova:moon-cut",
+"kind": "module",
+"name": "Moon Cut",
+"files": [
+"recipes/moon-cut.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"moon",
+"cut",
+"moon",
+"cut"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:moon-cut\"} (needs the user's own TsubuNova; rt_doctor); 2.22 s; 5 layer(s); 月光斩"
+},
+{
+"id": "tsubunova:volcanic-blow",
+"kind": "module",
+"name": "Volcanic Blow",
+"files": [
+"recipes/volcanic-blow.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"volcanic",
+"blow",
+"volcanic",
+"blow"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:volcanic-blow\"} (needs the user's own TsubuNova; rt_doctor); 1.64 s; 5 layer(s); 火山猛击"
+},
+{
+"id": "tsubunova:verdant-hook",
+"kind": "module",
+"name": "Verdant Hook",
+"files": [
+"recipes/verdant-hook.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"verdant",
+"hook",
+"verdant",
+"hook"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:verdant-hook\"} (needs the user's own TsubuNova; rt_doctor); 2.68 s; 5 layer(s); 苍翠钩爪"
+},
+{
+"id": "tsubunova:shadow-draw",
+"kind": "module",
+"name": "Shadow Draw",
+"files": [
+"recipes/shadow-draw.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"shadow",
+"draw",
+"shadow",
+"draw"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:shadow-draw\"} (needs the user's own TsubuNova; rt_doctor); 2.66 s; 5 layer(s); 影拔刀"
+},
+{
+"id": "tsubunova:cross-parry",
+"kind": "module",
+"name": "Cross Parry",
+"files": [
+"recipes/cross-parry.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"cross",
+"parry",
+"cross",
+"parry"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:cross-parry\"} (needs the user's own TsubuNova; rt_doctor); 1.71 s; 5 layer(s); 交叉格挡"
+},
+{
+"id": "tsubunova:cyclone-edge",
+"kind": "module",
+"name": "Cyclone Edge",
+"files": [
+"recipes/cyclone-edge.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"cyclone",
+"edge",
+"cyclone",
+"edge"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:cyclone-edge\"} (needs the user's own TsubuNova; rt_doctor); 2.5 s; 7 layer(s); 旋风之刃"
+},
+{
+"id": "tsubunova:night-harvest",
+"kind": "module",
+"name": "Night Harvest",
+"files": [
+"recipes/night-harvest.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"night",
+"harvest",
+"night",
+"harvest"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:night-harvest\"} (needs the user's own TsubuNova; rt_doctor); 3.0 s; 5 layer(s); 暗夜收割"
+},
+{
+"id": "tsubunova:solar-flurry",
+"kind": "module",
+"name": "Solar Flurry",
+"files": [
+"recipes/solar-flurry.tsubunova.json"
+],
+"tags": [
+"vfx",
+"effect",
+"flipbook",
+"tsubunova",
+"recipes",
+"solar",
+"flurry",
+"solar",
+"flurry"
+],
+"category": "recipes",
+"license": "MIT",
+"license_url": "https://github.com/HarukiExplorer/TsubuNova/blob/v5.0.0/LICENSE",
+"author": "TsubuNova contributors",
+"notes": "add_flipbook {\"project\":\"tsubunova:solar-flurry\"} (needs the user's own TsubuNova; rt_doctor); 2.76 s; 7 layer(s); 日轮乱舞"
 }
 ]
 }

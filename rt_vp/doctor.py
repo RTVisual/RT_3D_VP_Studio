@@ -264,6 +264,14 @@ def check_modeling():
         out.append(_c("model_bob", "建模", "build_model bob", "info",
                       "没装（可选）：精确布尔、倒角、齿轮、螺纹，毫秒级出模并返回每个零件的检查结果；没装时用 kit 或 sand3d",
                       "自己装（1 MB，Linux x86-64；Windows 走 WSL）：" + bob_build.INSTALL))
+    from . import tsubunova_render  # 0.9.2
+    ok, what = tsubunova_render.available()
+    if ok:
+        out.append(_c("fx_tsubunova", "特效", "add_flipbook TsubuNova", "ok", what))
+    else:
+        out.append(_c("fx_tsubunova", "特效", "add_flipbook TsubuNova", "info",
+                      f"没装（可选，{what}）：把 TsubuNova 的特效按镜头角度渲染成序列帧；没装时可以在 TsubuNova 里自己导出序列帧，"
+                      "用 add_flipbook 的 file 放进来", "自己装：" + tsubunova_render.INSTALL))
     return out
 
 

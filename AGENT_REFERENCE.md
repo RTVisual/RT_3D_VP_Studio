@@ -278,6 +278,7 @@ Shots out 渲染时，舞台会把**实际渲染用的**逐帧相机矩阵和场
   - `glsl-studies:`：547 个 GLSL 研究（`kind:"shader"`，MIT），是全屏光线步进的独立画面，**不能直接贴到物体上**，只作参考或烘焙贴图用。
   - 许可逐项写在结果的 `license` 里，下载后记进 `LICENSES.csv`。带 `restricted` 的（非商用、Mixamo 条款、仓库没写许可）排在最后，`place_asset` 按 query 时永远不会自动选它；只有用户知道许可后，才用 `asset:"<id>"` 指定。
   - 0.9.2 `animajs:` / `eteru:`（`kind:"module"`）：给 `add_scene_module` 用的动物和特效，见 14.3.1。不用自己 `fetch`，模块第一次用到时自己下载（下载到 `3d_assets/scenes/wildlife/animajs/`、`scenes/vfx/eteru/`）；搜索是为了查物种名和效果名，如 `{"action":"search","kind":"module","query":"owl"}`。
+  - 0.9.2 `tsubunova:`（`kind:"module"`，344 个，MIT）：TsubuNova 的特效项目文件，给 `add_flipbook` 的 `project` 用，见 14.3.1。`category` 是 `recipes` 的 88 个是成品效果，其余是单个部件。搜索如 `{"action":"search","kind":"module","query":"tsubunova fire"}`；不用自己 `fetch`，`add_flipbook` 用到时下载（9.5 MB 的部件包，固定 sha256，下载到 `3d_assets/scenes/flipbook/tsubunova/`）。
   - 已预先拉进库的：three.js 许可明确的 12 个模型、sand3d 的 30 多个示例模型和程序、three.js 示例用到的 17 张 Poly Haven HDRI（2k，`set_environment` 的 `hdri` 按名字可找到，如 `venice sunset`、`royal esplanade`、`studio small`）。
 
 ### 14.2 代码建模（op `build_model`）
@@ -350,6 +351,17 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
   - `effect`：用户在 Eteru 工作室（https://sunnev.github.io/Eteru-ThreeJS-VFX/）导出的 Three.js 模块，放到 `input/3d_assets/scenes/vfx/` 下，写相对路径。预设目录里的 500 多个效果走这条路。
   - 时间：`start`（秒，效果从这时开始）、`speed`、`loop`（默认 true）、`duration`（覆盖效果自己的时长）、`hide_after`（不循环时播完隐藏）、`wind`（[x,y,z]）。效果自带尺寸（常见 5–15 米），用模块的 `scale` 缩放。
   - 只进 shader 通道；路径追踪不渲染。渲染器（3.9 MB）第一次用时下载。
+- `flipbook/scene.js`（0.9.2）：序列帧特效，一张始终朝向相机的卡片按舞台时间换格。用 `add_flipbook` 操作放（它就是这个模块加上“调 TsubuNova 渲染”这一步），WebGL / WebGPU 都行。两种来源：
+  - `file`：现成的序列帧，放在 `input/3d_assets/scenes/flipbook/` 下。用户在 [TsubuNova](https://github.com/HarukiExplorer/TsubuNova)（MIT，本地的 3D 特效编辑器）里导出的序列帧文件夹（`Atlas.json` + `Atlas.png` + `Project.tsubunova.json`）整个放进去，`file` 写 `<文件夹>/Atlas.json`：格子、每格时长、是否循环从 JSON 读，卡片的大小和离地高度从项目文件读。任何行列式的 PNG 也行：`{"action":"add_flipbook","file":"smoke.png","columns":8,"rows":8,"fps":24,"size":2}`。
+  - `project`：一个 TsubuNova 项目（素材库 id `tsubunova:<id>`，或放在 `scenes/flipbook/` 下的 `.tsubunova.json`），由**用户自己装的 TsubuNova** 渲染成序列帧。渲染方向取 `camera`（默认当前相机）相对 `pos` 的方向，所以卡片上的画面就是从这台相机看过去的样子。
+    ```json
+    {"action":"add_flipbook","name":"MoonGarden","project":"tsubunova:moon-garden","pos":[0,0,0],"camera":"Cam1","aim_height":0.8,
+     "options":{"frames":36,"tile":256},"start":1.0}
+    ```
+    找 TsubuNova 的顺序：环境变量 `RTVP_TSUBUNOVA`（解压出来的文件夹）、`~/TsubuNova`；Node 版要 PATH 上有 Node.js 22.15 以上，Windows 版自带。没装时返回 `skipped`，`reason` 里有下载地址，`rt_doctor` 的“特效”一栏也写着；**告诉用户，不要替用户装**。没装也能用 `file` 这条路。
+    `options`（TsubuNova 的序列帧选项）：`frames` 16 / 36 / 64，`tile` 128 / 256 / 512，`yaw` / `pitch`（度；给了就不用 `camera`。`yaw` 0 是从舞台正面 +Z 看，`pitch` 正值是从上往下看），`zoom`，`ortho`，`start` / `end`（秒），`scale` 1 / 2，`samples` 1 / 2 / 4，`shutter`，`trim`。CPU 渲染，36 帧 256 像素大约几秒到几分钟；同一个项目和选项只渲染一次（结果在 `scenes/flipbook/<名字>_<哈希>/`）。返回里的 `view` 是实际用的角度。
+  - 其他参数：`size`（卡片高度，米；默认用效果自己的尺寸）、`start`（秒）、`speed`、`loop`（默认按图集）、`hide_after`（一次性效果播完隐藏，默认 true）、`blend`（`normal` / `add`）、`opacity`。
+  - 限制：卡片是从一个方向渲染的平面画面，相机绕着它转时画面不变。相机位置变化大的镜头，换个角度再渲染一次（改 `camera` 或 `options.yaw`），或者改用粒子 / vfx 模块。只进 shader 通道，路径追踪不渲染。用了 TsubuNova 的部件要告诉用户许可（MIT）。用 TsubuNova 5.0.0 实测过上下和俯仰方向；左右方向（`yaw` 的正负）还没有用不对称的效果核对过。
 - 注意：相机默认远裁剪面 `far` 是 100 米，海面、远处的云和光晕要给相机设大一些（如 `far: 3000`）。天空盒是模块的一个部件，在 mask / color 通道里会盖满画面；要用这些数据通道时设 `sky:false`，天空改用 `set_environment`。
 - 例：`{"action":"add_scene_module","id":"sea","src":"ocean/scene.js","params":{"sun_elevation":6}}`、`{"action":"add_scene_module","id":"flare","src":"lensflare/scene.js","pos":[-60,14,-160]}`。
 
@@ -392,6 +404,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 | `set_material` | — | stage | Material preset / values for objects (0.8.2): ids or match (part of id / name). Beauty pass only; colour stays the object's color. |
 | `place_asset` | — | stage | 0.8.6 Place a model from the shared asset library (input/3d_assets/library/rtvp): local first, then Poly Haven (realistic) / Kenney / Quaternius (stylized), CC0, downloaded on demand. Real size (Poly Haven / code models as authored, others by category or height), stands on the ground (or `on` an object), labelled into a Scene Layer (mask class). No good match -> skipped with the closest names: build it with build_model. |
 | `build_model` | — | stage | 0.8.6 Build an object from code when the library has nothing fitting (a cup, a truck, a kiosk ...). `code` is JavaScript run in an isolated worker with THREE and the parts kit (codemodel_kit.js): return a THREE.Object3D (kit.group with kit.box / cyl / lathe / extrude / tube / wheel / rock / tree ...; metres, Y up). The result is ground-centred, saved to the library (codemodels/<name>, reusable by place_asset) and placed; a 4-view preview sheet with a 1 m grid comes back as an image — check proportions and fix the code if needed. 0.8.8 backend "sand3d": `code` is a Python program for sand3d (s3d pre-imported; define build() returning the root part / assembly; metres like the kit since 0.9.1 (s3d.units("mm") first for a program written in millimetres, as sand3d's examples are), Z up and front -Y in the program = Y up and front +Z on the stage): booleans, fillets, holes, lofts, sweeps, joints and nature forms (grass, moss, trees, water, rock) in few lines; runs on the server with its own Python (RTVP_SAND3D_PYTHON or ~/.local/share/rtvp/sand3d-venv), up to 180 s; saved as codemodels/<name>/model.glb. 0.9.1: both backends use the same material names (the presets plus sand3d's: oak, brass, marble, moss ...; same name = same look), the same preview / library / placing; kit.part('code:<name>') puts a library model (e.g. a sand3d build) into kit code; rebuilding a name replaces it (old files in codemodels/<name>/.prev/, `replaced` in the result), a name the other backend built needs replace:true. |
+| `add_flipbook` | — | stage | 0.9.2 A sprite-sheet effect (fire burst, magic circle, impact ...) on a card that faces the camera: built-in scene module flipbook/scene.js, upsert by id / name. Either `file`: a flipbook the user exported from TsubuNova (Atlas.json with Atlas.png and Project.tsubunova.json next to it) or any rows x columns PNG, below input/3d_assets/scenes/flipbook/. Or `project`: a TsubuNova project rendered into a flipbook by the user's own TsubuNova install (RTVP_TSUBUNOVA or ~/TsubuNova, see rt_doctor; not installed: skipped with the download address, tell the user, do not install it), seen from where `camera` stands relative to `pos`; the same project and options are rendered once (36 frames of 256 px take seconds to minutes on the CPU). The card is a flat picture from that one direction: for a camera that moves around the effect render it again from the new side, or use particles / the vfx module. Plays on the stage clock (any frame, any order); the effect's real size and height come from the project; WebGL and WebGPU; beauty pass only (not in mask / depth / normal), not path traced. TsubuNova is MIT: say so when you use its parts. |
 | `generate_terrain` | — | stage | 0.8.6 Seeded terrain (ground): hills|mountains|valley|plains|dunes|canyon, optional river with a water surface, flat action area around flat.center (y = 0 there), slope / height colouring, library texture (triplanar). Same id = replace. |
 | `scatter` | — | stage | 0.8.6 Scatter many copies (instanced, one object) over the ground: kind rock|boulder|tree|pine|bush (procedural, no download) or a library model (query / asset). Seeded; keeps off steep slopes, water, `avoid` objects and keep_clear; min spacing. |
 | `generate_room` | — | stage | 0.8.6 A room: floor (library texture), walls with a door opening and window openings (+ glass), optional ceiling; separate objects with labels floor / wall / window / ceiling. |
@@ -737,6 +750,29 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 | `place` | boolean |  | default true |
 | `save` | boolean |  | default true |
 | `replace` | boolean |  | 0.9.1 replace a library model of the same name built by the other backend (objects placed from it lose their model) |
+
+### `add_flipbook`
+| 参数 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| `name` | string |  |  |
+| `id` | string |  |  |
+| `pos` | array |  | where the effect's origin (its ground point) stands |
+| `file` | string |  | Atlas.json or a sheet PNG, relative to input/3d_assets/scenes/flipbook/ |
+| `project` | string |  | library id tsubunova:<id> (rt_library kind module, query tsubunova + what you look for; 344 parts, category recipes = finished effects), or a .tsubunova.json below input/3d_assets/scenes/flipbook/ |
+| `camera` | string|boolean |  | with project: the camera whose direction the flipbook is rendered from (default: the active camera; false: TsubuNova's own three-quarter view) |
+| `aim_height` | number |  | with project: height above pos (metres) the camera's direction is measured to, default 0 |
+| `options` | object |  | with project, TsubuNova's flipbook options: frames 16|36|64, tile 128|256|512, yaw / pitch (degrees; given: camera is not used. yaw 0 = from the stage's front +Z, pitch up = from above), zoom 0.1-12, ortho, start / end (seconds), scale 1|2, samples 1|2|4, shutter 0-1, trim |
+| `size` | number |  | height of the card in metres (default: the effect's own; 1 for a plain sheet) |
+| `start` | number |  | stage seconds at which it starts (hidden before) |
+| `speed` | number |  |  |
+| `loop` | boolean |  | default: as the sheet says |
+| `hide_after` | boolean |  | a one-shot disappears after its last frame (default true) |
+| `blend` | string ∈ normal / add |  |  |
+| `opacity` | number |  |  |
+| `columns` | integer |  |  |
+| `rows` | integer |  |  |
+| `frames` | integer |  |  |
+| `fps` | number |  | columns / rows / frames / fps: for a plain sheet PNG |
 
 ### `generate_terrain`
 | 参数 | 类型 | 默认 | 说明 |

@@ -1,5 +1,20 @@
 ## [未发布]
 
+- **序列帧特效 `add_flipbook`，可调用用户自己装的 TsubuNova 渲染（0.9.2）**（`scenes/flipbook/scene.js`、`rt_vp/tsubunova_render.py`、`rt_vp/tsubunova_flipbook.mjs`、`web/js/worldgen.js`、`rt_vp/asset_library.py`、`rt_vp/data/github_catalog.json`、`tools/build_github_catalog.py`、`rt_vp/doctor.py`、`web/ops.schema.json`）：[TsubuNova](https://github.com/HarukiExplorer/TsubuNova)（MIT）是本地的 3D 特效编辑器，能把特效从任意方向渲染成带透明通道的序列帧。它的程序不随插件分发，也不由插件下载。
+  - **内置模块 `flipbook/scene.js`**：一张朝向相机的卡片按舞台时间换格，任意帧、任意顺序出片结果一样；WebGL 和 WebGPU 都行；只进 shader 通道。读 TsubuNova 导出的 `Atlas.json`（格子、每格时长、是否循环），旁边有 `Project.tsubunova.json` 时卡片用效果的真实尺寸和离地高度；也能播任何行列式 PNG（`columns` / `rows` / `fps`）。
+  - **操作 `add_flipbook`**：`file` 播现成的序列帧（放在 `input/3d_assets/scenes/flipbook/` 下）；`project`（素材库 id `tsubunova:<id>` 或一个 `.tsubunova.json`）调用户自己装的 TsubuNova 渲染，方向取 `camera` 相对 `pos` 的方向，同一个项目和选项只渲染一次。找 TsubuNova：`RTVP_TSUBUNOVA` 或 `~/TsubuNova`（Node 版要 Node.js 22.15+，Windows 版自带）；没装时操作返回 `skipped` 和下载地址，`rt_doctor` 多一项“特效 / add_flipbook TsubuNova”。
+  - **素材库来源 `tsubunova`**：发布包 `TsubuNova-Parts.zip`（9.5 MB，固定 sha256）里的 344 个项目文件（88 个成品、256 个部件），`kind:"module"`，用到才下载。
+  - 实测：回归 `tests/regress/flipbook_check.py` 13 项全过（替身安装目录，真跑 Node 和无头 Chrome）；WebGPU 下四格颜色和时间也对；`tsubunova:moon-garden` 从发布包里取出来能读。
+  - 用真实的 TsubuNova 5.0.0（Node 版，Node 24）跑过：`tsubunova:moon-garden` 按相机方向渲染（16 帧、128 像素）并放上舞台，上下没颠倒，俯仰方向对，卡片大小合理。**没有验证的**：左右方向（`yaw` 的正负、画面有没有镜像），这个效果左右对称看不出来，要用不对称的效果核对。调用入口（`lib/flipbook.mjs` 的 `flipbookFiles`）不是它公开的命令行，换版本可能要改 `rt_vp/tsubunova_flipbook.mjs`。
+  - 已知限制：卡片是一个方向的平面画面，相机绕着它转时不会变；模块自身的旋转不参与角度计算。
+
+- **工作室的“新建”按通常软件的逻辑走（0.9.2）**（`web/js/standalone_host.js`、`web/studio.html`、`rt_vp/project.py`）：
+  - 当前项目没有未保存的修改：不提示，直接新建。有未保存的修改：提示“保存 / 不保存 / 取消”；选保存而项目还没存过文件时先问名称，保存失败或取消就留在当前项目。“打开”（列表、浏览、示例）和切换项目文件夹用同一个判断；从列表打开项目以前不检查未保存的修改，现在也检查。
+  - 新建出来的是首次启动时的编辑器：以前只是原地重载编辑器页面，上一个项目的渲染器、three 版本和光照模式留在页面地址里，所以打开过 WebGPU 项目再新建，空场景仍跑在 WebGPU / r188dev 上、没有工作室雾，地面还多出一片暗色（阴影接收平面在 WebGPU 下没有灯时被画成半透明的黑）。现在空项目一律回到启动时的编辑器页面；智能体用 `rt_project(action="new")` 新建时也一样。
+  - 新建的空项目不再算“未保存”，第一次编辑后才算。
+  - 没有改的：阴影接收平面在 WebGPU 下没有灯时发黑这个渲染问题还在（关了灯的 WebGPU 项目里能看到）；智能体新建时不传 `save_first` 仍会直接丢弃未保存的修改。
+  - 回归：`tests/regress/new_project_check.py`（14 项）。
+
 - **动物、特效两个新的内置场景模块，第三个建模后端 bob（0.9.2）**（`scenes/wildlife/scene.js`、`scenes/vfx/scene.js`、`rt_vp/bob_build.py`、`rt_vp/asset_library.py`、`rt_vp/data/github_catalog.json`、`tools/build_github_catalog.py`、`web/js/worldgen.js`、`rt_vp/doctor.py`、`web/ops.schema.json`）：三样都不随插件分发，用到才下载（bob 由用户自己装），许可记进 `LICENSES.csv`。
   - **动物 `wildlife/scene.js`**：[animaJS](https://github.com/maxliebscher/animaJS)（MIT，v0.6.0）的 263 个物种，真实尺寸，动作由代码按时间算出来，所以任意帧、任意顺序出片结果都一样。`{"action":"add_scene_module","id":"fox","src":"wildlife/scene.js","params":{"species":"red-fox"},"pos":[2,0,1]}`。参数 `species`、`activity`、`count`、`spread`、`scale`、`time_scale`、`path`（让它沿路线走）、`path_speed`、`perch_height`。模块的位置 / 关键帧移动动物活动的那块地面。WebGL 和 WebGPU 都能用。素材库里每个物种一条（`animajs:<物种>`，`kind:"module"`），第一次用时下载运行库（约 60 个 js）和这个物种所在的模型包。其中 63 个昆虫模型改自 xr843 的 Insect World（MIT），声明文件一起下载；animaJS 自带的 12 个 AI 生成雕塑模型没有收进目录。
   - **特效 `vfx/scene.js`**：播放 [Eteru ThreeJS VFX](https://github.com/SunneV/Eteru-ThreeJS-VFX)（Apache-2.0）的效果。三种输入：`file`（素材库里现成的 8 个效果文档，`eteru:<名字>`）、`doc`（照 `eteru:blocks` 的积木说明自己写的 eteru-vfx/1 文档）、`effect`（在 Eteru 工作室里导出的 Three.js 模块）。参数 `start`（秒）、`speed`、`loop`、`duration`、`hide_after`、`wind`。渲染器（3.9 MB）第一次用时从固定的发布包下载并校验 sha256。只支持 WebGL，WebGPU 项目里会报错说明。引用 Eteru 预设目录的文档（带 `"use"`）渲染器单独播不了，会报错并提示改用导出的模块。只进 shader 通道（和粒子一样是着色器画的半透明效果）。

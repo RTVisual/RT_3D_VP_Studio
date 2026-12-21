@@ -1096,6 +1096,25 @@ def routes(host):
                 return _err(e)
         return handler
 
+    async def api_render_flipbook(request):
+        """0.9.2 add_flipbook with `project`: {project: a library id (tsubunova:<id>, fetched first) or a .tsubunova.json
+        below input/3d_assets/scenes/flipbook/, name, options} -> {file: Atlas.json for the flipbook module, manifest}.
+        Rendered by the user's own TsubuNova (tsubunova_render.py)."""
+        from . import tsubunova_render as tn
+        d = await _body(request)
+        try:
+            project = str(d.get("project") or "").strip()
+            if not project:
+                raise ValueError("project (library id tsubunova:<id>, or a .tsubunova.json below 3d_assets/scenes/flipbook/) required")
+            if ":" in project and not os.path.isabs(project):
+                project = (await run(fetch, host.input_dir(), project))["file"]
+            else:
+                project = os.path.join("3d_assets", "scenes", "flipbook", project)
+            res = await run(tn.render, host.input_dir(), project, d.get("name"), d.get("options"))
+            return web.json_response({"status": "ok", **res})
+        except Exception as e:
+            return _err(e)
+
     async def api_save_generated(request):
         d = await _body(request)
         try:
@@ -1115,4 +1134,5 @@ def routes(host):
         ("POST", "/rt_3d_vp/library/save_generated", api_save_generated),
         ("POST", "/rt_3d_vp/library/build_sand3d", api_build("sand3d")),
         ("POST", "/rt_3d_vp/library/build_bob", api_build("bob")),
+        ("POST", "/rt_3d_vp/library/render_flipbook", api_render_flipbook),
     ]

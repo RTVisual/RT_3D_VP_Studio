@@ -108,6 +108,8 @@ class ProjectStore:
             self.modified_at = None
             self.source = source or {}
             self.revision += 1
+            if not self.scene:
+                self.saved_revision = self.revision  # a blank project has nothing to save until its first edit
 
     def open(self, path, node_id=None):
         """Open a project file, or import a ComfyUI workflow / scene JSON as a new (unsaved) project."""

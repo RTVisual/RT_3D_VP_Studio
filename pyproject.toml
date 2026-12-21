@@ -31,7 +31,7 @@ rt3dvp = "."
 
 [tool.setuptools.package-data]
 rt3dvp = ["web/*", "web/**/*", "vendor_modules/**/*", "samples/*", "samples/**/*", "scenes/**/*", "skills/**/*", "LICENSE", "NOTICE", "*.md", "docs/*.md"]
-"rt3dvp.rt_vp" = ["data/*.json"]  # 0.8.6: Kenney / Quaternius model-name catalogue (asset_library.py)
+"rt3dvp.rt_vp" = ["data/*.json", "*.mjs"]  # 0.8.6: Kenney / Quaternius model-name catalogue (asset_library.py); 0.9.2: tsubunova_flipbook.mjs
 
 [project.urls]
 Repository = "https://github.com/RTVisual/RT_3D_VP_Studio"

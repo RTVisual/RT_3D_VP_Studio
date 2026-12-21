@@ -43,11 +43,11 @@
     .mSub { padding-left: 26px; position: relative; }
     .mSub.on::before { content: "✓"; position: absolute; left: 10px; color: var(--accent-cyan); }
     .mArrow { transition: transform .15s; } #mLang[aria-expanded="true"] .mArrow { transform: rotate(90deg); }
-    #aboutDlg { margin: auto; max-width: 440px; background: var(--bg-dark); color: var(--text-primary); border: 1px solid var(--border-color);
+    dialog { margin: auto; max-width: 440px; background: var(--bg-dark); color: var(--text-primary); border: 1px solid var(--border-color);
       border-radius: 8px; padding: 18px 20px; font: 13px/1.6 system-ui, sans-serif; }
-    #aboutDlg::backdrop { background: rgba(0,0,0,.5); }
-    #aboutDlg h2 { margin: 0 0 6px; font-size: 16px; } #aboutDlg p { margin: 0 0 10px; }
-    #aboutDlg a { color: var(--accent-cyan); } #aboutDlg form { margin: 0; text-align: right; }
+    dialog::backdrop { background: rgba(0,0,0,.5); }
+    dialog h2 { margin: 0 0 6px; font-size: 16px; } dialog p { margin: 0 0 10px; }
+    dialog a { color: var(--accent-cyan); } dialog form { margin: 0; text-align: right; }
     #aboutVer { color: var(--text-secondary); font-weight: 400; }
     .pop h4 { margin: 0 0 10px; font-size: 13px; }
     .row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
@@ -125,6 +125,11 @@
     <p>源码：<a href="https://github.com/RTVisual/RT_3D_VP_Studio" target="_blank" rel="noopener">github.com/RTVisual/RT_3D_VP_Studio</a><br>
       许可：LICENSE · NOTICE · ADDITIONAL_TERMS.md · COMMERCIAL.md</p>
     <form method="dialog"><button type="submit">关闭</button></form>
+  </dialog>
+  <!-- leaving a project with unsaved changes (standalone_host.js leaveProject) -->
+  <dialog id="unsavedDlg" aria-labelledby="unsavedText">
+    <p id="unsavedText"></p>
+    <form method="dialog"><button value="save" autofocus>保存</button> <button value="discard">不保存</button> <button value="">取消</button></form>
   </dialog>
 
   <div id="popOpen" class="pop" style="left:120px">
@@ -229,7 +234,7 @@
   <div id="toast"></div>
 
   <script type="module">
-    import { startStandaloneStudio } from './js/standalone_host.js?v=0.9.0&r=9';
+    import { startStandaloneStudio } from './js/standalone_host.js?v=0.9.0&r=10';
     import { installI18n, getLang, storeLang } from './js/i18n.js?v=0.9.0&r=6';
     // 0.9.0: the studio's language, English by default; the editor and the monitor of this origin follow it
     storeLang(getLang('en'));

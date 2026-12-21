@@ -137,8 +137,9 @@ rtvp serve user/default/workflows/rt_test_view.json --node 1
    - [ ] 顶栏出现“未保存”的圆点。勾着“自动保存”时，约 1 秒后自动保存，圆点消失。
 2. 点“另存为”，输入 `manual_test`。
    - [ ] 右下角提示“已保存：…/user/rtvp_projects/manual_test.rtvp.json”
-3. 点“新建”，确认。
-   - [ ] 场景变空，项目名变成 untitled
+3. 点“新建”。
+   - [ ] 刚保存过，所以不出现提示；场景变空，项目名变成 untitled，没有“未保存”的圆点
+   - [ ] 加一个物体再点“新建”：出现“保存 / 不保存 / 取消”；点“取消”，物体还在
 4. 点“打开”。
    - [ ] 列表里有 `manual_test`；点它，场景恢复，包括刚才的修改
 5. 按 Ctrl+S。

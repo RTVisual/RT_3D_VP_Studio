@@ -23,7 +23,7 @@
 import { makeKit, groundCenter, flattenByMaterial, mulberry32, makeNoise3, modelStats } from './codemodel_kit.js?v=0.9.1&r=1';
 import { jsonSafeMaterials, adoptSand3dMaterials } from './materials.js?v=0.9.1&r=1';
 
-export const WORLDGEN_OPS = new Set(['place_asset', 'build_model', 'generate_terrain', 'scatter', 'generate_room', 'generate_street',
+export const WORLDGEN_OPS = new Set(['place_asset', 'build_model', 'add_flipbook', 'generate_terrain', 'scatter', 'generate_room', 'generate_street',
   'set_reference_image', 'calibrate_camera', 'place_from_image', 'compare_reference', 'build_scene']);
 
 const DEG = Math.PI / 180;
@@ -79,6 +79,7 @@ const WorldGen = {
       switch (action) {
         case 'place_asset': return { applied: [await this.wgPlaceAsset(op)] };
         case 'build_model': return await this.wgBuildModel(op);
+        case 'add_flipbook': return { applied: [await this.wgFlipbook(op)] };
         case 'generate_terrain': return { applied: [await this.wgTerrain(op)] };
         case 'scatter': return { applied: [await this.wgScatter(op)] };
         case 'generate_room': return { applied: [await this.wgRoom(op)] };
@@ -951,6 +952,42 @@ const WorldGen = {
     const ac = renderer.autoClear; renderer.autoClear = false;
     renderer.render(q.scene, q.cam);
     renderer.autoClear = ac;
+  },
+
+  // ------------------------------------------------------------------------------------------------ add_flipbook
+  /**
+   * 0.9.2 a sprite-sheet effect on a card that faces the camera (scenes/flipbook/scene.js). `file`: an Atlas.json (or a
+   * rows x columns PNG) below 3d_assets/scenes/flipbook/. `project`: a TsubuNova project (library id tsubunova:<id>, or a
+   * .tsubunova.json there) rendered into a flipbook by the user's own TsubuNova, seen from where `camera` stands.
+   */
+  async wgFlipbook(op) {
+    const pos = Array.isArray(op.pos) ? op.pos.map(Number) : [0, 0, 0];
+    let file = op.file, made = null;
+    if (!file) {
+      if (!op.project) throw new Error('add_flipbook needs `file` (an Atlas.json below 3d_assets/scenes/flipbook/) or `project` (tsubunova:<id>: rt_library kind module, query tsubunova)');
+      const options = { ...(op.options || {}) };
+      const cam = (op.camera !== false && options.yaw === undefined && options.pitch === undefined) ? this.wgCameraRec(op.camera) : null;
+      const obj = cam && (cam.rig || cam.mesh);
+      if (obj) {
+        // TsubuNova's (x, y, z) is the stage's (x, z, y): yaw 0 looks at the effect from the stage's front (+Z)
+        const d = obj.getWorldPosition(new this.THREE.Vector3()).sub(new this.THREE.Vector3(...pos));
+        d.y -= num(op.aim_height, 0);  // the card's centre is above `pos` for most effects; its height is only known after the render
+        if (d.lengthSq() > 1e-8) {
+          d.normalize();
+          options.yaw = +(Math.atan2(-d.x, d.z) / DEG).toFixed(2);
+          options.pitch = +(Math.asin(clamp(d.y, -1, 1)) / DEG).toFixed(2);
+        }
+      }
+      made = await api('render_flipbook', { project: op.project, name: op.name, options });
+      if (made.status !== 'ok') throw new Error(made.message || 'flipbook render failed');
+      file = made.file;
+    }
+    const params = { ...(op.params || {}), file };
+    for (const k of ['size', 'start', 'speed', 'loop', 'hide_after', 'blend', 'opacity', 'columns', 'rows', 'frames', 'fps']) if (op[k] !== undefined) params[k] = op[k];
+    const rec = await this.upsertSceneModule({ id: op.id, name: op.name || 'Flipbook', src: 'flipbook/scene.js', pos, scale: op.scale, params });
+    const out = { action: 'add_flipbook', id: rec.data.id, name: rec.data.name, file, module: this.sceneModules?.describe(rec.data.id, 2) };
+    if (made) Object.assign(out, { rendered: !made.cached, view: made.manifest?.camera, frames: made.manifest?.frames, seconds_per_frame: made.manifest?.secondsPerFrame });
+    return out;
   },
 
   // ------------------------------------------------------------------------------------------------ camera from a picture

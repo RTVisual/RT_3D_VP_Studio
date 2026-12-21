@@ -2970,7 +2970,7 @@ export class SceneKeyframeApp {
 
   sceneModuleManager() {
     if (!this._sceneModulePromise) {
-      this._sceneModulePromise = import('./scene_modules.js?v=0.8.7&r=11').then(({ SceneModuleManager }) => {
+      this._sceneModulePromise = import('./scene_modules.js?v=0.8.7&r=12').then(({ SceneModuleManager }) => {
         this.sceneModules = new SceneModuleManager(this);
         return this.sceneModules;
       });
@@ -3037,7 +3037,7 @@ export class SceneKeyframeApp {
     if (!ent.ready || !ent.root) throw new Error(`scene module ${ent.id} is not loaded: ${ent.error || 'not ready'}`);
     const camRec = this.resolveEntityByIdOrName(op.camera);
     if (!camRec || camRec.data?.type !== 'camera') throw new Error(`stage camera not found: ${op.camera} (upsert_camera first)`);
-    const { objectByPath } = await import('./scene_modules.js?v=0.8.7&r=11');
+    const { objectByPath } = await import('./scene_modules.js?v=0.8.7&r=12');
     let cam = op.part ? objectByPath(ent.root, String(op.part).replace(new RegExp(`^${ent.id}/`), '')) : null;
     if (!cam && !op.part) ent.root.traverse(o => { if (!cam && o.isCamera) cam = o; });
     if (!cam?.isCamera) throw new Error(`no camera below ${ent.id}${op.part ? ' at ' + op.part : ''}`);

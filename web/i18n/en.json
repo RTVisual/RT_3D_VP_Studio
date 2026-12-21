@@ -839,6 +839,7 @@
 "桌面": "Desktop",
 "检查中…": "Checking…",
 "森林空地 (Forest)": "Forest clearing",
+"模块文件或它引用的某个文件没有取到（模块文件夹不完整，或这台机器上的 three.js 文件不全：看启动工作室的窗口里的提示，或运行体检）。原始错误：": "The module file, or a file it imports, could not be fetched (the module folder is incomplete, or three.js files are missing on this machine: see the messages in the window that started the studio, or run the check-up). Original error: ",
 "模块自带成片": "Module makes the picture",
 "模块部件 · {0}": "Module parts · {0}",
 "模型": "Model",

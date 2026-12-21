@@ -70,7 +70,9 @@ THREE_MODULE_SETS = {
     # commits examples/jsm can be newer than build/ (tests/regress/three_build_exports_check.mjs catches that).
     "three-r188dev": {
         "files_base": "https://raw.githubusercontent.com/mrdoob/three.js/4d1bdebc743ea8ff94b323fa8d155ea94fc87074/",
-        "optional": True,  # opt-in per project: the startup check skips it (526 single files); download_vendor.py fetches it
+        # opt-in per project: the startup check skips it (526 single files); fetched by download_vendor.py, or when a
+        # page first asks for the build (0.9.2, server_core.ensure_optional_vendor)
+        "optional": True,
     },
     # 0.8.9: Gaussian splats (web/js/splat_backends.js): Spark on the WebGL2 renderer, Radix on the WebGPU renderer
     "spark-2.4.0": {
@@ -124,17 +126,23 @@ def ensure_three_modules(name=DEFAULT_THREE_MODULES, log=print):
         return False
     if "files_base" in spec:
         log(f"[-] {name}: {len(bad)} files missing/changed, downloading from {spec['files_base']} ...")
-        for f in bad:
+        from concurrent.futures import ThreadPoolExecutor
+
+        def get(f):
             req = urllib.request.Request(spec["files_base"] + f, headers={"User-Agent": "rt-3d-vp-vendor"})
-            try:
-                with urllib.request.urlopen(req, timeout=120) as resp:
-                    content = resp.read()
-            except OSError as e:
-                log(f"[✗] {name}: download failed ({e})")
-                return False
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                return f, resp.read()
+        try:
+            with ThreadPoolExecutor(8) as pool:  # some 500 single files: one at a time takes minutes
+                got = list(pool.map(get, bad))
+        except OSError as e:
+            log(f"[✗] {name}: download failed ({e})")
+            return False
+        for f, content in got:
             if hashlib.sha256(content).hexdigest() != manifest["files"][f]:
                 log(f"[✗] {f}: sha256 differs from MANIFEST — refusing")
                 return False
+        for f, content in got:
             os.makedirs(os.path.dirname(os.path.join(dst, f)), exist_ok=True)
             with open(os.path.join(dst, f), "wb") as fh:
                 fh.write(content)
@@ -244,29 +252,38 @@ def ensure_all(log=print, optional=False, repatch=False):
     """Verify every module set (the opt-in ones only with optional=True), restore what is missing and re-patch
     (always with repatch=True, as the script does).
     -> {"failed": [names], "restored": [names]}. Never raises."""
-    import json
     failed, restored, net = [], [], []
     for name, spec in THREE_MODULE_SETS.items():
         if spec.get("optional") and not optional:
             continue
-        try:
-            base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor_modules", name)
-            msgs = []
-            ok = ensure_three_modules(name, log=lambda m: (msgs.append(m), log(m)))
-            patched = json.load(open(os.path.join(base, "MANIFEST.json"), encoding="utf-8")).get("patched", {})
-            stale = [d for d in patched if not os.path.isfile(os.path.join(base, d))]
-            if ok and (repatch or stale or any("restored" in m for m in msgs)):
-                ok = apply_three_patches(name, log=log)
-            if any("restored" in m for m in msgs):
-                restored.append(name)
-            if not ok:
-                failed.append(name)
-                if any("download failed" in m for m in msgs):
-                    net.append(name)
-        except Exception as e:
-            log(f"[✗] {name}: check failed: {e}")
+        ok, got, no_net = ensure_set(name, log=log, repatch=repatch)
+        if got:
+            restored.append(name)
+        if not ok:
             failed.append(name)
+            if no_net:
+                net.append(name)
     return {"failed": failed, "restored": restored, "net": net}
+
+
+def ensure_set(name, log=print, repatch=False):
+    """One module set: verify, restore what is missing or changed, re-patch.
+    -> (ok, something was restored, it failed on the download). Never raises.
+    The opt-in sets are checked with this when a page first asks for one (rt_vp/server_core.py)."""
+    import json
+    try:
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor_modules", name)
+        msgs = []
+        ok = ensure_three_modules(name, log=lambda m: (msgs.append(m), log(m)))
+        patched = json.load(open(os.path.join(base, "MANIFEST.json"), encoding="utf-8")).get("patched", {})
+        stale = [d for d in patched if not os.path.isfile(os.path.join(base, d))]
+        got = any("restored" in m for m in msgs)
+        if ok and (repatch or stale or got):
+            ok = apply_three_patches(name, log=log)
+        return ok, got, not ok and any("download failed" in m for m in msgs)
+    except Exception as e:
+        log(f"[✗] {name}: check failed: {e}")
+        return False, False, False
 
 
 def ensure_three_modules_quiet():

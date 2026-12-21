@@ -10,6 +10,11 @@ when RTVP_NPM_REGISTRY is set, and a failure is reported instead of raised. No i
   4. the studio checks at startup and reports it in /rt_3d_vp/standalone/info (state done, nothing failed here)
   5. re-patching (every run of the script) leaves the tracked MANIFEST.json and the patched copies byte-identical,
      also with Windows text-mode writes (LF -> CRLF, simulated): a CRLF MANIFEST made `git pull` refuse on Windows
+  6. an opt-in build (three r188dev: skipped by the startup checks) is completed when a page first asks for it
+     (server_core.ensure_optional_vendor): missing files and files of an older pin are fetched and verified, a file
+     that does not match its sha256 is refused and nothing is written, a build that is not opt-in is left alone.
+     A stand-in build fetched from file:// here. Without this a project on r188dev failed on a machine that never ran
+     download_vendor.py: "Failed to fetch dynamically imported module" for a scene module importing a missing addon
 
     python3 tests/regress/vendor_fetch_check.py
 """
@@ -76,6 +81,48 @@ def check_repatch_keeps_bytes():
                 open(man, "wb").write(before)
         check(f"{name}: re-patching keeps MANIFEST.json byte-identical and LF (Windows writes simulated)",
               ok and after == before and not crlf, f"changed={after != before} crlf_patched={crlf}")
+
+
+def check_optional_build(tmp):
+    import hashlib
+    import pathlib
+    sys.path.insert(0, PLUGIN)
+    from rt_vp import server_core
+    plugin = os.path.join(tmp, "plugin6")
+    src = os.path.join(tmp, "upstream6")
+    files = {"build/three.core.js": b"export const REVISION = '999dev';\n", "examples/jsm/lighting/Baker.js": b"export class Baker {}\n",
+             "examples/jsm/objects/Sky.js": b"export class Sky {}\n"}
+    for f, body in files.items():
+        os.makedirs(os.path.dirname(os.path.join(src, f)), exist_ok=True)
+        open(os.path.join(src, f), "wb").write(body)
+    os.makedirs(plugin)
+    # the script with one more set, opt-in, whose files come one by one from `upstream6`
+    script = open(os.path.join(PLUGIN, "download_vendor.py"), encoding="utf-8").read()
+    marker = "THREE_MODULE_PATCHES = {"
+    assert marker in script
+    script = script.replace(marker, 'THREE_MODULE_SETS["devbuild-9.9"] = {"files_base": %r, "optional": True}\n' % (pathlib.Path(src).as_uri() + "/")
+                            + 'THREE_MODULE_SETS["plain-1.0"] = {"files_base": %r}\n' % (pathlib.Path(src).as_uri() + "/") + marker, 1)
+    open(os.path.join(plugin, "download_vendor.py"), "w", encoding="utf-8").write(script)
+    for name in ("devbuild-9.9", "plain-1.0"):
+        dst = os.path.join(plugin, "vendor_modules", name)
+        os.makedirs(os.path.join(dst, "build"))
+        man = {"files": {f: hashlib.sha256(b).hexdigest() for f, b in files.items()}, "patched": {}}
+        open(os.path.join(dst, "MANIFEST.json"), "wb").write(json.dumps(man, indent=1).encode("utf-8"))
+        open(os.path.join(dst, "build", "three.core.js"), "wb").write(b"export const REVISION = 'older pin';\n")  # of an older pin
+    dst = os.path.join(plugin, "vendor_modules", "devbuild-9.9")
+    read = lambda f: open(os.path.join(dst, f), "rb").read() if os.path.isfile(os.path.join(dst, f)) else None
+    ok = server_core.ensure_optional_vendor(plugin, "devbuild-9.9")
+    check("an opt-in build is completed when first asked for: missing files fetched, a file of an older pin replaced",
+          ok and all(read(f) == b for f, b in files.items()), str({f: read(f) == b for f, b in files.items()}))
+    ok = server_core.ensure_optional_vendor(plugin, "plain-1.0")
+    check("a build that is not opt-in is left to the startup check",
+          ok and not os.path.exists(os.path.join(plugin, "vendor_modules", "plain-1.0", "examples")))
+    os.remove(os.path.join(dst, "examples/jsm/lighting/Baker.js"))
+    os.remove(os.path.join(dst, "examples/jsm/objects/Sky.js"))
+    open(os.path.join(src, "examples/jsm/objects/Sky.js"), "wb").write(b"export class Sky { tampered() {} }\n")
+    ok = server_core.ensure_optional_vendor(plugin, "devbuild-9.9")
+    check("a fetched file that does not match its sha256 is refused, nothing is written",
+          ok is False and read("examples/jsm/lighting/Baker.js") is None and read("examples/jsm/objects/Sky.js") is None)
 
 
 def main():
@@ -153,6 +200,9 @@ def main():
         res = dv.ensure_all(log=logs.append)
         check("a missing built file fails without a mirror hint (not a network problem)",
               res["failed"] == [rx] and res["net"] == [] and not any("RTVP_NPM_REGISTRY" in m for m in logs), str(logs))
+
+        # 6
+        check_optional_build(tmp)
 
         # 4
         port = free_port()

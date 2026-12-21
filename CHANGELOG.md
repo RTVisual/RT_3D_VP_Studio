@@ -1,5 +1,10 @@
 ## [未发布]
 
+- **用 three 开发版（r188dev）的项目在没下载过它的机器上打不开场景模块（0.9.2）**（`rt_vp/server_core.py`、`download_vendor.py`、`web/js/scene_modules.js`）：Windows 上打开 pendulum 场景全黑，模块一行报 “Failed to fetch dynamically imported module: …/pendulum/scene.js”。原因：r188dev 是按项目启用的可选构建，启动时的检查跳过它，只有手动运行 `download_vendor.py` 才会下载或更新；那台机器上它的文件缺失（或还是旧提交的），模块引用的 `LightProbeGridVoxelBaker.js` 取不到，整个模块就加载失败，而项目的曝光照常生效，所以画面全黑。
+  - 现在页面第一次请求某个可选构建的文件时，服务端先核对这个构建（每次运行只核对一次），缺的、和固定校验值不符的文件从固定的 three.js 提交下载并校验后再响应。独立工作室和 ComfyUI 插件都走这条路。整套 525 个文件改成 8 路并行下载，实测 16 秒；有一个文件校验不过就什么都不写。
+  - 下载不了时（连不上 raw.githubusercontent.com）：启动工作室的窗口里打印缺哪个构建和补救命令；模块一行的报错前面加一句说明（模块文件或它引用的文件没取到），不再只有浏览器那句英文。
+  - 实测：本机删掉 r188dev 的 `LightProbeGridVoxelBaker.js` 后打开 pendulum，改之前报同一句错误，改之后文件自动补回（和原文件一致）、模块正常加载。回归 `tests/regress/vendor_fetch_check.py` 加 3 项（共 23 项）。没有在 Windows 上实测。
+
 - **序列帧特效 `add_flipbook`，可调用用户自己装的 TsubuNova 渲染（0.9.2）**（`scenes/flipbook/scene.js`、`rt_vp/tsubunova_render.py`、`rt_vp/tsubunova_flipbook.mjs`、`web/js/worldgen.js`、`rt_vp/asset_library.py`、`rt_vp/data/github_catalog.json`、`tools/build_github_catalog.py`、`rt_vp/doctor.py`、`web/ops.schema.json`）：[TsubuNova](https://github.com/HarukiExplorer/TsubuNova)（MIT）是本地的 3D 特效编辑器，能把特效从任意方向渲染成带透明通道的序列帧。它的程序不随插件分发，也不由插件下载。
   - **内置模块 `flipbook/scene.js`**：一张朝向相机的卡片按舞台时间换格，任意帧、任意顺序出片结果一样；WebGL 和 WebGPU 都行；只进 shader 通道。读 TsubuNova 导出的 `Atlas.json`（格子、每格时长、是否循环），旁边有 `Project.tsubunova.json` 时卡片用效果的真实尺寸和离地高度；也能播任何行列式 PNG（`columns` / `rows` / `fps`）。
   - **操作 `add_flipbook`**：`file` 播现成的序列帧（放在 `input/3d_assets/scenes/flipbook/` 下）；`project`（素材库 id `tsubunova:<id>` 或一个 `.tsubunova.json`）调用户自己装的 TsubuNova 渲染，方向取 `camera` 相对 `pos` 的方向，同一个项目和选项只渲染一次。找 TsubuNova：`RTVP_TSUBUNOVA` 或 `~/TsubuNova`（Node 版要 Node.js 22.15+，Windows 版自带）；没装时操作返回 `skipped` 和下载地址，`rt_doctor` 多一项“特效 / add_flipbook TsubuNova”。

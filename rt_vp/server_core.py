@@ -22,6 +22,32 @@ _UPLOAD_PARTS = {}
 
 NO_CACHE_HEADERS = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"}
 VENDOR_CACHE_HEADERS = {"Cache-Control": "public, max-age=31536000, immutable"}
+_VENDOR_CHECKS = {}  # build -> future of its check, once per run
+
+
+def ensure_optional_vendor(plugin_dir, name):
+    """0.9.2: an opt-in front-end build (three r188dev, asked for by a project's render_profile.three) is verified and
+    fetched when a page first asks for it. The startup checks skip these builds, so on a machine that never ran
+    download_vendor.py (or ran it before the build's pin moved) files were missing: a scene module importing one of
+    them failed with "Failed to fetch dynamically imported module". -> True when the build is complete."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("rtvp_download_vendor", os.path.join(plugin_dir, "download_vendor.py"))
+        dv = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dv)
+        if not dv.THREE_MODULE_SETS.get(name, {}).get("optional"):
+            return True
+        ok, _, _ = dv.ensure_set(name, log=lambda m: None if m.startswith("[✓]") and "restored" not in m
+                                 else print(f"[RT 3D VP Studio] front-end libraries {m}", flush=True))
+        if not ok:
+            print(f"[RT 3D VP Studio] {name} is incomplete: projects that use it will not load their scene modules. "
+                  f"Run `python download_vendor.py` in {plugin_dir} (needs raw.githubusercontent.com)", flush=True)
+        return ok
+    except Exception as e:
+        print(f"[RT 3D VP Studio] front-end library check failed ({name}): {e}", flush=True)
+        return False
+
+
 BUNDLED_SCENES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scenes")  # 0.8.8 built-in scene modules
 STATIC_PREFIXES = ("/extensions/RT_3D_VP_Studio", "/extensions/rt_3d_vp_studio")
 
@@ -507,6 +533,13 @@ def build_route_table(host):
         rel = request.match_info.get("path", "")
         if rel.startswith("@"):  # 0.9.1 "@<pin>/<build>/...": cache-busting segment for a re-pinned build (vendor_loader.js)
             rel = rel.partition("/")[2]
+        build = rel.partition("/")[0]
+        if build not in _VENDOR_CHECKS and re.fullmatch(r"[\w.\-]+", build) and os.path.isfile(os.path.join(vendor_root, build, "MANIFEST.json")):
+            import asyncio
+            _VENDOR_CHECKS[build] = asyncio.get_running_loop().run_in_executor(
+                None, ensure_optional_vendor, os.path.dirname(vendor_root), build)
+        if build in _VENDOR_CHECKS:
+            await _VENDOR_CHECKS[build]  # requests for a build wait for its one check
         fp = os.path.normpath(os.path.join(vendor_root, rel))
         # 0.8.7: .wasm too (three/addons DRACO / Basis decoders used by standard three.js scenes)
         if os.path.commonpath([vendor_root, fp]) != vendor_root or not os.path.isfile(fp) or not fp.endswith((".js", ".wasm")):

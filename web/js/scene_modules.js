@@ -110,7 +110,11 @@ export class SceneModuleManager {
       // WebGPU-only module code (storage textures, device.queue) fails on three's WebGL2 fallback with an internal
       // message: say what is actually missing
       const fallback = this.app.sceneManager?.renderer?.backend?.isWebGLBackend;
+      // the browser's words for "this file, or one it imports, could not be fetched" (a module folder copied in part, a
+      // three.js addon the installed build does not have)
+      const unfetched = /dynamically imported module|Importing a module script failed/i.test(String(e?.message || ''));
       const error = (fallback ? '当前浏览器未启用 WebGPU（three 运行在 WebGL2 后备后端），用到 WebGPU 专有功能的模块无法运行。原始错误：' : '')
+        + (unfetched ? '模块文件或它引用的某个文件没有取到（模块文件夹不完整，或这台机器上的 three.js 文件不全：看启动工作室的窗口里的提示，或运行体检）。原始错误：' : '')
         + String(e?.message || e);
       const ent = this.entries.get(rec.data.id);
       if (ent) ent.error = error;

@@ -538,14 +538,15 @@ def build_route_table(host):
             import asyncio
             _VENDOR_CHECKS[build] = asyncio.get_running_loop().run_in_executor(
                 None, ensure_optional_vendor, os.path.dirname(vendor_root), build)
-        if build in _VENDOR_CHECKS:
-            await _VENDOR_CHECKS[build]  # requests for a build wait for its one check
+        complete = await _VENDOR_CHECKS[build] if build in _VENDOR_CHECKS else True  # requests wait for the build's one check
         fp = os.path.normpath(os.path.join(vendor_root, rel))
         # 0.8.7: .wasm too (three/addons DRACO / Basis decoders used by standard three.js scenes)
         if os.path.commonpath([vendor_root, fp]) != vendor_root or not os.path.isfile(fp) or not fp.endswith((".js", ".wasm")):
             return web.Response(status=404, text=f"vendor module not found: {rel}")
         ctype = "application/wasm" if fp.endswith(".wasm") else "text/javascript; charset=utf-8"
-        return web.FileResponse(fp, headers={**VENDOR_CACHE_HEADERS, "Content-Type": ctype})
+        # an incomplete build may hold files of an older pin: the browser must not keep those (immutable = a year)
+        cache = VENDOR_CACHE_HEADERS if complete else NO_CACHE_HEADERS
+        return web.FileResponse(fp, headers={**cache, "Content-Type": ctype})
 
     async def _api_scene_file(request):
         """0.8.7 scene modules (web/js/scene_modules.js): files under <input>/3d_assets/scenes/ by path, so a module's

@@ -4,6 +4,7 @@
   - 现在页面第一次请求某个可选构建的文件时，服务端先核对这个构建（每次运行只核对一次），缺的、和固定校验值不符的文件从固定的 three.js 提交下载并校验后再响应。独立工作室和 ComfyUI 插件都走这条路。整套 525 个文件改成 8 路并行下载，实测 16 秒；有一个文件校验不过就什么都不写。
   - 下载不了时（连不上 raw.githubusercontent.com）：启动工作室的窗口里打印缺哪个构建和补救命令；模块一行的报错前面加一句说明（模块文件或它引用的文件没取到），不再只有浏览器那句英文。
   - 实测：本机删掉 r188dev 的 `LightProbeGridVoxelBaker.js` 后打开 pendulum，改之前报同一句错误，改之后文件自动补回（和原文件一致）、模块正常加载。回归 `tests/regress/vendor_fetch_check.py` 加 3 项（共 23 项）。没有在 Windows 上实测。
+  - 补齐之后 Windows 上又报 “The requested module '../tsl/lighting/LightProbeGridNode.js' does not provide an export named 'evaluateGridIrradiance'”：那台机器之前放的是旧提交（f517b2b）的文件，却用新提交的地址（`@4d1bdeb/`）发给浏览器，而这些文件标的是“一年内不变”，所以磁盘上的文件修好了，浏览器还在用缓存里的旧文件（旧版的 `LightProbeGridNode.js` 确实没有这个导出，已对照旧提交核对）。改法：r188dev 的地址换成 `@4d1bdeb.2/`，旧缓存不再被用到；一个构建没能补齐时，它的文件不再让浏览器缓存。回归再加 3 项（共 26 项）。
 
 - **序列帧特效 `add_flipbook`，可调用用户自己装的 TsubuNova 渲染（0.9.2）**（`scenes/flipbook/scene.js`、`rt_vp/tsubunova_render.py`、`rt_vp/tsubunova_flipbook.mjs`、`web/js/worldgen.js`、`rt_vp/asset_library.py`、`rt_vp/data/github_catalog.json`、`tools/build_github_catalog.py`、`rt_vp/doctor.py`、`web/ops.schema.json`）：[TsubuNova](https://github.com/HarukiExplorer/TsubuNova)（MIT）是本地的 3D 特效编辑器，能把特效从任意方向渲染成带透明通道的序列帧。它的程序不随插件分发，也不由插件下载。
   - **内置模块 `flipbook/scene.js`**：一张朝向相机的卡片按舞台时间换格，任意帧、任意顺序出片结果一样；WebGL 和 WebGPU 都行；只进 shader 通道。读 TsubuNova 导出的 `Atlas.json`（格子、每格时长、是否循环），旁边有 `Project.tsubunova.json` 时卡片用效果的真实尺寸和离地高度；也能播任何行列式 PNG（`columns` / `rows` / `fps`）。

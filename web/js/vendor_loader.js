@@ -28,7 +28,9 @@
         r186: { dir: "/rt_3d_vp/vendor/three-r186.1", label: "r186.1" },
         // 0.8.7: three.js dev build (188dev; commit 4d1bdeb since 0.9.1, was f517b2b), opt-in per project (render_profile.three = "r188dev")
         // "@<commit>/": the files are served as immutable, so a new pin needs new URLs (server_core.py drops the segment)
-        r188dev: { dir: "/rt_3d_vp/vendor/@4d1bdeb/three-r188dev", label: "r188dev" }
+        // 0.9.2 ".2": until then a machine whose files were still of the old pin served them under the new pin's URLs,
+        // and browsers keep those for a year ("does not provide an export named 'evaluateGridIrradiance'")
+        r188dev: { dir: "/rt_3d_vp/vendor/@4d1bdeb.2/three-r188dev", label: "r188dev" }
     };
 
     function resolveThreeVersion() {

@@ -15,6 +15,10 @@ when RTVP_NPM_REGISTRY is set, and a failure is reported instead of raised. No i
      that does not match its sha256 is refused and nothing is written, a build that is not opt-in is left alone.
      A stand-in build fetched from file:// here. Without this a project on r188dev failed on a machine that never ran
      download_vendor.py: "Failed to fetch dynamically imported module" for a scene module importing a missing addon
+     6b. files of a build that could not be completed are served without caching, a complete build as immutable, and
+     the "@<pin>/" URL segment may hold a dot. A machine with files of the older pin served them as immutable under
+     the new pin's URLs: after the files were repaired the browser still had the old ones ("does not provide an
+     export named 'evaluateGridIrradiance'"), so the pin segment was bumped
 
     python3 tests/regress/vendor_fetch_check.py
 """
@@ -123,6 +127,24 @@ def check_optional_build(tmp):
     ok = server_core.ensure_optional_vendor(plugin, "devbuild-9.9")
     check("a fetched file that does not match its sha256 is refused, nothing is written",
           ok is False and read("examples/jsm/lighting/Baker.js") is None and read("examples/jsm/objects/Sky.js") is None)
+
+    # 6b: the route itself, on the build as it is now (incomplete), then with the upstream file put right
+    import asyncio
+    import types
+    os.makedirs(os.path.join(plugin, "web"))
+    serve = next(h for m, p, h in server_core.build_route_table(server_core.Host(os.path.join(plugin, "web"))) if p.startswith("/rt_3d_vp/vendor/"))
+
+    def get(path):
+        server_core._VENDOR_CHECKS.clear()  # as a new run of the server
+        res = asyncio.run(serve(types.SimpleNamespace(match_info={"path": path})))
+        return res.status, res.headers.get("Cache-Control", "")
+    status, cache = get("@pin.2/devbuild-9.9/build/three.core.js")
+    check("a file of a build that could not be completed is served without caching", status == 200 and "no-store" in cache, f"{status} {cache}")
+    open(os.path.join(src, "examples/jsm/objects/Sky.js"), "wb").write(files["examples/jsm/objects/Sky.js"])
+    status, cache = get("@pin.2/devbuild-9.9/examples/jsm/objects/Sky.js")
+    check("the first request completes the build; its files are served as immutable", status == 200 and "immutable" in cache, f"{status} {cache}")
+    loader = open(os.path.join(PLUGIN, "web", "js", "vendor_loader.js"), encoding="utf-8").read()
+    check("the r188dev URLs are not the ones that served files of the older pin", "/vendor/@4d1bdeb/" not in loader)
 
 
 def main():

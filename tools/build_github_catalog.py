@@ -3,6 +3,7 @@ licences so the asset library can find and fetch them on demand (rt_vp/asset_lib
 sand3d: / glsl-studies:). Files are fetched from raw.githubusercontent.com at the commit pinned here.
 
     python3 tools/build_github_catalog.py
+    python3 tools/build_github_catalog.py --only animajs,eteru    (0.9.2: just these sources; the others keep their pins)
 
 Licences: the repositories' own licence covers their code; three.js' example *assets* carry their own (README /
 licence file next to them, Khronos sample-asset metadata). Only what is verified there is unrestricted; the rest is
@@ -85,7 +86,86 @@ def words(stem):
     return re.sub(r"[_\-.]+", " ", re.sub(r"^\d+_", "", stem)).strip()
 
 
+def animajs():
+    """0.9.2 animaJS (MIT): procedural animals for the bundled scene module scenes/wildlife/scene.js. One item per
+    species (files: its pack's near GLB) and animajs:runtime (the library's code), all below scenes/wildlife/animajs/
+    so the module imports them by path. The optional AI-generated sculpts (extras/sculpts) are left out."""
+    repo = "maxliebscher/animaJS"
+    tag = gh(f"repos/{repo}/releases/latest")["tag_name"]
+    ref = head(repo, tag)
+    files = tree(repo, ref)
+    raw = lambda p: json.loads(urllib.request.urlopen(urllib.request.Request(
+        f"https://raw.githubusercontent.com/{repo}/{ref}/{p}", headers=UA), timeout=60).read().decode("utf-8"))
+    mit = {"license": "MIT", "license_url": f"https://github.com/{repo}/blob/{ref}/LICENSE"}
+    notice = ["LICENSE", "THIRD_PARTY.md", "assets/credits/InsectWorld.txt"]
+    items = [{"id": "animajs:runtime", "kind": "module", "name": "animaJS runtime", "tags": ["animajs", "runtime", "animals"],
+              "files": sorted(p for p in files if re.match(r"src/[^/]+\.js$", p)) + notice, **mit, "author": "maxliebscher",
+              "notes": "code of scenes/wildlife/scene.js (the module fetches it itself)"}]
+    core = raw("assets/insects.json")
+    packs = {"core": {"source": "Insect World", "near": {"file": core["file"]}, "entries": core["report"]},
+             **raw("assets/extended.json")["packs"], **raw("assets/animals.json")["packs"]}
+    for pack, p in packs.items():
+        own = p.get("source") == "animaJS"
+        for e in p["entries"]:
+            key = e["key"]
+            items.append({"id": "animajs:" + key, "kind": "module", "name": words(key), "category": pack,
+                          "tags": ["animal"] + key.split("-") + [pack.lower()], "files": ["assets/" + p["near"]["file"]] + notice, **mit,
+                          "author": "maxliebscher (animaJS)" if own else "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+                          "notes": 'add_scene_module {"src":"wildlife/scene.js","params":{"species":"%s"}}; span %.3g m' % (key, e["span"])})
+    return {"repo": repo, "ref": ref, "tag": tag, "license": "MIT (63 insect models: MIT, (c) xr843, notice kept)",
+            "dest": "scenes/wildlife/animajs"}, items
+
+
+def eteru():
+    """0.9.2 Eteru-ThreeJS-VFX (Apache-2.0): the effect renderer the studio exports modules from (dist/effect.mjs, a build
+    output: taken from the release zip, pinned by the release's SHA256SUMS) for scenes/vfx/scene.js."""
+    repo = "SunneV/Eteru-ThreeJS-VFX"
+    rel = gh(f"repos/{repo}/releases/latest")
+    tag = rel["tag_name"]
+    assets = {a["name"]: a["browser_download_url"] for a in rel["assets"]}
+    zname = next(n for n in assets if n.endswith("-offline.zip"))
+    sums = urllib.request.urlopen(urllib.request.Request(assets["SHA256SUMS.txt"], headers=UA), timeout=60).read().decode("utf-8")
+    sha = next(ln.split()[0] for ln in sums.splitlines() if ln.strip().endswith(zname))
+    items = [{"id": "eteru:runtime", "kind": "module", "name": "Eteru VFX runtime", "tags": ["eteru", "vfx", "effects", "runtime"],
+              "files": ["dist/effect.mjs", "dist/licenses.txt"], "license": "Apache-2.0",
+              "license_url": "https://www.apache.org/licenses/LICENSE-2.0", "author": "SunneV",
+              "notes": "effect renderer of scenes/vfx/scene.js (the module fetches it itself)"}]
+    ref = head(repo, tag)
+    apache = {"license": "Apache-2.0", "license_url": "https://www.apache.org/licenses/LICENSE-2.0", "author": "SunneV"}
+    # documents the renderer plays on its own: built from blocks (blk-*), no reference into the studio's preset catalogue
+    for p in [f + "/" + n for f in ("examples", "assets/showcase") for n in tree(repo, ref, f) if n.endswith(".json")]:
+        doc = json.loads(urllib.request.urlopen(urllib.request.Request(
+            f"https://raw.githubusercontent.com/{repo}/{ref}/{p}", headers=UA), timeout=60).read().decode("utf-8"))
+        if '"use"' in json.dumps(doc):
+            continue
+        stem = p.rsplit("/", 1)[-1].split(".", 1)[0]
+        items.append({"id": "eteru:" + stem, "kind": "module", "name": doc.get("name") or words(stem), "raw": True, "files": [p],
+                      "tags": ["vfx", "effect"] + stem.split("-") + list((doc.get("taxonomy") or {}).get("tags") or []), **apache,
+                      "notes": 'add_scene_module {"src":"vfx/scene.js","params":{"file":"eteru/%s"}}; %s s; %s'
+                               % (p, doc.get("duration", "?"), (doc.get("description") or "")[:160])})
+    items.append({"id": "eteru:blocks", "kind": "module", "name": "Eteru VFX blocks reference", "raw": True, **apache,
+                  "tags": ["vfx", "blocks", "reference", "eteru"], "files": ["docs/BLOCKS.md", "src/blocks/catalog.js"],
+                  "notes": "the blk-* kinds and their parameters, to write a params.doc for vfx/scene.js: "
+                           '{"format":"eteru-vfx/1","level":"effect","palette":[3 hex],"duration":s,"seed":n,"render":{"kind":"blk-...","params":{}}}'})
+    return {"repo": repo, "ref": ref, "tag": tag, "license": "Apache-2.0", "dest": "scenes/vfx/eteru",
+            "archive": {"url": assets[zname], "sha256": sha, "prefix": zname[:-len("-offline.zip")] + "/"}}, items
+
+
+EXTRA = {"animajs": animajs, "eteru": eteru}
+
+
 def main():
+    only = next((a.split("=", 1)[-1] if "=" in a else sys.argv[i + 2] for i, a in enumerate(sys.argv[1:]) if a.startswith("--only")), None)
+    if only:  # just these sources: the rest of the file (and its pinned commits) stays
+        with open(OUT, encoding="utf-8") as f:
+            d = json.load(f)
+        for src in only.split(","):
+            d["sources"][src], new = EXTRA[src]()
+            d["items"] = [i for i in d["items"] if not i["id"].startswith(src + ":")] + new
+        with open(OUT, "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=0)
+        print(OUT, len(d["items"]), "updated:", only)
+        return
     items = []
     # ---------------------------------------------------------------- three.js
     repo, ref = "mrdoob/three.js", head("mrdoob/three.js", "dev")
@@ -153,6 +233,9 @@ def main():
                       "license": "MIT", "license_url": "https://github.com/gokayfem/glsl-studies/blob/main/LICENSE", "author": "gokayfem",
                       "notes": ("function module (prepend the 00_ files)" if deps else "full-screen fragment shader (uResolution, uTime)")})
     sources["glsl-studies"] = {"repo": repo, "ref": ref, "license": "MIT"}
+    for src, fn in EXTRA.items():
+        sources[src], new = fn()
+        items += new
 
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump({"sources": sources, "items": items}, f, ensure_ascii=False, indent=0)

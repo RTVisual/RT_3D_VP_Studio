@@ -147,6 +147,7 @@ g2 引用的两个 Camera Solver 点云文件在磁盘上已经不存在，所�
 - `model_ids_check.py`（0.8.8，开无头 Chrome）：3 项。同一个文件放三次、另一个同名文件（都叫 model.glb）放一次：零件 id 互不相同；同一批 place_asset 重发、删一个再换文件放回 + 改材质后，每个物体都还有网格（用素材库的 rock_07 / rock_09，没有就下载一次）。
 - `env_custom_check.py`（0.8.8，开无头 Chrome）：4 项。three.js 导入：等距柱状 PNG 当背景 + 环境光（强度对应）、浮点环境贴图写成 .hdr（行序正确）、立方体贴图只报警告；编辑器：自定义环境切预设后还在，op 和下拉框都能切回，存为 `environment_custom` 并随场景载入。
 - `assets088_check.py`（0.8.8，不开浏览器）：6 项。GitHub 目录按 kind 搜得到、`restricted` 不被自动选中；`/rt_3d_vp/scenes/` 发插件自带模块、input 里的副本优先、路径出不去；sand3d `build_sand3d`（没装就跳过）出米制 GLB、坏程序返回 Python 报错；联网下载 .gltf 打包成 GLB 并记许可（`RTVP_OFFLINE=1` 跳过）。
+- `modules092_check.py`（0.9.2，不开浏览器、不联网）：10 项。目录里 animajs / eteru 两个来源下载到 `3d_assets/scenes/` 下、条目是 `kind:"module"` 且搜得到；从固定 sha256 的发布包取文件，sha256 不对就拒绝；bob 后端（用替身程序，Windows 跳过）：出 GLB 和检查报告、脚本报错原样返回、没装时给安装办法、存库后 `backend` 是 bob、同名的 kit 模型不传 `replace` 被拒、0.9.2 之前存的 GLB 模型仍算 sand3d。
 - `merge_quality_check.mjs`（0.8.7，Node 22+，不开浏览器）：项目画质垫在请求画质下（`render_quality.mergeQuality`）：auto 曝光保留项目数值 EV、post: false、quality: false、不改输入。
 - `nodeframe_clock_check.mjs`（0.9.1，Node 22+，不开浏览器）：WebGPU 离线出片不再重复上一帧：每个舞台帧（`THREE.__rtFrames`）都推进 three 的 `NodeFrame.frameId`，FRAME 类节点（渲染管线的场景 PassNode）每帧重新渲染；three 自己的 `update()` 照常计数。
 - `three_build_exports_check.mjs [vendor_modules/<构建>]`（0.9.1）：three.js 开发版的扩展（`examples/jsm`）引用的名字，在 `build/` 里都要存在。three.js 开发分支不是每个提交都重新打包，固定到没重新打包的提交时这里会报出来。

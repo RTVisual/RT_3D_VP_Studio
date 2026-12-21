@@ -256,6 +256,14 @@ def check_modeling():
         out.append(_c("model_sand3d", "建模", "build_model sand3d", "info",
                       "没装（可选）：布尔、圆角、放样、关节、草木苔藓用它；没装时用 kit 或 place_asset",
                       "装一次（约 900 MB）：" + sand3d_build.SETUP))
+    from . import bob_build  # 0.9.2
+    exe = bob_build.default_binary()
+    if bob_build.available():
+        out.append(_c("model_bob", "建模", "build_model bob", "ok", exe))
+    else:
+        out.append(_c("model_bob", "建模", "build_model bob", "info",
+                      "没装（可选）：精确布尔、倒角、齿轮、螺纹，毫秒级出模并返回每个零件的检查结果；没装时用 kit 或 sand3d",
+                      "自己装（1 MB，Linux x86-64；Windows 走 WSL）：" + bob_build.INSTALL))
     return out
 
 

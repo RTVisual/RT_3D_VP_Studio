@@ -232,7 +232,7 @@
       "params": {
         "name": {"type": "string", "required": true},
         "code": {"type": "string", "required": true},
-        "backend": {"type": "string", "enum": ["kit", "sand3d"], "desc": "kit (default: JavaScript parts kit in a worker) | sand3d (Python program, server side)"},
+        "backend": {"type": "string", "enum": ["kit", "sand3d", "bob"], "desc": "kit (default: JavaScript parts kit in a worker) | sand3d (Python program, server side) | 0.9.2 bob (Bob script, server side: metres, Z up, one material per part; the result carries `checks`: watertight / pieces / volume / bbox per part and warnings)"},
         "category": {"type": "string"},
         "tags": {"type": "array"},
         "seed": {"type": "integer"},
@@ -417,7 +417,7 @@
       "params": {
         "id": {"type": "string"},
         "name": {"type": "string"},
-        "src": {"type": "string", "desc": "path below input/3d_assets/scenes/, e.g. golden_valley/scene.js; 0.8.8 built-in modules (plugin scenes/, a copy under input wins): ocean/scene.js (three.js Water + Sky: params size, water_color, distortion, wave_scale, speed, sun_elevation, sun_azimuth, sky, turbidity ...), lensflare/scene.js (a point light with a lens flare: color, intensity, glow_size, ghosts), clouds/scene.js (ray-marched cloud volume, WebGL: size [x,y,z] m, color, threshold, opacity, range, steps, noise_scale, drift)"},
+        "src": {"type": "string", "desc": "path below input/3d_assets/scenes/, e.g. golden_valley/scene.js; 0.8.8 built-in modules (plugin scenes/, a copy under input wins): ocean/scene.js (three.js Water + Sky: params size, water_color, distortion, wave_scale, speed, sun_elevation, sun_azimuth, sky, turbidity ...), lensflare/scene.js (a point light with a lens flare: color, intensity, glow_size, ghosts), clouds/scene.js (ray-marched cloud volume, WebGL: size [x,y,z] m, color, threshold, opacity, range, steps, noise_scale, drift); 0.9.2, code and assets fetched on first use (rt_library kind module): wildlife/scene.js (animaJS animals, real size, moved by code: species (animajs:<species>), activity, count, spread, scale, time_scale, path [[x,z],...], path_speed, perch_height), vfx/scene.js (Eteru VFX effects, WebGL: file (eteru/... documents of the library, ids eteru:<name>) | doc (eteru-vfx/1 built from blk-* blocks) | effect (a Three.js module exported from the Eteru studio), start, speed, loop, duration, hide_after, wind)"},
         "params": {"type": "object", "desc": "module parameters (merged over the module's defaults and earlier values)"},
         "seed": {"type": "integer"},
         "overrides": {"type": "object", "desc": "{\"<child>/<grandchild>\": {position, rotation (deg), scale, visible, \"material.color\": \"#hex\", \"material.roughness\": 0.4, ...}} by object path below the module root (a node's name when no sibling shares it, else \"<name or type>#<n>\", e.g. world/Group#3/Mesh#0 — describe_scene_module lists the ids); applied after every update, so they win over the code; merged per path, null removes a path"},

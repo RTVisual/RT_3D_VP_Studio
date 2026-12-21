@@ -47,7 +47,7 @@ UA = "Mozilla/5.0 (compatible; rtvp-asset-library/0.8.6)"
 CATALOG_TTL = 7 * 24 * 3600
 _LOCK = threading.RLock()
 
-KINDS = ("model", "material", "hdri", "lut", "program", "shader", "example")
+KINDS = ("model", "material", "hdri", "lut", "program", "shader", "example", "module")  # 0.9.2 module: for add_scene_module
 
 # Kenney 3D packs: keywords the pack is found by (model file names inside a downloaded pack are indexed too)
 KENNEY_PACKS = {
@@ -164,6 +164,7 @@ LICENSE_FIELDS = ["id", "file", "title", "author", "source", "source_url", "lice
 
 def _log_license(root, row):
     path = os.path.join(root, "LICENSES.csv")
+    os.makedirs(root, exist_ok=True)  # 0.9.2 a module's files go below 3d_assets/scenes/: the library may not exist yet
     with _LOCK:
         exists = os.path.isfile(path)
         rows = []
@@ -735,6 +736,29 @@ def _fetch_quaternius(input_dir, slug, model_name):
     return it
 
 
+def _from_archive(h, arc, wanted):
+    """0.9.2 files of a release zip pinned by sha256 (build output that is not in the repository): {member: dest}.
+    arc = {url, sha256, prefix}. Only the wanted members are kept."""
+    import hashlib
+    tmp = tempfile.mkdtemp(prefix="rtvp_lib_")
+    try:
+        zp = h.download(arc["url"], os.path.join(tmp, "a.zip"), max_bytes=200 * 1024 * 1024)
+        sha = hashlib.sha256()
+        with open(zp, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                sha.update(chunk)
+        if sha.hexdigest() != arc["sha256"]:
+            raise ValueError(f"{arc['url']}: sha256 {sha.hexdigest()} is not the pinned {arc['sha256']}")
+        with zipfile.ZipFile(zp) as z:
+            for rel, dest in wanted.items():
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with z.open(arc.get("prefix", "") + rel) as s, open(dest + ".part", "wb") as f:
+                    shutil.copyfileobj(s, f)
+                os.replace(dest + ".part", dest)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def _fetch_github(input_dir, asset_id):
     """0.8.8 three.js / sand3d / glsl-studies item -> files under library/<source>/<repository path> (pinned commit).
     A .gltf with external files is packed into one .glb next to it (the editor loads one file per model)."""
@@ -745,24 +769,31 @@ def _fetch_github(input_dir, asset_id):
     src = asset_id.split(":", 1)[0]
     meta = gc["sources"][src]
     root = library_root(input_dir)
-    base = os.path.join(root, src)
+    # 0.9.2 `dest`: code a scene module imports lives below 3d_assets/scenes/ (served by path, so relative imports work)
+    base = os.path.join(input_dir, "3d_assets", meta["dest"]) if meta.get("dest") else os.path.join(root, src)
     h = _Http()
-    paths = []
+    paths, missing = [], {}
     for rel in g["files"]:
-        dest = os.path.realpath(os.path.join(base, rel))
-        if os.path.commonpath([os.path.realpath(base), dest]) != os.path.realpath(base):
+        dest = os.path.normpath(os.path.join(base, rel))  # not realpath: input/ may be a link, `file` stays below it
+        if os.path.commonpath([os.path.realpath(base), os.path.realpath(dest)]) != os.path.realpath(base):
             raise ValueError(f"bad catalogue path {rel}")
         if not os.path.isfile(dest):
+            missing[rel] = dest
+        paths.append(dest)
+    if missing and meta.get("archive") and not g.get("raw"):  # raw: a file of the repository itself
+        _from_archive(h, meta["archive"], missing)
+    elif missing:
+        for rel, dest in missing.items():
             url = f"https://raw.githubusercontent.com/{meta['repo']}/{meta['ref']}/" + urllib.parse.quote(rel)
             h.download(url, dest, max_bytes=200 * 1024 * 1024)
-        paths.append(dest)
     main = paths[0]
     if main.endswith(".gltf"):
         glb = main[:-5] + ".glb"
         with open(glb, "wb") as f:
             f.write(pack_glb(main))
         main = glb
-    repo_url = f"https://github.com/{meta['repo']}/blob/{meta['ref']}/{g['files'][0]}"
+    repo_url = (meta["archive"]["url"] if meta.get("archive") and not g.get("raw")
+                else f"https://github.com/{meta['repo']}/blob/{meta['ref']}/{g['files'][0]}")
     it = _item(input_dir, id=asset_id, kind=g["kind"], source=src, name=g["name"], file=_rel(input_dir, main),
                files=[_rel(input_dir, p) for p in paths[1:]] or None, tags=g.get("tags"), category=g.get("category"),
                license=g.get("license", ""), author=g.get("author", ""), url=repo_url,
@@ -805,7 +836,7 @@ def fetch(input_dir, asset_id, query=None, res="1k"):
     if src == "quaternius":
         slug, _, model = rest.partition("/")
         return _fetch_quaternius(input_dir, slug, model or query or "")
-    if src in ("threejs", "sand3d", "glsl-studies"):
+    if src in _github_catalog()["sources"]:
         return _fetch_github(input_dir, asset_id)
     raise ValueError(f"unknown asset id {asset_id}")
 
@@ -851,7 +882,20 @@ def _slug(s):
     return s[:60] or "model"
 
 
-CODEMODEL_FILES = ("model.json", "model.glb", "source.js", "source.py", "meta.json", "preview.png")
+CODEMODEL_FILES = ("model.json", "model.glb", "source.js", "source.py", "source.pipe", "meta.json", "preview.png")
+GLB_BACKENDS = {"sand3d": ("source.py", "sand3d (Apache-2.0)"), "bob": ("source.pipe", "Bob (MIT)")}  # 0.9.2 bob
+
+
+def _codemodel_backend(d):
+    """the backend of the model in a codemodels/ folder, or None. 0.9.2: meta.json says which GLB backend built it"""
+    if os.path.isfile(os.path.join(d, "model.glb")):
+        try:
+            with open(os.path.join(d, "meta.json"), encoding="utf-8") as f:
+                b = json.load(f).get("backend")
+        except (OSError, ValueError):
+            b = None
+        return b if b in GLB_BACKENDS else "sand3d"
+    return "kit" if os.path.isfile(os.path.join(d, "model.json")) else None
 
 
 def codemodel_slot(input_dir, name, backend, replace=False):
@@ -861,19 +905,21 @@ def codemodel_slot(input_dir, name, backend, replace=False):
     placed from it keep their file). A model of the other backend is replaced only with `replace`: its file goes away,
     so objects placed from it lose their model."""
     d = os.path.join(library_root(input_dir), "codemodels", _slug(name))
-    old = "sand3d" if os.path.isfile(os.path.join(d, "model.glb")) else "kit" if os.path.isfile(os.path.join(d, "model.json")) else None
+    old = _codemodel_backend(d)
     if old and old != backend and not replace:
         raise ValueError(f'the library already has a {old} model named "{name}" (codemodels/{_slug(name)}): pass replace:true to '
                          f'replace it with this {backend} model (objects placed from it lose their model), or use another name')
     return d, old
 
 
-def save_codemodel(input_dir, name, model_json=None, source="", meta=None, preview_png=None, glb_file=None, replace=False):
+def save_codemodel(input_dir, name, model_json=None, source="", meta=None, preview_png=None, glb_file=None, replace=False,
+                   backend=None):
     """build_model result -> library/codemodels/<slug>/: model.json (kit: THREE.ObjectLoader JSON) or model.glb (sand3d:
-    `glb_file`, the build under input/3d_assets/generated/, moved here), source.js / source.py, meta.json, preview.png.
+    / bob, `backend`: `glb_file`, the build under input/3d_assets/generated/, moved here), source.js / source.py /
+    source.pipe, meta.json, preview.png.
     0.9.1: the files it replaces move to .prev/ (one generation back). -> (library item, backend replaced or None)"""
     import base64
-    backend = "sand3d" if glb_file else "kit"
+    backend = (backend if backend in GLB_BACKENDS else "sand3d") if glb_file else "kit"
     src = None
     if glb_file:  # a path from the page: only a GLB build_model wrote to generated/
         gen = os.path.realpath(os.path.join(input_dir, "3d_assets", "generated"))
@@ -898,7 +944,7 @@ def save_codemodel(input_dir, name, model_json=None, source="", meta=None, previ
     else:
         with open(model, "w", encoding="utf-8") as f:
             json.dump(model_json, f, separators=(",", ":"))
-    with open(os.path.join(d, "source.py" if glb_file else "source.js"), "w", encoding="utf-8") as f:
+    with open(os.path.join(d, GLB_BACKENDS[backend][0] if glb_file else "source.js"), "w", encoding="utf-8") as f:
         f.write(source or "")
     meta = {**(meta or {}), "backend": backend}
     with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
@@ -908,14 +954,14 @@ def save_codemodel(input_dir, name, model_json=None, source="", meta=None, previ
         prev_png = os.path.join(d, "preview.png")
         with open(prev_png, "wb") as f:
             f.write(base64.b64decode(preview_png.split(",", 1)[1]))
-    by = "RT 3D VP build_model" + (" (sand3d)" if glb_file else "")
+    by = "RT 3D VP build_model" + (f" ({backend})" if glb_file else "")
     it = _item(input_dir, id=f"code:{_slug(name)}", kind="model", source="code", name=name, file=_rel(input_dir, model),
                tags=list(meta.get("tags") or []) + _tokens(name), category=meta.get("category", ""), license="own work",
                author=by, dims_m=meta.get("dims_m"), preview=_rel(input_dir, prev_png) if prev_png else None,
                extra={"backend": backend})
     _log_license(root, {"id": it["id"], "file": it["file"], "title": name, "author": f"built in RT 3D VP Studio ({by})",
                         "source": "own work", "license": "own work", "date": time.strftime("%Y-%m-%d"),
-                        **({"notes": "made with sand3d (Apache-2.0)"} if glb_file else {})})
+                        **({"notes": "made with " + GLB_BACKENDS[backend][1]} if glb_file else {})})
     _put_item(root, it)
     return it, old
 
@@ -1018,33 +1064,37 @@ def routes(host):
         return web.json_response({"status": "ok", "root": library_root(host.input_dir()), "count": len(items), "items": items})
 
     async def api_save_model(request):
-        """build_model result -> library: {name, model (kit JSON) | glb_file (sand3d build), source, meta, preview, replace}
+        """build_model result -> library: {name, model (kit JSON) | glb_file (+ backend: sand3d / bob build), source, meta, preview, replace}
         -> {item, replaced: the backend of the model it replaced (its files are in .prev/) or null}"""
         d = await _body(request)
         try:
             it, old = await run(save_codemodel, host.input_dir(), d.get("name") or "model", d.get("model"), source=d.get("source") or "",
                                 meta=d.get("meta") or {}, preview_png=d.get("preview"), glb_file=d.get("glb_file"),
-                                replace=d.get("replace") is True)
+                                replace=d.get("replace") is True, backend=d.get("backend"))
             return web.json_response({"status": "ok", "item": it, "replaced": old})
         except Exception as e:
             return _err(e)
 
-    async def api_build_sand3d(request):
-        """0.8.8 build_model backend "sand3d": {name, code (Python), save, replace} -> {file: the GLB in generated/}.
+    def api_build(backend):
+        """build_model's server-side backends, "sand3d" (0.8.8, Python) and "bob" (0.9.2, Bob script):
+        {name, code, save, replace} -> {file: the GLB in generated/, report (bob: its checks per part)}.
         0.9.1: the page previews it, then save_model moves it into the library; with save the name is checked first,
         so a clash does not wait for the program."""
-        from . import sand3d_build
-        d = await _body(request)
-        try:
-            if not str(d.get("code") or "").strip():
-                raise ValueError("code (sand3d Python program) required")
-            name = d.get("name") or "model"
-            if d.get("save") is not False:
-                codemodel_slot(host.input_dir(), name, "sand3d", d.get("replace") is True)
-            res = await run(sand3d_build.build, host.input_dir(), name, str(d["code"]))
-            return web.json_response({"status": "ok", **res})
-        except Exception as e:
-            return _err(e)
+        async def handler(request):
+            import importlib
+            mod = importlib.import_module(f".{backend}_build", __package__)
+            d = await _body(request)
+            try:
+                if not str(d.get("code") or "").strip():
+                    raise ValueError(f"code ({backend} program) required")
+                name = d.get("name") or "model"
+                if d.get("save") is not False:
+                    codemodel_slot(host.input_dir(), name, backend, d.get("replace") is True)
+                res = await run(mod.build, host.input_dir(), name, str(d["code"]))
+                return web.json_response({"status": "ok", **res})
+            except Exception as e:
+                return _err(e)
+        return handler
 
     async def api_save_generated(request):
         d = await _body(request)
@@ -1063,5 +1113,6 @@ def routes(host):
         ("GET", "/rt_3d_vp/library/list", api_list),
         ("POST", "/rt_3d_vp/library/save_model", api_save_model),
         ("POST", "/rt_3d_vp/library/save_generated", api_save_generated),
-        ("POST", "/rt_3d_vp/library/build_sand3d", api_build_sand3d),
+        ("POST", "/rt_3d_vp/library/build_sand3d", api_build("sand3d")),
+        ("POST", "/rt_3d_vp/library/build_bob", api_build("bob")),
     ]

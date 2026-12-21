@@ -277,6 +277,7 @@ Shots out 渲染时，舞台会把**实际渲染用的**逐帧相机矩阵和场
   - `sand3d:`：sand3d 示例模型（`kind:"model"`，真实米制，Apache-2.0）和程序 / 指南 / API（`kind:"program"`，给 `build_model` 的 sand3d 后端照着改）。
   - `glsl-studies:`：547 个 GLSL 研究（`kind:"shader"`，MIT），是全屏光线步进的独立画面，**不能直接贴到物体上**，只作参考或烘焙贴图用。
   - 许可逐项写在结果的 `license` 里，下载后记进 `LICENSES.csv`。带 `restricted` 的（非商用、Mixamo 条款、仓库没写许可）排在最后，`place_asset` 按 query 时永远不会自动选它；只有用户知道许可后，才用 `asset:"<id>"` 指定。
+  - 0.9.2 `animajs:` / `eteru:`（`kind:"module"`）：给 `add_scene_module` 用的动物和特效，见 14.3.1。不用自己 `fetch`，模块第一次用到时自己下载（下载到 `3d_assets/scenes/wildlife/animajs/`、`scenes/vfx/eteru/`）；搜索是为了查物种名和效果名，如 `{"action":"search","kind":"module","query":"owl"}`。
   - 已预先拉进库的：three.js 许可明确的 12 个模型、sand3d 的 30 多个示例模型和程序、three.js 示例用到的 17 张 Poly Haven HDRI（2k，`set_environment` 的 `hdri` 按名字可找到，如 `venice sunset`、`royal esplanade`、`studio small`）。
 
 ### 14.2 代码建模（op `build_model`）
@@ -307,11 +308,19 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
    "code":"def build():\n    top = s3d.extrude('top', s3d.rect(0.9, 0.6, r=0.04), 0.03)\n    s3d.fillet(top, 0.004, edges='top')\n    legs = s3d.at(s3d.cylinder('leg', 0.04, 0.72), on=s3d.grid(2, 2, 0.78, 0.48))\n    s3d.material([top, legs], 'walnut')\n    return s3d.assembly('side_table', s3d.at(top, z=0.72), legs)\n"}
   ```
   写之前先 `rt_library` 搜 `kind:"program"` 拉 `sand3d:api`（全部动词签名）和相近的示例程序照着改。程序报错时返回 Python 的报错原文。
+- **bob 后端（0.9.2，`"backend":"bob"`）**：`code` 写 Bob 的脚本（https://github.com/Bndrwe/bob，MIT；一个 1 MB 的程序，毫秒级出模），在服务端跑，最多 120 秒。找 `bob` 的顺序：环境变量 `RTVP_BOB`、PATH、`~/.local/bin/bob`；没装时报错里写安装办法，`rt_doctor` 的“建模”一组也会显示。**RTVP 不装 bob，告诉用户自己装。**
+  适合要精确的硬表面：布尔、倒角、抽壳、旋转体、扫掠、齿轮、螺纹。脚本规则（Bob 自己的）：米、Z 朝上、角度用度；形状以原点为中心，用 `z0=` 落地；`名字 = 形状 | 操作 | 操作` 一行一个零件；一个零件一种材质，不同颜色拆成不同零件。
+  ```json
+  {"action":"build_model","backend":"bob","name":"Vase","pos":[1,null,0],
+   "code":"vase = revolve(spline([(0,0), (0.05,0), (0.09,0.06), (0.06,0.18), (0.035,0.24), (0.045,0.28)], 8), segs=64)\n  | shell(0.003) | smooth() | mat(\"ceramic\", color=(0.485,0.626,0.798))"}
+  ```
+  返回里多一个 `checks`（Bob 的检查原样）：`parts` 是按零件名的对象，每个零件有 `faces`、`watertight`、`volume`、`bbox_min` / `bbox_max`（Bob 自己的 Z 朝上坐标）、`material`，不是一整块时有 `components`，有通孔时有 `genus`；有问题时多一个 `warnings` 列表（如 `"line 3: cut misses the part"`：没切到的 cut、没连上的 add、差一点碰上的零件、不存在的材质名）。**先把 `checks` 改到没有警告，再看四视图**。脚本报错时返回 Bob 的报错原文（行、列、原因）。
+  完整语法在用户机器上 `bob spec`（装好后）。坐标轴和 sand3d 一样：脚本里 Z 朝上、正面朝 -Y，进舞台后 Y 朝上、正面朝 +Z，Bob 的 (x, y, z) 到舞台是 (x, z, -y)（用 bob 1.0.1 验证过）。bob 的材质按 glTF 原样进舞台，不走下面那套统一材质名；金属材质（`steel` 等）在四视图预览里是黑的，因为预览没有环境反射，不是模型坏了。
 - **两个后端的统一规则（0.9.1）**：
   - 单位：都是**米**。sand3d 自己的示例是毫米写的，照抄时在程序第一行加 `s3d.units("mm")`；没写 `units` 而结果大于 100 米时，返回里有 `warning` 提醒。
   - 坐标轴：进舞台后都是 Y 朝上、正面朝 +Z。kit 代码里就是这样；sand3d 程序里是它自己的 Z 朝上、正面朝 -Y（它所有动词都沿 Z 建），导出时自动换成舞台的方向：sand3d 的 (x, y, z) 到舞台是 (x, z, -y)。
   - 材质：一套名字。舞台预设（`car_paint`、`clear_glass`、`wood`、`brushed_metal`、`emissive`、`reflective_floor` ...）在 sand3d 程序里也能用；sand3d 的名字（`oak`、`walnut`、`steel`、`brass`、`copper`、`glossy_plastic`、`marble`、`bark`、`leaf`、`moss`、`grass`、`soil`、`snow` ...）在 `kit.mat` 和 `set_material` 里也能用。同一个名字在两个后端看起来一样（舞台按自己的预设显示；两边都有的名字以舞台预设为准，比如 `glass` 是半透明，要全透明用 `clear_glass`）。程序里自己给的颜色、粗糙度等保留。
-  - 选哪个：简单道具、车辆简模、要快 → kit；布尔、圆角、放样、螺纹、关节、草木苔藓 → sand3d；两样都要 → 先用 sand3d 做零件存进库，再在 kit 里 `kit.part('code:<名字>')` 拼起来。kit 失败不会自动改用 sand3d，反过来也一样。
+  - 选哪个：简单道具、车辆简模、要快 → kit；布尔、圆角、放样、螺纹、关节、草木苔藓 → sand3d；装了 bob 且要封闭实体 / 每个零件的检查结果 → bob；两样都要 → 先用 sand3d 做零件存进库，再在 kit 里 `kit.part('code:<名字>')` 拼起来。kit 失败不会自动改用 sand3d，反过来也一样。
   - 同名：同一后端重做是替换；库里同名模型是另一个后端做的，默认跳过并说明原因，要换掉传 `replace:true`（从旧模型摆出来的物体会丢模型）。
   - 两个后端结果一样：都返回四视图预览、`stats`（面数、尺寸），库里都有预览图、尺寸和 `backend`，摆放规则相同。
 
@@ -326,10 +335,21 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 - 生成的都存为 `input/3d_assets/generated/*.json`，跟着项目保存，所有通道正常（mask 按 label）。
 
 ### 14.3.1 内置场景模块（0.8.8）
-插件自带三个场景模块（插件的 `scenes/` 目录；`input/3d_assets/scenes/` 下有同路径文件时用那份，可以复制过去改），用 `add_scene_module` 的 `src` 指定，记录的位置 / 关键帧移动整个模块：
+插件自带五个场景模块（0.9.2 加了动物和特效）（插件的 `scenes/` 目录；`input/3d_assets/scenes/` 下有同路径文件时用那份，可以复制过去改），用 `add_scene_module` 的 `src` 指定，记录的位置 / 关键帧移动整个模块：
 - `ocean/scene.js`：three.js 的 Water + Sky（WebGL 用 Water.js / Sky.js，WebGPU 用 WaterMesh / SkyMesh），波纹法线贴图由代码生成。参数 `size`（米，默认 2000）、`water_color`、`distortion`、`wave_scale`（越大波纹越细；相机贴近水面时用 8–15）、`speed`、`sun_elevation`、`sun_azimuth`、`sun_intensity`、`sky`、`turbidity`、`rayleigh`、`mie`、`mie_g`、`tonemap`（`auto`：legacy 光照档的页面由模块自己压缩天空和高光，`on` / `off`）、`exposure`（0.5）。
 - `lensflare/scene.js`：一盏点光加镜头光晕（光晕贴图由代码画，不用 three.js 自带的非商用贴图）。参数 `color`、`intensity`、`distance`、`glow_size`（1080 行画面上的像素）、`ghosts`。把模块放到光源位置（如太阳方向 1500 m 处，`intensity:0` 只要光晕）；有物体挡住光源时光晕和鬼影会消失。
 - `clouds/scene.js`：光线步进的体积云（只支持 WebGL）。参数 `size`（[x,y,z] 米）、`color`、`threshold`、`opacity`、`range`、`steps`、`noise_scale`、`drift`（随时间漂移，噪声不平铺，长时间漂移会出现接缝）、`resolution`。
+- `wildlife/scene.js`（0.9.2）：animaJS 的动物（MIT，263 个物种：哺乳动物、鸟、爬行类、鱼、昆虫 ...），动作由代码按舞台时间算，任意帧可渲染。WebGL / WebGPU 都行。参数：
+  - `species`（默认 `red-fox`；用 `rt_library` 搜 `kind:"module"` 查名字，id `animajs:<物种>` 冒号后面那段）、`activity`（不给就用物种默认的；可用的值按类别不同：猫狗狐狸等食肉类 `walk` / `stalk` / `trot` / `run` / `sit` / `groom` / `sleep` / `idle`，马和牛 `walk` / `trot` / `gallop` / `graze` / `alert` / `idle` / `rest`，鸟 `flight` 或它栖息方式对应的那一个；鸟给了不支持的值会报错，见模块的 `update_error`）、`count`（几只）、`spread`（散开的半径，米）、`scale`（真实尺寸的倍数：瓢虫只有 8 毫米，昆虫常用 10–20）、`time_scale`。
+  - `path`：`[[x,z],...]`（模块本地坐标，米）让动物沿路线走，`path_speed`（米/秒）、`path_closed`；不给就在原地附近活动。`perch_height`：鸟落脚点的高度。
+  - 模块的 `pos` / `rot` / 关键帧移动动物活动的那块地面（本地 y=0 是地面）。地面是平的：不会贴合地形起伏，也不避开场景里的物体。
+  - 第一次用某个物种时下载运行库和它所在的模型包（几 MB，要联网），之后离线可用。63 个昆虫模型改自 xr843 的 Insect World（MIT）。
+- `vfx/scene.js`（0.9.2）：Eteru ThreeJS VFX 的效果（Apache-2.0；法阵、火焰、能量束这类着色器特效）。只支持 WebGL。三种输入给一种：
+  - `file`：素材库里现成的效果文档（8 个）：`eteru/examples/furnace-breath.effect.json`（喷火）、`eteru/examples/astral-bloom.composition.json`、`eteru/examples/aurora-weave.composition.json`、`eteru/assets/showcase/` 下的 `golden-loom.vfx.json`、`chronoshatter-astrolabe.vfx.json`、`ferrofluid-crucible.vfx.json`、`heart-of-the-eclipse.vfx.json`、`mycelial-nocturne-bloom.vfx.json`。`rt_library` 搜 `kind:"module"`、`eteru`，每条的 `notes` 里就是可以直接用的写法和时长。
+  - `doc`：自己写的 eteru-vfx/1 文档（对象），只能用 `blk-*` 积木；先 `rt_library` `fetch` `eteru:blocks` 读积木说明。带 `"use":"fx:…"` 的文档引用 Eteru 工作室的预设目录，这里播不了。
+  - `effect`：用户在 Eteru 工作室（https://sunnev.github.io/Eteru-ThreeJS-VFX/）导出的 Three.js 模块，放到 `input/3d_assets/scenes/vfx/` 下，写相对路径。预设目录里的 500 多个效果走这条路。
+  - 时间：`start`（秒，效果从这时开始）、`speed`、`loop`（默认 true）、`duration`（覆盖效果自己的时长）、`hide_after`（不循环时播完隐藏）、`wind`（[x,y,z]）。效果自带尺寸（常见 5–15 米），用模块的 `scale` 缩放。
+  - 只进 shader 通道；路径追踪不渲染。渲染器（3.9 MB）第一次用时下载。
 - 注意：相机默认远裁剪面 `far` 是 100 米，海面、远处的云和光晕要给相机设大一些（如 `far: 3000`）。天空盒是模块的一个部件，在 mask / color 通道里会盖满画面；要用这些数据通道时设 `sky:false`，天空改用 `set_environment`。
 - 例：`{"action":"add_scene_module","id":"sea","src":"ocean/scene.js","params":{"sun_elevation":6}}`、`{"action":"add_scene_module","id":"flare","src":"lensflare/scene.js","pos":[-60,14,-160]}`。
 
@@ -450,7 +470,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 | `pane_views` | array |  | orbit|camera|top|bottom|left|right|front|back (director = camera). camera:<camera id or name> gives that pane its own camera; each camera pane keeps its camera until changed. Result pane_views shows what each pane shows. |
 | `pane_pass_modes` | array |  | shaded|color|graybox|depth|normal|checker|wireframe|mask per pane |
 | `display_mode` | string |  | applies to every pane unless pane_pass_modes is given |
-| `fx` | object |  | 0.8.5 成片预览 in camera panes: {enabled, follow (0.8.7, default true: show the final render quality — colour, exposure, post chain, LUT, AO; result fx_status), ao (bool), lut (key|file:<path>|none; 0.9.2: a layer of its own on the camera panes — shown with enabled false too, and over the render's LUT with follow; setting it does not change enabled)}; viewport only, renders unaffected; WebGL and WebGPU pages (WebGPU: the render look itself, webgpu_look.js) |
+| `fx` | object |  | 0.8.5 成片预览 in camera panes: {enabled, follow (0.8.7, default true: show the final render quality — colour, exposure, post chain, LUT, AO; result fx_status), ao (bool), lut (key|file:<path>|none; manual, used when follow is false)}; viewport only, renders unaffected; WebGL and WebGPU pages (WebGPU: the render look itself, webgpu_look.js) |
 
 ### `add_object`（别名：update_object, upsert_object）
 | 参数 | 类型 | 默认 | 说明 |
@@ -701,7 +721,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 |---|---|---|---|
 | `name` | string（必填） |  |  |
 | `code` | string（必填） |  |  |
-| `backend` | string ∈ kit / sand3d |  | kit (default: JavaScript parts kit in a worker) | sand3d (Python program, server side) |
+| `backend` | string ∈ kit / sand3d / bob |  | kit (default: JavaScript parts kit in a worker) | sand3d (Python program, server side) | 0.9.2 bob (Bob script, server side: metres, Z up, one material per part; the result carries `checks`: watertight / pieces / volume / bbox per part and warnings) |
 | `category` | string |  |  |
 | `tags` | array |  |  |
 | `seed` | integer |  |  |
@@ -876,7 +896,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 |---|---|---|---|
 | `id` | string |  |  |
 | `name` | string |  |  |
-| `src` | string |  | path below input/3d_assets/scenes/, e.g. golden_valley/scene.js; 0.8.8 built-in modules (plugin scenes/, a copy under input wins): ocean/scene.js (three.js Water + Sky: params size, water_color, distortion, wave_scale, speed, sun_elevation, sun_azimuth, sky, turbidity ...), lensflare/scene.js (a point light with a lens flare: color, intensity, glow_size, ghosts), clouds/scene.js (ray-marched cloud volume, WebGL: size [x,y,z] m, color, threshold, opacity, range, steps, noise_scale, drift) |
+| `src` | string |  | path below input/3d_assets/scenes/, e.g. golden_valley/scene.js; 0.8.8 built-in modules (plugin scenes/, a copy under input wins): ocean/scene.js (three.js Water + Sky: params size, water_color, distortion, wave_scale, speed, sun_elevation, sun_azimuth, sky, turbidity ...), lensflare/scene.js (a point light with a lens flare: color, intensity, glow_size, ghosts), clouds/scene.js (ray-marched cloud volume, WebGL: size [x,y,z] m, color, threshold, opacity, range, steps, noise_scale, drift); 0.9.2, code and assets fetched on first use (rt_library kind module): wildlife/scene.js (animaJS animals, real size, moved by code: species (animajs:<species>), activity, count, spread, scale, time_scale, path [[x,z],...], path_speed, perch_height), vfx/scene.js (Eteru VFX effects, WebGL: file (eteru/... documents of the library, ids eteru:<name>) | doc (eteru-vfx/1 built from blk-* blocks) | effect (a Three.js module exported from the Eteru studio), start, speed, loop, duration, hide_after, wind) |
 | `params` | object |  | module parameters (merged over the module's defaults and earlier values) |
 | `seed` | integer |  |  |
 | `overrides` | object |  | {"<child>/<grandchild>": {position, rotation (deg), scale, visible, "material.color": "#hex", "material.roughness": 0.4, ...}} by object path below the module root (a node's name when no sibling shares it, else "<name or type>#<n>", e.g. world/Group#3/Mesh#0 — describe_scene_module lists the ids); applied after every update, so they win over the code; merged per path, null removes a path |

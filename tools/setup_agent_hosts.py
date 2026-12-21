@@ -169,6 +169,9 @@ CODEX_AGENTS = f"""{BEGIN}
 4. 造场景（0.8.6）：常见物体 `place_asset`（`rt_library` 搜 CC0 素材库），没有就 `build_model` 写零件库代码并看四视图预览；
    地形 / 散布 / 房间 / 街道用 `generate_terrain` / `scatter` / `generate_room` / `generate_street`；看图建场景用
    `set_reference_image` → `calibrate_camera` → `place_from_image` → `compare_reference` 或 `build_scene`（技能第 14、15 条）。
+5. 动物、特效、bob（0.9.2）：动物 `add_scene_module` 的 `src:"wildlife/scene.js"`（`params.species`），特效 `src:"vfx/scene.js"`
+   （`params.file`，只支持 WebGL），物种和效果用 `rt_library` 搜 `kind:"module"`；`build_model` 加 `"backend":"bob"` 写 Bob 脚本，
+   先把返回的 `checks` 改到没有警告。bob 要用户自己装，不要替用户装（技能第 17 条）。
 {END}
 """
 
@@ -280,6 +283,9 @@ description: RT 3D VP Studio（rtvp）：3D 舞台、相机运镜、Shot Edit、
 - 造场景（0.8.6）：常见物体用 `place_asset`（`rt_library` 搜 CC0 素材库，用到才下载），库里没有就 `build_model` 写零件库代码、
   看返回的四视图预览再改；地形 / 散布 / 房间 / 街道用 `generate_terrain` / `scatter` / `generate_room` / `generate_street`；
   用户给图时按 `set_reference_image` → `calibrate_camera` → `place_from_image` → `compare_reference` 建场景（或 `build_scene`）。
+- 动物、特效、bob（0.9.2）：动物用 `add_scene_module` 的 `src:"wildlife/scene.js"`（`params.species`），特效用 `src:"vfx/scene.js"`
+  （`params.file`，只支持 WebGL），物种和效果用 `rt_library` 搜 `kind:"module"`；`build_model` 加 `"backend":"bob"` 写 Bob 脚本，
+  先把返回的 `checks` 改到没有警告。bob 要用户自己装，不要替用户装（技能第 17 条）。
 """
 
 

@@ -365,20 +365,22 @@ const WorldGen = {
   },
 
   /**
-   * build_model, both backends (0.9.1: one path). kit: JavaScript in a worker -> Object3D JSON; sand3d (0.8.8): a Python
-   * program run on the server -> GLB in generated/. Then the same steps: four-view preview, the library (save_model:
-   * name check, .prev/ backup, preview, size), placing.
+   * build_model, all backends (0.9.1: one path). kit: JavaScript in a worker -> Object3D JSON; sand3d (0.8.8): a Python
+   * program, bob (0.9.2): a Bob script, both run on the server -> GLB in generated/ (bob also returns its checks per
+   * part). Then the same steps: four-view preview, the library (save_model: name check, .prev/ backup, preview, size), placing.
    */
   async wgBuildModel(op) {
     const name = String(op.name || 'Model');
-    if (!op.code) throw new Error('build_model needs `code` (kit / THREE code returning an Object3D, or a sand3d program with backend "sand3d")');
-    const THREE = this.THREE, code = String(op.code), sand3d = op.backend === 'sand3d';
+    if (!op.code) throw new Error('build_model needs `code` (kit / THREE code returning an Object3D, a sand3d program with backend "sand3d", or a Bob script with backend "bob")');
+    const backend = ['sand3d', 'bob'].includes(op.backend) ? op.backend : 'kit';
+    const THREE = this.THREE, code = String(op.code), sand3d = backend !== 'kit';  // sand3d: a server-side backend (GLB)
+    let checks = null;
     const save = op.save !== false, place = op.place !== false, replace = op.replace === true;
     let obj, stats, model = null, file = null;
     if (sand3d) {
-      const r = await api('build_sand3d', { name, code, save, replace });  // with save, a name clash fails before the run
-      if (r.status !== 'ok') throw new Error(r.message || 'sand3d build failed');
-      file = r.file;
+      const r = await api('build_' + backend, { name, code, save, replace });  // with save, a name clash fails before the run
+      if (r.status !== 'ok') throw new Error(r.message || backend + ' build failed');
+      file = r.file; checks = r.report ?? null;
       obj = await this.wgLoadModelObject(file);
       stats = modelStats(THREE, obj);
     } else {
@@ -387,13 +389,14 @@ const WorldGen = {
       obj = new THREE.ObjectLoader().parse(jsonSafeMaterials(model));  // also what save_model writes below
     }
     const preview = await this.wgPreviewSheet(obj, name);
-    const applied = { action: 'build_model', backend: sand3d ? 'sand3d' : 'kit', name, stats };
+    const applied = { action: 'build_model', backend, name, stats };
+    if (checks) applied.checks = checks;  // bob: watertight, pieces, volume, bbox per part, warnings
     const previews = { [`model_${name}`.replace(/[^\w-]+/g, '_').slice(0, 60)]: preview };
-    if (sand3d && !/\bunits\s*\(/.test(code) && Math.max(...stats.size) > 100) {
+    if (backend === 'sand3d' && !/\bunits\s*\(/.test(code) && Math.max(...stats.size) > 100) {
       applied.warning = `${stats.size.join(' x ')} m: sand3d programs are in metres here; one written in millimetres (like sand3d's examples) needs s3d.units("mm") first`;
     }
     if (save) {
-      const s = await api('save_model', { name, ...(sand3d ? { glb_file: file } : { model }), source: code, replace, preview,
+      const s = await api('save_model', { name, ...(sand3d ? { glb_file: file, backend } : { model }), source: code, replace, preview,
         meta: { category: op.category || '', tags: op.tags || [], dims_m: stats.size, triangles: stats.triangles, prompt: op.prompt || '' } });
       if (s.status !== 'ok') throw new Error(s.message || 'saving the model failed');
       file = s.item.file; applied.asset = s.item.id;

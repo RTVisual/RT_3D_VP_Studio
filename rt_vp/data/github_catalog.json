@@ -14,6 +14,25 @@
 "repo": "gokayfem/glsl-studies",
 "ref": "119144724910b6c8f0f565609c05d7647d769a4a",
 "license": "MIT"
+},
+"animajs": {
+"repo": "maxliebscher/animaJS",
+"ref": "bef3fd346645c4d68bac266a99fc3e52da5f2690",
+"tag": "v0.6.0",
+"license": "MIT (63 insect models: MIT, (c) xr843, notice kept)",
+"dest": "scenes/wildlife/animajs"
+},
+"eteru": {
+"repo": "SunneV/Eteru-ThreeJS-VFX",
+"ref": "6af30f2c5433464b511f92b1e987928dd4b7fa85",
+"tag": "v2026.12.12",
+"license": "Apache-2.0",
+"dest": "scenes/vfx/eteru",
+"archive": {
+"url": "https://github.com/SunneV/Eteru-ThreeJS-VFX/releases/download/v2026.12.12/Eteru-ThreeJS-VFX-2026.12.12-offline.zip",
+"sha256": "6d21952bdac13b88383facf67e0e43b67c24d68cc5a8669cdc2820e3f7b2d425",
+"prefix": "Eteru-ThreeJS-VFX-2026.12.12/"
+}
 }
 },
 "items": [
@@ -25317,6 +25336,5976 @@
 "license_url": "https://github.com/gokayfem/glsl-studies/blob/main/LICENSE",
 "author": "gokayfem",
 "notes": "full-screen fragment shader (uResolution, uTime)"
+},
+{
+"id": "animajs:runtime",
+"kind": "module",
+"name": "animaJS runtime",
+"tags": [
+"animajs",
+"runtime",
+"animals"
+],
+"files": [
+"src/animal-motion.js",
+"src/animals.js",
+"src/batching.js",
+"src/bird-support.js",
+"src/birds.js",
+"src/carnivores.js",
+"src/catalog.js",
+"src/detail.js",
+"src/ecology.js",
+"src/felden-module.js",
+"src/field-flight.js",
+"src/field-walk.js",
+"src/field.js",
+"src/footfall.js",
+"src/frame.js",
+"src/freshwater.js",
+"src/frogs.js",
+"src/gamebirds.js",
+"src/gastropods.js",
+"src/groom.js",
+"src/group.js",
+"src/hoof-tracks.js",
+"src/hunt.js",
+"src/index.js",
+"src/joints.js",
+"src/legs.js",
+"src/life-profiles.js",
+"src/litter.js",
+"src/loader.js",
+"src/mammals.js",
+"src/motion.js",
+"src/mustelids.js",
+"src/reptiles.js",
+"src/riverbank.js",
+"src/salamanders.js",
+"src/skin.js",
+"src/species.js",
+"src/stride-blend.js",
+"src/stride-tracks.js",
+"src/twilight.js",
+"src/ungulates.js",
+"src/visitors.js",
+"src/wildlife-gaits.js",
+"src/wildlife-motion.js",
+"src/wildlife-sites.js",
+"src/wildlife.js",
+"src/woodland.js",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher",
+"notes": "code of scenes/wildlife/scene.js (the module fetches it itself)"
+},
+{
+"id": "animajs:dragonfly",
+"kind": "module",
+"name": "dragonfly",
+"category": "core",
+"tags": [
+"animal",
+"dragonfly",
+"core"
+],
+"files": [
+"assets/insects.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"dragonfly\"}}; span 0.085 m"
+},
+{
+"id": "animajs:damselfly",
+"kind": "module",
+"name": "damselfly",
+"category": "core",
+"tags": [
+"animal",
+"damselfly",
+"core"
+],
+"files": [
+"assets/insects.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"damselfly\"}}; span 0.04 m"
+},
+{
+"id": "animajs:hoverfly",
+"kind": "module",
+"name": "hoverfly",
+"category": "core",
+"tags": [
+"animal",
+"hoverfly",
+"core"
+],
+"files": [
+"assets/insects.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"hoverfly\"}}; span 0.015 m"
+},
+{
+"id": "animajs:bumblebee",
+"kind": "module",
+"name": "bumblebee",
+"category": "core",
+"tags": [
+"animal",
+"bumblebee",
+"core"
+],
+"files": [
+"assets/insects.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"bumblebee\"}}; span 0.025 m"
+},
+{
+"id": "animajs:hawk-moth",
+"kind": "module",
+"name": "hawk moth",
+"category": "core",
+"tags": [
+"animal",
+"hawk",
+"moth",
+"core"
+],
+"files": [
+"assets/insects.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"hawk-moth\"}}; span 0.056 m"
+},
+{
+"id": "animajs:ground-beetle",
+"kind": "module",
+"name": "ground beetle",
+"category": "core",
+"tags": [
+"animal",
+"ground",
+"beetle",
+"core"
+],
+"files": [
+"assets/insects.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"ground-beetle\"}}; span 0.039 m"
+},
+{
+"id": "animajs:whirligig-beetle",
+"kind": "module",
+"name": "whirligig beetle",
+"category": "core",
+"tags": [
+"animal",
+"whirligig",
+"beetle",
+"core"
+],
+"files": [
+"assets/insects.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"whirligig-beetle\"}}; span 0.01 m"
+},
+{
+"id": "animajs:caddisfly",
+"kind": "module",
+"name": "caddisfly",
+"category": "core",
+"tags": [
+"animal",
+"caddisfly",
+"core"
+],
+"files": [
+"assets/insects.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"caddisfly\"}}; span 0.031 m"
+},
+{
+"id": "animajs:honeybee",
+"kind": "module",
+"name": "honeybee",
+"category": "meadow",
+"tags": [
+"animal",
+"honeybee",
+"meadow"
+],
+"files": [
+"assets/insects-meadow.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"honeybee\"}}; span 0.0145 m"
+},
+{
+"id": "animajs:ladybird",
+"kind": "module",
+"name": "ladybird",
+"category": "meadow",
+"tags": [
+"animal",
+"ladybird",
+"meadow"
+],
+"files": [
+"assets/insects-meadow.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"ladybird\"}}; span 0.00862 m"
+},
+{
+"id": "animajs:monarch-butterfly",
+"kind": "module",
+"name": "monarch butterfly",
+"category": "meadow",
+"tags": [
+"animal",
+"monarch",
+"butterfly",
+"meadow"
+],
+"files": [
+"assets/insects-meadow.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"monarch-butterfly\"}}; span 0.0593 m"
+},
+{
+"id": "animajs:swallowtail",
+"kind": "module",
+"name": "swallowtail",
+"category": "meadow",
+"tags": [
+"animal",
+"swallowtail",
+"meadow"
+],
+"files": [
+"assets/insects-meadow.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"swallowtail\"}}; span 0.0481 m"
+},
+{
+"id": "animajs:flower-chafer",
+"kind": "module",
+"name": "flower chafer",
+"category": "meadow",
+"tags": [
+"animal",
+"flower",
+"chafer",
+"meadow"
+],
+"files": [
+"assets/insects-meadow.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"flower-chafer\"}}; span 0.0234 m"
+},
+{
+"id": "animajs:lacewing",
+"kind": "module",
+"name": "lacewing",
+"category": "meadow",
+"tags": [
+"animal",
+"lacewing",
+"meadow"
+],
+"files": [
+"assets/insects-meadow.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"lacewing\"}}; span 0.0281 m"
+},
+{
+"id": "animajs:robber-fly",
+"kind": "module",
+"name": "robber fly",
+"category": "meadow",
+"tags": [
+"animal",
+"robber",
+"fly",
+"meadow"
+],
+"files": [
+"assets/insects-meadow.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"robber-fly\"}}; span 0.0288 m"
+},
+{
+"id": "animajs:checkered-beetle",
+"kind": "module",
+"name": "checkered beetle",
+"category": "meadow",
+"tags": [
+"animal",
+"checkered",
+"beetle",
+"meadow"
+],
+"files": [
+"assets/insects-meadow.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"checkered-beetle\"}}; span 0.0177 m"
+},
+{
+"id": "animajs:locust",
+"kind": "module",
+"name": "locust",
+"category": "grass",
+"tags": [
+"animal",
+"locust",
+"grass"
+],
+"files": [
+"assets/insects-grass.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"locust\"}}; span 0.0577 m"
+},
+{
+"id": "animajs:katydid",
+"kind": "module",
+"name": "katydid",
+"category": "grass",
+"tags": [
+"animal",
+"katydid",
+"grass"
+],
+"files": [
+"assets/insects-grass.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"katydid\"}}; span 0.103 m"
+},
+{
+"id": "animajs:cricket",
+"kind": "module",
+"name": "cricket",
+"category": "grass",
+"tags": [
+"animal",
+"cricket",
+"grass"
+],
+"files": [
+"assets/insects-grass.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"cricket\"}}; span 0.0499 m"
+},
+{
+"id": "animajs:stick-insect",
+"kind": "module",
+"name": "stick insect",
+"category": "grass",
+"tags": [
+"animal",
+"stick",
+"insect",
+"grass"
+],
+"files": [
+"assets/insects-grass.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"stick-insect\"}}; span 0.145 m"
+},
+{
+"id": "animajs:mantis",
+"kind": "module",
+"name": "mantis",
+"category": "grass",
+"tags": [
+"animal",
+"mantis",
+"grass"
+],
+"files": [
+"assets/insects-grass.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"mantis\"}}; span 0.103 m"
+},
+{
+"id": "animajs:treehopper",
+"kind": "module",
+"name": "treehopper",
+"category": "grass",
+"tags": [
+"animal",
+"treehopper",
+"grass"
+],
+"files": [
+"assets/insects-grass.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"treehopper\"}}; span 0.00809 m"
+},
+{
+"id": "animajs:assassin-bug",
+"kind": "module",
+"name": "assassin bug",
+"category": "grass",
+"tags": [
+"animal",
+"assassin",
+"bug",
+"grass"
+],
+"files": [
+"assets/insects-grass.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"assassin-bug\"}}; span 0.0283 m"
+},
+{
+"id": "animajs:mantidfly",
+"kind": "module",
+"name": "mantidfly",
+"category": "grass",
+"tags": [
+"animal",
+"mantidfly",
+"grass"
+],
+"files": [
+"assets/insects-grass.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"mantidfly\"}}; span 0.0251 m"
+},
+{
+"id": "animajs:water-strider",
+"kind": "module",
+"name": "water strider",
+"category": "pond",
+"tags": [
+"animal",
+"water",
+"strider",
+"pond"
+],
+"files": [
+"assets/insects-pond.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"water-strider\"}}; span 0.0632 m"
+},
+{
+"id": "animajs:diving-beetle",
+"kind": "module",
+"name": "diving beetle",
+"category": "pond",
+"tags": [
+"animal",
+"diving",
+"beetle",
+"pond"
+],
+"files": [
+"assets/insects-pond.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"diving-beetle\"}}; span 0.0423 m"
+},
+{
+"id": "animajs:water-scavenger",
+"kind": "module",
+"name": "water scavenger",
+"category": "pond",
+"tags": [
+"animal",
+"water",
+"scavenger",
+"pond"
+],
+"files": [
+"assets/insects-pond.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"water-scavenger\"}}; span 0.0396 m"
+},
+{
+"id": "animajs:crane-fly",
+"kind": "module",
+"name": "crane fly",
+"category": "pond",
+"tags": [
+"animal",
+"crane",
+"fly",
+"pond"
+],
+"files": [
+"assets/insects-pond.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"crane-fly\"}}; span 0.102 m"
+},
+{
+"id": "animajs:mosquito",
+"kind": "module",
+"name": "mosquito",
+"category": "pond",
+"tags": [
+"animal",
+"mosquito",
+"pond"
+],
+"files": [
+"assets/insects-pond.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"mosquito\"}}; span 0.014 m"
+},
+{
+"id": "animajs:dobsonfly",
+"kind": "module",
+"name": "dobsonfly",
+"category": "pond",
+"tags": [
+"animal",
+"dobsonfly",
+"pond"
+],
+"files": [
+"assets/insects-pond.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"dobsonfly\"}}; span 0.0856 m"
+},
+{
+"id": "animajs:earwig",
+"kind": "module",
+"name": "earwig",
+"category": "pond",
+"tags": [
+"animal",
+"earwig",
+"pond"
+],
+"files": [
+"assets/insects-pond.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"earwig\"}}; span 0.0296 m"
+},
+{
+"id": "animajs:rove-beetle",
+"kind": "module",
+"name": "rove beetle",
+"category": "pond",
+"tags": [
+"animal",
+"rove",
+"beetle",
+"pond"
+],
+"files": [
+"assets/insects-pond.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"rove-beetle\"}}; span 0.0105 m"
+},
+{
+"id": "animajs:stag-beetle",
+"kind": "module",
+"name": "stag beetle",
+"category": "woodland",
+"tags": [
+"animal",
+"stag",
+"beetle",
+"woodland"
+],
+"files": [
+"assets/insects-woodland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"stag-beetle\"}}; span 0.0671 m"
+},
+{
+"id": "animajs:rhinoceros-beetle",
+"kind": "module",
+"name": "rhinoceros beetle",
+"category": "woodland",
+"tags": [
+"animal",
+"rhinoceros",
+"beetle",
+"woodland"
+],
+"files": [
+"assets/insects-woodland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"rhinoceros-beetle\"}}; span 0.0716 m"
+},
+{
+"id": "animajs:longhorn-beetle",
+"kind": "module",
+"name": "longhorn beetle",
+"category": "woodland",
+"tags": [
+"animal",
+"longhorn",
+"beetle",
+"woodland"
+],
+"files": [
+"assets/insects-woodland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"longhorn-beetle\"}}; span 0.0656 m"
+},
+{
+"id": "animajs:jewel-beetle",
+"kind": "module",
+"name": "jewel beetle",
+"category": "woodland",
+"tags": [
+"animal",
+"jewel",
+"beetle",
+"woodland"
+],
+"files": [
+"assets/insects-woodland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"jewel-beetle\"}}; span 0.0427 m"
+},
+{
+"id": "animajs:cicada",
+"kind": "module",
+"name": "cicada",
+"category": "woodland",
+"tags": [
+"animal",
+"cicada",
+"woodland"
+],
+"files": [
+"assets/insects-woodland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"cicada\"}}; span 0.0462 m"
+},
+{
+"id": "animajs:ichneumon-wasp",
+"kind": "module",
+"name": "ichneumon wasp",
+"category": "woodland",
+"tags": [
+"animal",
+"ichneumon",
+"wasp",
+"woodland"
+],
+"files": [
+"assets/insects-woodland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"ichneumon-wasp\"}}; span 0.143 m"
+},
+{
+"id": "animajs:hornet",
+"kind": "module",
+"name": "hornet",
+"category": "woodland",
+"tags": [
+"animal",
+"hornet",
+"woodland"
+],
+"files": [
+"assets/insects-woodland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"hornet\"}}; span 0.0489 m"
+},
+{
+"id": "animajs:silk-moth",
+"kind": "module",
+"name": "silk moth",
+"category": "woodland",
+"tags": [
+"animal",
+"silk",
+"moth",
+"woodland"
+],
+"files": [
+"assets/insects-woodland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"silk-moth\"}}; span 0.117 m"
+},
+{
+"id": "animajs:ant",
+"kind": "module",
+"name": "ant",
+"category": "floor",
+"tags": [
+"animal",
+"ant",
+"floor"
+],
+"files": [
+"assets/insects-floor.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"ant\"}}; span 0.0158 m"
+},
+{
+"id": "animajs:tiger-beetle",
+"kind": "module",
+"name": "tiger beetle",
+"category": "floor",
+"tags": [
+"animal",
+"tiger",
+"beetle",
+"floor"
+],
+"files": [
+"assets/insects-floor.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"tiger-beetle\"}}; span 0.0341 m"
+},
+{
+"id": "animajs:bombardier-beetle",
+"kind": "module",
+"name": "bombardier beetle",
+"category": "floor",
+"tags": [
+"animal",
+"bombardier",
+"beetle",
+"floor"
+],
+"files": [
+"assets/insects-floor.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"bombardier-beetle\"}}; span 0.0215 m"
+},
+{
+"id": "animajs:dung-beetle",
+"kind": "module",
+"name": "dung beetle",
+"category": "floor",
+"tags": [
+"animal",
+"dung",
+"beetle",
+"floor"
+],
+"files": [
+"assets/insects-floor.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"dung-beetle\"}}; span 0.0413 m"
+},
+{
+"id": "animajs:burying-beetle",
+"kind": "module",
+"name": "burying beetle",
+"category": "floor",
+"tags": [
+"animal",
+"burying",
+"beetle",
+"floor"
+],
+"files": [
+"assets/insects-floor.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"burying-beetle\"}}; span 0.0245 m"
+},
+{
+"id": "animajs:hister-beetle",
+"kind": "module",
+"name": "hister beetle",
+"category": "floor",
+"tags": [
+"animal",
+"hister",
+"beetle",
+"floor"
+],
+"files": [
+"assets/insects-floor.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"hister-beetle\"}}; span 0.00877 m"
+},
+{
+"id": "animajs:darkling-beetle",
+"kind": "module",
+"name": "darkling beetle",
+"category": "floor",
+"tags": [
+"animal",
+"darkling",
+"beetle",
+"floor"
+],
+"files": [
+"assets/insects-floor.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"darkling-beetle\"}}; span 0.0264 m"
+},
+{
+"id": "animajs:mole-cricket",
+"kind": "module",
+"name": "mole cricket",
+"category": "floor",
+"tags": [
+"animal",
+"mole",
+"cricket",
+"floor"
+],
+"files": [
+"assets/insects-floor.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"mole-cricket\"}}; span 0.0403 m"
+},
+{
+"id": "animajs:firefly",
+"kind": "module",
+"name": "firefly",
+"category": "garden",
+"tags": [
+"animal",
+"firefly",
+"garden"
+],
+"files": [
+"assets/insects-garden.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"firefly\"}}; span 0.0176 m"
+},
+{
+"id": "animajs:weevil",
+"kind": "module",
+"name": "weevil",
+"category": "garden",
+"tags": [
+"animal",
+"weevil",
+"garden"
+],
+"files": [
+"assets/insects-garden.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"weevil\"}}; span 0.0426 m"
+},
+{
+"id": "animajs:click-beetle",
+"kind": "module",
+"name": "click beetle",
+"category": "garden",
+"tags": [
+"animal",
+"click",
+"beetle",
+"garden"
+],
+"files": [
+"assets/insects-garden.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"click-beetle\"}}; span 0.033 m"
+},
+{
+"id": "animajs:tortoise-beetle",
+"kind": "module",
+"name": "tortoise beetle",
+"category": "garden",
+"tags": [
+"animal",
+"tortoise",
+"beetle",
+"garden"
+],
+"files": [
+"assets/insects-garden.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"tortoise-beetle\"}}; span 0.00565 m"
+},
+{
+"id": "animajs:blister-beetle",
+"kind": "module",
+"name": "blister beetle",
+"category": "garden",
+"tags": [
+"animal",
+"blister",
+"beetle",
+"garden"
+],
+"files": [
+"assets/insects-garden.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"blister-beetle\"}}; span 0.0242 m"
+},
+{
+"id": "animajs:net-winged-beetle",
+"kind": "module",
+"name": "net winged beetle",
+"category": "garden",
+"tags": [
+"animal",
+"net",
+"winged",
+"beetle",
+"garden"
+],
+"files": [
+"assets/insects-garden.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"net-winged-beetle\"}}; span 0.0205 m"
+},
+{
+"id": "animajs:leaf-beetle",
+"kind": "module",
+"name": "leaf beetle",
+"category": "garden",
+"tags": [
+"animal",
+"leaf",
+"beetle",
+"garden"
+],
+"files": [
+"assets/insects-garden.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"leaf-beetle\"}}; span 0.00901 m"
+},
+{
+"id": "animajs:shining-chafer",
+"kind": "module",
+"name": "shining chafer",
+"category": "garden",
+"tags": [
+"animal",
+"shining",
+"chafer",
+"garden"
+],
+"files": [
+"assets/insects-garden.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"shining-chafer\"}}; span 0.0209 m"
+},
+{
+"id": "animajs:hercules-beetle",
+"kind": "module",
+"name": "hercules beetle",
+"category": "tropics",
+"tags": [
+"animal",
+"hercules",
+"beetle",
+"tropics"
+],
+"files": [
+"assets/insects-tropics.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"hercules-beetle\"}}; span 0.161 m"
+},
+{
+"id": "animajs:goliath-beetle",
+"kind": "module",
+"name": "goliath beetle",
+"category": "tropics",
+"tags": [
+"animal",
+"goliath",
+"beetle",
+"tropics"
+],
+"files": [
+"assets/insects-tropics.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"goliath-beetle\"}}; span 0.105 m"
+},
+{
+"id": "animajs:orchid-mantis",
+"kind": "module",
+"name": "orchid mantis",
+"category": "tropics",
+"tags": [
+"animal",
+"orchid",
+"mantis",
+"tropics"
+],
+"files": [
+"assets/insects-tropics.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"orchid-mantis\"}}; span 0.0379 m"
+},
+{
+"id": "animajs:dead-leaf-butterfly",
+"kind": "module",
+"name": "dead leaf butterfly",
+"category": "tropics",
+"tags": [
+"animal",
+"dead",
+"leaf",
+"butterfly",
+"tropics"
+],
+"files": [
+"assets/insects-tropics.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"dead-leaf-butterfly\"}}; span 0.0487 m"
+},
+{
+"id": "animajs:termite-soldier",
+"kind": "module",
+"name": "termite soldier",
+"category": "shelter",
+"tags": [
+"animal",
+"termite",
+"soldier",
+"shelter"
+],
+"files": [
+"assets/insects-shelter.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"termite-soldier\"}}; span 0.00815 m"
+},
+{
+"id": "animajs:house-fly",
+"kind": "module",
+"name": "house fly",
+"category": "shelter",
+"tags": [
+"animal",
+"house",
+"fly",
+"shelter"
+],
+"files": [
+"assets/insects-shelter.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"house-fly\"}}; span 0.00875 m"
+},
+{
+"id": "animajs:cockroach",
+"kind": "module",
+"name": "cockroach",
+"category": "shelter",
+"tags": [
+"animal",
+"cockroach",
+"shelter"
+],
+"files": [
+"assets/insects-shelter.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "xr843 (Insect World), adapted by maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"cockroach\"}}; span 0.026 m"
+},
+{
+"id": "animajs:small-white",
+"kind": "module",
+"name": "small white",
+"category": "butterflies",
+"tags": [
+"animal",
+"small",
+"white",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"small-white\"}}; span 0.046 m"
+},
+{
+"id": "animajs:brimstone",
+"kind": "module",
+"name": "brimstone",
+"category": "butterflies",
+"tags": [
+"animal",
+"brimstone",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"brimstone\"}}; span 0.0581 m"
+},
+{
+"id": "animajs:orange-tip",
+"kind": "module",
+"name": "orange tip",
+"category": "butterflies",
+"tags": [
+"animal",
+"orange",
+"tip",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"orange-tip\"}}; span 0.044 m"
+},
+{
+"id": "animajs:peacock",
+"kind": "module",
+"name": "peacock",
+"category": "butterflies",
+"tags": [
+"animal",
+"peacock",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"peacock\"}}; span 0.0594 m"
+},
+{
+"id": "animajs:small-tortoiseshell",
+"kind": "module",
+"name": "small tortoiseshell",
+"category": "butterflies",
+"tags": [
+"animal",
+"small",
+"tortoiseshell",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"small-tortoiseshell\"}}; span 0.0492 m"
+},
+{
+"id": "animajs:red-admiral",
+"kind": "module",
+"name": "red admiral",
+"category": "butterflies",
+"tags": [
+"animal",
+"red",
+"admiral",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"red-admiral\"}}; span 0.0582 m"
+},
+{
+"id": "animajs:common-blue",
+"kind": "module",
+"name": "common blue",
+"category": "butterflies",
+"tags": [
+"animal",
+"common",
+"blue",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"common-blue\"}}; span 0.0306 m"
+},
+{
+"id": "animajs:meadow-brown",
+"kind": "module",
+"name": "meadow brown",
+"category": "butterflies",
+"tags": [
+"animal",
+"meadow",
+"brown",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"meadow-brown\"}}; span 0.0461 m"
+},
+{
+"id": "animajs:old-world-swallowtail",
+"kind": "module",
+"name": "old world swallowtail",
+"category": "butterflies",
+"tags": [
+"animal",
+"old",
+"world",
+"swallowtail",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"old-world-swallowtail\"}}; span 0.0764 m"
+},
+{
+"id": "animajs:marbled-white",
+"kind": "module",
+"name": "marbled white",
+"category": "butterflies",
+"tags": [
+"animal",
+"marbled",
+"white",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"marbled-white\"}}; span 0.0511 m"
+},
+{
+"id": "animajs:comma",
+"kind": "module",
+"name": "comma",
+"category": "butterflies",
+"tags": [
+"animal",
+"comma",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"comma\"}}; span 0.0475 m"
+},
+{
+"id": "animajs:speckled-wood",
+"kind": "module",
+"name": "speckled wood",
+"category": "butterflies",
+"tags": [
+"animal",
+"speckled",
+"wood",
+"butterflies"
+],
+"files": [
+"assets/insects-butterflies.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"speckled-wood\"}}; span 0.0441 m"
+},
+{
+"id": "animajs:rose-chafer",
+"kind": "module",
+"name": "rose chafer",
+"category": "lowlands",
+"tags": [
+"animal",
+"rose",
+"chafer",
+"lowlands"
+],
+"files": [
+"assets/insects-lowlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"rose-chafer\"}}; span 0.0214 m"
+},
+{
+"id": "animajs:european-stag",
+"kind": "module",
+"name": "european stag",
+"category": "lowlands",
+"tags": [
+"animal",
+"european",
+"stag",
+"lowlands"
+],
+"files": [
+"assets/insects-lowlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"european-stag\"}}; span 0.0721 m"
+},
+{
+"id": "animajs:firebug",
+"kind": "module",
+"name": "firebug",
+"category": "lowlands",
+"tags": [
+"animal",
+"firebug",
+"lowlands"
+],
+"files": [
+"assets/insects-lowlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"firebug\"}}; span 0.0132 m"
+},
+{
+"id": "animajs:garden-ant",
+"kind": "module",
+"name": "garden ant",
+"category": "lowlands",
+"tags": [
+"animal",
+"garden",
+"ant",
+"lowlands"
+],
+"files": [
+"assets/insects-lowlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"garden-ant\"}}; span 0.00619 m"
+},
+{
+"id": "animajs:european-hornet",
+"kind": "module",
+"name": "european hornet",
+"category": "lowlands",
+"tags": [
+"animal",
+"european",
+"hornet",
+"lowlands"
+],
+"files": [
+"assets/insects-lowlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"european-hornet\"}}; span 0.0361 m"
+},
+{
+"id": "animajs:red-mason-bee",
+"kind": "module",
+"name": "red mason bee",
+"category": "lowlands",
+"tags": [
+"animal",
+"red",
+"mason",
+"bee",
+"lowlands"
+],
+"files": [
+"assets/insects-lowlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"red-mason-bee\"}}; span 0.0206 m"
+},
+{
+"id": "animajs:pond-skater",
+"kind": "module",
+"name": "pond skater",
+"category": "lowlands",
+"tags": [
+"animal",
+"pond",
+"skater",
+"lowlands"
+],
+"files": [
+"assets/insects-lowlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"pond-skater\"}}; span 0.0478 m"
+},
+{
+"id": "animajs:great-green",
+"kind": "module",
+"name": "great green",
+"category": "lowlands",
+"tags": [
+"animal",
+"great",
+"green",
+"lowlands"
+],
+"files": [
+"assets/insects-lowlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"great-green\"}}; span 0.0813 m"
+},
+{
+"id": "animajs:common-earwig",
+"kind": "module",
+"name": "common earwig",
+"category": "lowlands",
+"tags": [
+"animal",
+"common",
+"earwig",
+"lowlands"
+],
+"files": [
+"assets/insects-lowlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"common-earwig\"}}; span 0.0251 m"
+},
+{
+"id": "animajs:glow-worm",
+"kind": "module",
+"name": "glow worm",
+"category": "litter",
+"tags": [
+"animal",
+"glow",
+"worm",
+"litter"
+],
+"files": [
+"assets/animals-litter.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"glow-worm\"}}; span 0.026 m"
+},
+{
+"id": "animajs:earthworm",
+"kind": "module",
+"name": "earthworm",
+"category": "litter",
+"tags": [
+"animal",
+"earthworm",
+"litter"
+],
+"files": [
+"assets/animals-litter.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"earthworm\"}}; span 0.142 m"
+},
+{
+"id": "animajs:european-mole",
+"kind": "module",
+"name": "european mole",
+"category": "mammals",
+"tags": [
+"animal",
+"european",
+"mole",
+"mammals"
+],
+"files": [
+"assets/animals-mammals.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"european-mole\"}}; span 0.176 m"
+},
+{
+"id": "animajs:edible-dormouse",
+"kind": "module",
+"name": "edible dormouse",
+"category": "mammals",
+"tags": [
+"animal",
+"edible",
+"dormouse",
+"mammals"
+],
+"files": [
+"assets/animals-mammals.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"edible-dormouse\"}}; span 0.296 m"
+},
+{
+"id": "animajs:common-vole",
+"kind": "module",
+"name": "common vole",
+"category": "mammals",
+"tags": [
+"animal",
+"common",
+"vole",
+"mammals"
+],
+"files": [
+"assets/animals-mammals.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"common-vole\"}}; span 0.141 m"
+},
+{
+"id": "animajs:common-shrew",
+"kind": "module",
+"name": "common shrew",
+"category": "mammals",
+"tags": [
+"animal",
+"common",
+"shrew",
+"mammals"
+],
+"files": [
+"assets/animals-mammals.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"common-shrew\"}}; span 0.125 m"
+},
+{
+"id": "animajs:wood-mouse",
+"kind": "module",
+"name": "wood mouse",
+"category": "mammals",
+"tags": [
+"animal",
+"wood",
+"mouse",
+"mammals"
+],
+"files": [
+"assets/animals-mammals.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"wood-mouse\"}}; span 0.191 m"
+},
+{
+"id": "animajs:common-frog",
+"kind": "module",
+"name": "common frog",
+"category": "amphibians",
+"tags": [
+"animal",
+"common",
+"frog",
+"amphibians"
+],
+"files": [
+"assets/animals-amphibians.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"common-frog\"}}; span 0.084 m"
+},
+{
+"id": "animajs:tree-frog",
+"kind": "module",
+"name": "tree frog",
+"category": "amphibians",
+"tags": [
+"animal",
+"tree",
+"frog",
+"amphibians"
+],
+"files": [
+"assets/animals-amphibians.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"tree-frog\"}}; span 0.0483 m"
+},
+{
+"id": "animajs:marsh-frog",
+"kind": "module",
+"name": "marsh frog",
+"category": "amphibians",
+"tags": [
+"animal",
+"marsh",
+"frog",
+"amphibians"
+],
+"files": [
+"assets/animals-amphibians.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"marsh-frog\"}}; span 0.108 m"
+},
+{
+"id": "animajs:fire-salamander",
+"kind": "module",
+"name": "fire salamander",
+"category": "amphibians",
+"tags": [
+"animal",
+"fire",
+"salamander",
+"amphibians"
+],
+"files": [
+"assets/animals-amphibians.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"fire-salamander\"}}; span 0.206 m"
+},
+{
+"id": "animajs:alpine-salamander",
+"kind": "module",
+"name": "alpine salamander",
+"category": "amphibians",
+"tags": [
+"animal",
+"alpine",
+"salamander",
+"amphibians"
+],
+"files": [
+"assets/animals-amphibians.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"alpine-salamander\"}}; span 0.127 m"
+},
+{
+"id": "animajs:robin",
+"kind": "module",
+"name": "robin",
+"category": "hedges",
+"tags": [
+"animal",
+"robin",
+"hedges"
+],
+"files": [
+"assets/animals-hedges.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"robin\"}}; span 0.21 m"
+},
+{
+"id": "animajs:blackbird",
+"kind": "module",
+"name": "blackbird",
+"category": "hedges",
+"tags": [
+"animal",
+"blackbird",
+"hedges"
+],
+"files": [
+"assets/animals-hedges.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"blackbird\"}}; span 0.37 m"
+},
+{
+"id": "animajs:blue-tit",
+"kind": "module",
+"name": "blue tit",
+"category": "hedges",
+"tags": [
+"animal",
+"blue",
+"tit",
+"hedges"
+],
+"files": [
+"assets/animals-hedges.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"blue-tit\"}}; span 0.19 m"
+},
+{
+"id": "animajs:great-tit",
+"kind": "module",
+"name": "great tit",
+"category": "hedges",
+"tags": [
+"animal",
+"great",
+"tit",
+"hedges"
+],
+"files": [
+"assets/animals-hedges.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"great-tit\"}}; span 0.24 m"
+},
+{
+"id": "animajs:house-sparrow",
+"kind": "module",
+"name": "house sparrow",
+"category": "hedges",
+"tags": [
+"animal",
+"house",
+"sparrow",
+"hedges"
+],
+"files": [
+"assets/animals-hedges.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"house-sparrow\"}}; span 0.23 m"
+},
+{
+"id": "animajs:wren",
+"kind": "module",
+"name": "wren",
+"category": "hedges",
+"tags": [
+"animal",
+"wren",
+"hedges"
+],
+"files": [
+"assets/animals-hedges.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"wren\"}}; span 0.14 m"
+},
+{
+"id": "animajs:goldfinch",
+"kind": "module",
+"name": "goldfinch",
+"category": "hedges",
+"tags": [
+"animal",
+"goldfinch",
+"hedges"
+],
+"files": [
+"assets/animals-hedges.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"goldfinch\"}}; span 0.24 m"
+},
+{
+"id": "animajs:chaffinch",
+"kind": "module",
+"name": "chaffinch",
+"category": "hedges",
+"tags": [
+"animal",
+"chaffinch",
+"hedges"
+],
+"files": [
+"assets/animals-hedges.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"chaffinch\"}}; span 0.27 m"
+},
+{
+"id": "animajs:yellowhammer",
+"kind": "module",
+"name": "yellowhammer",
+"category": "farmland",
+"tags": [
+"animal",
+"yellowhammer",
+"farmland"
+],
+"files": [
+"assets/animals-farmland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"yellowhammer\"}}; span 0.27 m"
+},
+{
+"id": "animajs:skylark",
+"kind": "module",
+"name": "skylark",
+"category": "farmland",
+"tags": [
+"animal",
+"skylark",
+"farmland"
+],
+"files": [
+"assets/animals-farmland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"skylark\"}}; span 0.33 m"
+},
+{
+"id": "animajs:white-wagtail",
+"kind": "module",
+"name": "white wagtail",
+"category": "farmland",
+"tags": [
+"animal",
+"white",
+"wagtail",
+"farmland"
+],
+"files": [
+"assets/animals-farmland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"white-wagtail\"}}; span 0.28 m"
+},
+{
+"id": "animajs:starling",
+"kind": "module",
+"name": "starling",
+"category": "farmland",
+"tags": [
+"animal",
+"starling",
+"farmland"
+],
+"files": [
+"assets/animals-farmland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"starling\"}}; span 0.39 m"
+},
+{
+"id": "animajs:linnet",
+"kind": "module",
+"name": "linnet",
+"category": "farmland",
+"tags": [
+"animal",
+"linnet",
+"farmland"
+],
+"files": [
+"assets/animals-farmland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"linnet\"}}; span 0.23 m"
+},
+{
+"id": "animajs:tree-sparrow",
+"kind": "module",
+"name": "tree sparrow",
+"category": "farmland",
+"tags": [
+"animal",
+"tree",
+"sparrow",
+"farmland"
+],
+"files": [
+"assets/animals-farmland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"tree-sparrow\"}}; span 0.21 m"
+},
+{
+"id": "animajs:barn-swallow",
+"kind": "module",
+"name": "barn swallow",
+"category": "farmland",
+"tags": [
+"animal",
+"barn",
+"swallow",
+"farmland"
+],
+"files": [
+"assets/animals-farmland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"barn-swallow\"}}; span 0.34 m"
+},
+{
+"id": "animajs:pheasant",
+"kind": "module",
+"name": "pheasant",
+"category": "farmland",
+"tags": [
+"animal",
+"pheasant",
+"farmland"
+],
+"files": [
+"assets/animals-farmland.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"pheasant\"}}; span 0.83 m"
+},
+{
+"id": "animajs:great-spotted-woodpecker",
+"kind": "module",
+"name": "great spotted woodpecker",
+"category": "treetops",
+"tags": [
+"animal",
+"great",
+"spotted",
+"woodpecker",
+"treetops"
+],
+"files": [
+"assets/animals-treetops.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"great-spotted-woodpecker\"}}; span 0.38 m"
+},
+{
+"id": "animajs:green-woodpecker",
+"kind": "module",
+"name": "green woodpecker",
+"category": "treetops",
+"tags": [
+"animal",
+"green",
+"woodpecker",
+"treetops"
+],
+"files": [
+"assets/animals-treetops.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"green-woodpecker\"}}; span 0.46 m"
+},
+{
+"id": "animajs:jay",
+"kind": "module",
+"name": "jay",
+"category": "treetops",
+"tags": [
+"animal",
+"jay",
+"treetops"
+],
+"files": [
+"assets/animals-treetops.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"jay\"}}; span 0.55 m"
+},
+{
+"id": "animajs:nuthatch",
+"kind": "module",
+"name": "nuthatch",
+"category": "treetops",
+"tags": [
+"animal",
+"nuthatch",
+"treetops"
+],
+"files": [
+"assets/animals-treetops.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"nuthatch\"}}; span 0.25 m"
+},
+{
+"id": "animajs:song-thrush",
+"kind": "module",
+"name": "song thrush",
+"category": "treetops",
+"tags": [
+"animal",
+"song",
+"thrush",
+"treetops"
+],
+"files": [
+"assets/animals-treetops.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"song-thrush\"}}; span 0.35 m"
+},
+{
+"id": "animajs:wood-pigeon",
+"kind": "module",
+"name": "wood pigeon",
+"category": "treetops",
+"tags": [
+"animal",
+"wood",
+"pigeon",
+"treetops"
+],
+"files": [
+"assets/animals-treetops.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"wood-pigeon\"}}; span 0.76 m"
+},
+{
+"id": "animajs:bullfinch",
+"kind": "module",
+"name": "bullfinch",
+"category": "treetops",
+"tags": [
+"animal",
+"bullfinch",
+"treetops"
+],
+"files": [
+"assets/animals-treetops.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"bullfinch\"}}; span 0.25 m"
+},
+{
+"id": "animajs:cuckoo",
+"kind": "module",
+"name": "cuckoo",
+"category": "treetops",
+"tags": [
+"animal",
+"cuckoo",
+"treetops"
+],
+"files": [
+"assets/animals-treetops.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"cuckoo\"}}; span 0.58 m"
+},
+{
+"id": "animajs:feral-pigeon",
+"kind": "module",
+"name": "feral pigeon",
+"category": "streets",
+"tags": [
+"animal",
+"feral",
+"pigeon",
+"streets"
+],
+"files": [
+"assets/animals-streets.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"feral-pigeon\"}}; span 0.66 m"
+},
+{
+"id": "animajs:collared-dove",
+"kind": "module",
+"name": "collared dove",
+"category": "streets",
+"tags": [
+"animal",
+"collared",
+"dove",
+"streets"
+],
+"files": [
+"assets/animals-streets.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"collared-dove\"}}; span 0.52 m"
+},
+{
+"id": "animajs:house-martin",
+"kind": "module",
+"name": "house martin",
+"category": "streets",
+"tags": [
+"animal",
+"house",
+"martin",
+"streets"
+],
+"files": [
+"assets/animals-streets.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"house-martin\"}}; span 0.28 m"
+},
+{
+"id": "animajs:swift",
+"kind": "module",
+"name": "swift",
+"category": "streets",
+"tags": [
+"animal",
+"swift",
+"streets"
+],
+"files": [
+"assets/animals-streets.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"swift\"}}; span 0.43 m"
+},
+{
+"id": "animajs:magpie",
+"kind": "module",
+"name": "magpie",
+"category": "streets",
+"tags": [
+"animal",
+"magpie",
+"streets"
+],
+"files": [
+"assets/animals-streets.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"magpie\"}}; span 0.57 m"
+},
+{
+"id": "animajs:carrion-crow",
+"kind": "module",
+"name": "carrion crow",
+"category": "streets",
+"tags": [
+"animal",
+"carrion",
+"crow",
+"streets"
+],
+"files": [
+"assets/animals-streets.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"carrion-crow\"}}; span 0.97 m"
+},
+{
+"id": "animajs:jackdaw",
+"kind": "module",
+"name": "jackdaw",
+"category": "streets",
+"tags": [
+"animal",
+"jackdaw",
+"streets"
+],
+"files": [
+"assets/animals-streets.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"jackdaw\"}}; span 0.7 m"
+},
+{
+"id": "animajs:black-redstart",
+"kind": "module",
+"name": "black redstart",
+"category": "streets",
+"tags": [
+"animal",
+"black",
+"redstart",
+"streets"
+],
+"files": [
+"assets/animals-streets.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"black-redstart\"}}; span 0.25 m"
+},
+{
+"id": "animajs:buzzard",
+"kind": "module",
+"name": "buzzard",
+"category": "raptors",
+"tags": [
+"animal",
+"buzzard",
+"raptors"
+],
+"files": [
+"assets/animals-raptors.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"buzzard\"}}; span 1.27 m"
+},
+{
+"id": "animajs:red-kite",
+"kind": "module",
+"name": "red kite",
+"category": "raptors",
+"tags": [
+"animal",
+"red",
+"kite",
+"raptors"
+],
+"files": [
+"assets/animals-raptors.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"red-kite\"}}; span 1.58 m"
+},
+{
+"id": "animajs:kestrel",
+"kind": "module",
+"name": "kestrel",
+"category": "raptors",
+"tags": [
+"animal",
+"kestrel",
+"raptors"
+],
+"files": [
+"assets/animals-raptors.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"kestrel\"}}; span 0.75 m"
+},
+{
+"id": "animajs:peregrine",
+"kind": "module",
+"name": "peregrine",
+"category": "raptors",
+"tags": [
+"animal",
+"peregrine",
+"raptors"
+],
+"files": [
+"assets/animals-raptors.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"peregrine\"}}; span 1.01 m"
+},
+{
+"id": "animajs:sparrowhawk",
+"kind": "module",
+"name": "sparrowhawk",
+"category": "raptors",
+"tags": [
+"animal",
+"sparrowhawk",
+"raptors"
+],
+"files": [
+"assets/animals-raptors.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"sparrowhawk\"}}; span 0.7 m"
+},
+{
+"id": "animajs:tawny-owl",
+"kind": "module",
+"name": "tawny owl",
+"category": "raptors",
+"tags": [
+"animal",
+"tawny",
+"owl",
+"raptors"
+],
+"files": [
+"assets/animals-raptors.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"tawny-owl\"}}; span 0.94 m"
+},
+{
+"id": "animajs:barn-owl",
+"kind": "module",
+"name": "barn owl",
+"category": "raptors",
+"tags": [
+"animal",
+"barn",
+"owl",
+"raptors"
+],
+"files": [
+"assets/animals-raptors.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"barn-owl\"}}; span 0.89 m"
+},
+{
+"id": "animajs:eagle-owl",
+"kind": "module",
+"name": "eagle owl",
+"category": "raptors",
+"tags": [
+"animal",
+"eagle",
+"owl",
+"raptors"
+],
+"files": [
+"assets/animals-raptors.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"eagle-owl\"}}; span 1.66 m"
+},
+{
+"id": "animajs:white-stork",
+"kind": "module",
+"name": "white stork",
+"category": "riverside",
+"tags": [
+"animal",
+"white",
+"stork",
+"riverside"
+],
+"files": [
+"assets/animals-riverside.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"white-stork\"}}; span 2.02 m"
+},
+{
+"id": "animajs:crane",
+"kind": "module",
+"name": "crane",
+"category": "riverside",
+"tags": [
+"animal",
+"crane",
+"riverside"
+],
+"files": [
+"assets/animals-riverside.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"crane\"}}; span 2.21 m"
+},
+{
+"id": "animajs:grey-heron",
+"kind": "module",
+"name": "grey heron",
+"category": "riverside",
+"tags": [
+"animal",
+"grey",
+"heron",
+"riverside"
+],
+"files": [
+"assets/animals-riverside.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"grey-heron\"}}; span 1.76 m"
+},
+{
+"id": "animajs:great-egret",
+"kind": "module",
+"name": "great egret",
+"category": "riverside",
+"tags": [
+"animal",
+"great",
+"egret",
+"riverside"
+],
+"files": [
+"assets/animals-riverside.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"great-egret\"}}; span 1.54 m"
+},
+{
+"id": "animajs:kingfisher",
+"kind": "module",
+"name": "kingfisher",
+"category": "riverside",
+"tags": [
+"animal",
+"kingfisher",
+"riverside"
+],
+"files": [
+"assets/animals-riverside.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"kingfisher\"}}; span 0.25 m"
+},
+{
+"id": "animajs:black-headed-gull",
+"kind": "module",
+"name": "black headed gull",
+"category": "riverside",
+"tags": [
+"animal",
+"black",
+"headed",
+"gull",
+"riverside"
+],
+"files": [
+"assets/animals-riverside.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"black-headed-gull\"}}; span 0.99 m"
+},
+{
+"id": "animajs:common-tern",
+"kind": "module",
+"name": "common tern",
+"category": "riverside",
+"tags": [
+"animal",
+"common",
+"tern",
+"riverside"
+],
+"files": [
+"assets/animals-riverside.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"common-tern\"}}; span 0.78 m"
+},
+{
+"id": "animajs:cormorant",
+"kind": "module",
+"name": "cormorant",
+"category": "riverside",
+"tags": [
+"animal",
+"cormorant",
+"riverside"
+],
+"files": [
+"assets/animals-riverside.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"cormorant\"}}; span 1.42 m"
+},
+{
+"id": "animajs:mallard",
+"kind": "module",
+"name": "mallard",
+"category": "waterbirds",
+"tags": [
+"animal",
+"mallard",
+"waterbirds"
+],
+"files": [
+"assets/animals-waterbirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"mallard\"}}; span 0.88 m"
+},
+{
+"id": "animajs:mute-swan",
+"kind": "module",
+"name": "mute swan",
+"category": "waterbirds",
+"tags": [
+"animal",
+"mute",
+"swan",
+"waterbirds"
+],
+"files": [
+"assets/animals-waterbirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"mute-swan\"}}; span 2.28 m"
+},
+{
+"id": "animajs:greylag-goose",
+"kind": "module",
+"name": "greylag goose",
+"category": "waterbirds",
+"tags": [
+"animal",
+"greylag",
+"goose",
+"waterbirds"
+],
+"files": [
+"assets/animals-waterbirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"greylag-goose\"}}; span 1.63 m"
+},
+{
+"id": "animajs:canada-goose",
+"kind": "module",
+"name": "canada goose",
+"category": "waterbirds",
+"tags": [
+"animal",
+"canada",
+"goose",
+"waterbirds"
+],
+"files": [
+"assets/animals-waterbirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"canada-goose\"}}; span 1.72 m"
+},
+{
+"id": "animajs:coot",
+"kind": "module",
+"name": "coot",
+"category": "waterbirds",
+"tags": [
+"animal",
+"coot",
+"waterbirds"
+],
+"files": [
+"assets/animals-waterbirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"coot\"}}; span 0.74 m"
+},
+{
+"id": "animajs:moorhen",
+"kind": "module",
+"name": "moorhen",
+"category": "waterbirds",
+"tags": [
+"animal",
+"moorhen",
+"waterbirds"
+],
+"files": [
+"assets/animals-waterbirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"moorhen\"}}; span 0.54 m"
+},
+{
+"id": "animajs:great-crested-grebe",
+"kind": "module",
+"name": "great crested grebe",
+"category": "waterbirds",
+"tags": [
+"animal",
+"great",
+"crested",
+"grebe",
+"waterbirds"
+],
+"files": [
+"assets/animals-waterbirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"great-crested-grebe\"}}; span 0.75 m"
+},
+{
+"id": "animajs:tufted-duck",
+"kind": "module",
+"name": "tufted duck",
+"category": "waterbirds",
+"tags": [
+"animal",
+"tufted",
+"duck",
+"waterbirds"
+],
+"files": [
+"assets/animals-waterbirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"tufted-duck\"}}; span 0.7 m"
+},
+{
+"id": "animajs:common-mosquito",
+"kind": "module",
+"name": "common mosquito",
+"category": "twilight",
+"tags": [
+"animal",
+"common",
+"mosquito",
+"twilight"
+],
+"files": [
+"assets/animals-twilight.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"common-mosquito\"}}; span 0.00922 m"
+},
+{
+"id": "animajs:common-midge",
+"kind": "module",
+"name": "common midge",
+"category": "twilight",
+"tags": [
+"animal",
+"common",
+"midge",
+"twilight"
+],
+"files": [
+"assets/animals-twilight.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"common-midge\"}}; span 0.0121 m"
+},
+{
+"id": "animajs:lesser-glow-worm",
+"kind": "module",
+"name": "lesser glow worm",
+"category": "twilight",
+"tags": [
+"animal",
+"lesser",
+"glow",
+"worm",
+"twilight"
+],
+"files": [
+"assets/animals-twilight.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"lesser-glow-worm\"}}; span 0.0141 m"
+},
+{
+"id": "animajs:common-pipistrelle",
+"kind": "module",
+"name": "common pipistrelle",
+"category": "twilight",
+"tags": [
+"animal",
+"common",
+"pipistrelle",
+"twilight"
+],
+"files": [
+"assets/animals-twilight.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"common-pipistrelle\"}}; span 0.224 m"
+},
+{
+"id": "animajs:roach",
+"kind": "module",
+"name": "roach",
+"category": "freshwater",
+"tags": [
+"animal",
+"roach",
+"freshwater"
+],
+"files": [
+"assets/animals-freshwater.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"roach\"}}; span 0.194 m"
+},
+{
+"id": "animajs:stickleback",
+"kind": "module",
+"name": "stickleback",
+"category": "freshwater",
+"tags": [
+"animal",
+"stickleback",
+"freshwater"
+],
+"files": [
+"assets/animals-freshwater.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"stickleback\"}}; span 0.064 m"
+},
+{
+"id": "animajs:roman-snail",
+"kind": "module",
+"name": "roman snail",
+"category": "gastropods",
+"tags": [
+"animal",
+"roman",
+"snail",
+"gastropods"
+],
+"files": [
+"assets/animals-gastropods.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"roman-snail\"}}; span 0.095 m"
+},
+{
+"id": "animajs:red-slug",
+"kind": "module",
+"name": "red slug",
+"category": "gastropods",
+"tags": [
+"animal",
+"red",
+"slug",
+"gastropods"
+],
+"files": [
+"assets/animals-gastropods.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"red-slug\"}}; span 0.129 m"
+},
+{
+"id": "animajs:domestic-cat",
+"kind": "module",
+"name": "domestic cat",
+"category": "carnivores",
+"tags": [
+"animal",
+"domestic",
+"cat",
+"carnivores"
+],
+"files": [
+"assets/animals-carnivores.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"domestic-cat\"}}; span 0.722 m"
+},
+{
+"id": "animajs:red-fox",
+"kind": "module",
+"name": "red fox",
+"category": "carnivores",
+"tags": [
+"animal",
+"red",
+"fox",
+"carnivores"
+],
+"files": [
+"assets/animals-carnivores.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"red-fox\"}}; span 1.15 m"
+},
+{
+"id": "animajs:red-squirrel",
+"kind": "module",
+"name": "red squirrel",
+"category": "woodlandEdge",
+"tags": [
+"animal",
+"red",
+"squirrel",
+"woodlandedge"
+],
+"files": [
+"assets/animals-woodlandEdge.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"red-squirrel\"}}; span 0.423 m"
+},
+{
+"id": "animajs:hedgehog",
+"kind": "module",
+"name": "hedgehog",
+"category": "woodlandEdge",
+"tags": [
+"animal",
+"hedgehog",
+"woodlandedge"
+],
+"files": [
+"assets/animals-woodlandEdge.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"hedgehog\"}}; span 0.276 m"
+},
+{
+"id": "animajs:brown-hare",
+"kind": "module",
+"name": "brown hare",
+"category": "woodlandEdge",
+"tags": [
+"animal",
+"brown",
+"hare",
+"woodlandedge"
+],
+"files": [
+"assets/animals-woodlandEdge.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"brown-hare\"}}; span 0.637 m"
+},
+{
+"id": "animajs:wild-rabbit",
+"kind": "module",
+"name": "wild rabbit",
+"category": "woodlandEdge",
+"tags": [
+"animal",
+"wild",
+"rabbit",
+"woodlandedge"
+],
+"files": [
+"assets/animals-woodlandEdge.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"wild-rabbit\"}}; span 0.404 m"
+},
+{
+"id": "animajs:sand-lizard",
+"kind": "module",
+"name": "sand lizard",
+"category": "reptiles",
+"tags": [
+"animal",
+"sand",
+"lizard",
+"reptiles"
+],
+"files": [
+"assets/animals-reptiles.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"sand-lizard\"}}; span 0.208 m"
+},
+{
+"id": "animajs:wall-lizard",
+"kind": "module",
+"name": "wall lizard",
+"category": "reptiles",
+"tags": [
+"animal",
+"wall",
+"lizard",
+"reptiles"
+],
+"files": [
+"assets/animals-reptiles.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"wall-lizard\"}}; span 0.186 m"
+},
+{
+"id": "animajs:slow-worm",
+"kind": "module",
+"name": "slow worm",
+"category": "reptiles",
+"tags": [
+"animal",
+"slow",
+"worm",
+"reptiles"
+],
+"files": [
+"assets/animals-reptiles.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"slow-worm\"}}; span 0.314 m"
+},
+{
+"id": "animajs:grass-snake",
+"kind": "module",
+"name": "grass snake",
+"category": "reptiles",
+"tags": [
+"animal",
+"grass",
+"snake",
+"reptiles"
+],
+"files": [
+"assets/animals-reptiles.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"grass-snake\"}}; span 0.79 m"
+},
+{
+"id": "animajs:smooth-snake",
+"kind": "module",
+"name": "smooth snake",
+"category": "reptiles",
+"tags": [
+"animal",
+"smooth",
+"snake",
+"reptiles"
+],
+"files": [
+"assets/animals-reptiles.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"smooth-snake\"}}; span 0.564 m"
+},
+{
+"id": "animajs:adder",
+"kind": "module",
+"name": "adder",
+"category": "reptiles",
+"tags": [
+"animal",
+"adder",
+"reptiles"
+],
+"files": [
+"assets/animals-reptiles.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"adder\"}}; span 0.6 m"
+},
+{
+"id": "animajs:red-deer",
+"kind": "module",
+"name": "red deer",
+"category": "deer",
+"tags": [
+"animal",
+"red",
+"deer",
+"deer"
+],
+"files": [
+"assets/animals-deer.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"red-deer\"}}; span 2.54 m"
+},
+{
+"id": "animajs:red-hind",
+"kind": "module",
+"name": "red hind",
+"category": "deer",
+"tags": [
+"animal",
+"red",
+"hind",
+"deer"
+],
+"files": [
+"assets/animals-deer.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"red-hind\"}}; span 1.79 m"
+},
+{
+"id": "animajs:red-deer-calf",
+"kind": "module",
+"name": "red deer calf",
+"category": "deer",
+"tags": [
+"animal",
+"red",
+"deer",
+"calf",
+"deer"
+],
+"files": [
+"assets/animals-deer.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"red-deer-calf\"}}; span 0.935 m"
+},
+{
+"id": "animajs:roe-deer",
+"kind": "module",
+"name": "roe deer",
+"category": "deer",
+"tags": [
+"animal",
+"roe",
+"deer",
+"deer"
+],
+"files": [
+"assets/animals-deer.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"roe-deer\"}}; span 1.17 m"
+},
+{
+"id": "animajs:roe-doe",
+"kind": "module",
+"name": "roe doe",
+"category": "deer",
+"tags": [
+"animal",
+"roe",
+"doe",
+"deer"
+],
+"files": [
+"assets/animals-deer.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"roe-doe\"}}; span 1.05 m"
+},
+{
+"id": "animajs:roe-fawn",
+"kind": "module",
+"name": "roe fawn",
+"category": "deer",
+"tags": [
+"animal",
+"roe",
+"fawn",
+"deer"
+],
+"files": [
+"assets/animals-deer.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"roe-fawn\"}}; span 0.61 m"
+},
+{
+"id": "animajs:fallow-deer",
+"kind": "module",
+"name": "fallow deer",
+"category": "deer",
+"tags": [
+"animal",
+"fallow",
+"deer",
+"deer"
+],
+"files": [
+"assets/animals-deer.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"fallow-deer\"}}; span 1.77 m"
+},
+{
+"id": "animajs:fallow-doe",
+"kind": "module",
+"name": "fallow doe",
+"category": "deer",
+"tags": [
+"animal",
+"fallow",
+"doe",
+"deer"
+],
+"files": [
+"assets/animals-deer.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"fallow-doe\"}}; span 1.37 m"
+},
+{
+"id": "animajs:sika-deer",
+"kind": "module",
+"name": "sika deer",
+"category": "deer",
+"tags": [
+"animal",
+"sika",
+"deer",
+"deer"
+],
+"files": [
+"assets/animals-deer.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"sika-deer\"}}; span 1.49 m"
+},
+{
+"id": "animajs:wild-boar",
+"kind": "module",
+"name": "wild boar",
+"category": "boars",
+"tags": [
+"animal",
+"wild",
+"boar",
+"boars"
+],
+"files": [
+"assets/animals-boars.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"wild-boar\"}}; span 1.8 m"
+},
+{
+"id": "animajs:wild-sow",
+"kind": "module",
+"name": "wild sow",
+"category": "boars",
+"tags": [
+"animal",
+"wild",
+"sow",
+"boars"
+],
+"files": [
+"assets/animals-boars.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"wild-sow\"}}; span 1.47 m"
+},
+{
+"id": "animajs:boar-piglet",
+"kind": "module",
+"name": "boar piglet",
+"category": "boars",
+"tags": [
+"animal",
+"boar",
+"piglet",
+"boars"
+],
+"files": [
+"assets/animals-boars.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"boar-piglet\"}}; span 0.632 m"
+},
+{
+"id": "animajs:chamois",
+"kind": "module",
+"name": "chamois",
+"category": "highlands",
+"tags": [
+"animal",
+"chamois",
+"highlands"
+],
+"files": [
+"assets/animals-highlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"chamois\"}}; span 1.21 m"
+},
+{
+"id": "animajs:alpine-ibex",
+"kind": "module",
+"name": "alpine ibex",
+"category": "highlands",
+"tags": [
+"animal",
+"alpine",
+"ibex",
+"highlands"
+],
+"files": [
+"assets/animals-highlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"alpine-ibex\"}}; span 1.54 m"
+},
+{
+"id": "animajs:mouflon",
+"kind": "module",
+"name": "mouflon",
+"category": "highlands",
+"tags": [
+"animal",
+"mouflon",
+"highlands"
+],
+"files": [
+"assets/animals-highlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"mouflon\"}}; span 1.39 m"
+},
+{
+"id": "animajs:european-bison",
+"kind": "module",
+"name": "european bison",
+"category": "highlands",
+"tags": [
+"animal",
+"european",
+"bison",
+"highlands"
+],
+"files": [
+"assets/animals-highlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"european-bison\"}}; span 2.84 m"
+},
+{
+"id": "animajs:eurasian-elk",
+"kind": "module",
+"name": "eurasian elk",
+"category": "highlands",
+"tags": [
+"animal",
+"eurasian",
+"elk",
+"highlands"
+],
+"files": [
+"assets/animals-highlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"eurasian-elk\"}}; span 2.84 m"
+},
+{
+"id": "animajs:reindeer",
+"kind": "module",
+"name": "reindeer",
+"category": "highlands",
+"tags": [
+"animal",
+"reindeer",
+"highlands"
+],
+"files": [
+"assets/animals-highlands.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"reindeer\"}}; span 2.21 m"
+},
+{
+"id": "animajs:badger",
+"kind": "module",
+"name": "badger",
+"category": "mustelids",
+"tags": [
+"animal",
+"badger",
+"mustelids"
+],
+"files": [
+"assets/animals-mustelids.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"badger\"}}; span 0.863 m"
+},
+{
+"id": "animajs:pine-marten",
+"kind": "module",
+"name": "pine marten",
+"category": "mustelids",
+"tags": [
+"animal",
+"pine",
+"marten",
+"mustelids"
+],
+"files": [
+"assets/animals-mustelids.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"pine-marten\"}}; span 0.811 m"
+},
+{
+"id": "animajs:stone-marten",
+"kind": "module",
+"name": "stone marten",
+"category": "mustelids",
+"tags": [
+"animal",
+"stone",
+"marten",
+"mustelids"
+],
+"files": [
+"assets/animals-mustelids.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"stone-marten\"}}; span 0.771 m"
+},
+{
+"id": "animajs:polecat",
+"kind": "module",
+"name": "polecat",
+"category": "mustelids",
+"tags": [
+"animal",
+"polecat",
+"mustelids"
+],
+"files": [
+"assets/animals-mustelids.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"polecat\"}}; span 0.656 m"
+},
+{
+"id": "animajs:stoat",
+"kind": "module",
+"name": "stoat",
+"category": "mustelids",
+"tags": [
+"animal",
+"stoat",
+"mustelids"
+],
+"files": [
+"assets/animals-mustelids.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"stoat\"}}; span 0.355 m"
+},
+{
+"id": "animajs:least-weasel",
+"kind": "module",
+"name": "least weasel",
+"category": "mustelids",
+"tags": [
+"animal",
+"least",
+"weasel",
+"mustelids"
+],
+"files": [
+"assets/animals-mustelids.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"least-weasel\"}}; span 0.259 m"
+},
+{
+"id": "animajs:otter",
+"kind": "module",
+"name": "otter",
+"category": "mustelids",
+"tags": [
+"animal",
+"otter",
+"mustelids"
+],
+"files": [
+"assets/animals-mustelids.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"otter\"}}; span 1.25 m"
+},
+{
+"id": "animajs:wolf",
+"kind": "module",
+"name": "wolf",
+"category": "predators",
+"tags": [
+"animal",
+"wolf",
+"predators"
+],
+"files": [
+"assets/animals-predators.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"wolf\"}}; span 1.93 m"
+},
+{
+"id": "animajs:lynx",
+"kind": "module",
+"name": "lynx",
+"category": "predators",
+"tags": [
+"animal",
+"lynx",
+"predators"
+],
+"files": [
+"assets/animals-predators.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"lynx\"}}; span 1.14 m"
+},
+{
+"id": "animajs:wildcat",
+"kind": "module",
+"name": "wildcat",
+"category": "predators",
+"tags": [
+"animal",
+"wildcat",
+"predators"
+],
+"files": [
+"assets/animals-predators.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"wildcat\"}}; span 0.832 m"
+},
+{
+"id": "animajs:brown-bear",
+"kind": "module",
+"name": "brown bear",
+"category": "predators",
+"tags": [
+"animal",
+"brown",
+"bear",
+"predators"
+],
+"files": [
+"assets/animals-predators.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"brown-bear\"}}; span 2.33 m"
+},
+{
+"id": "animajs:raccoon",
+"kind": "module",
+"name": "raccoon",
+"category": "predators",
+"tags": [
+"animal",
+"raccoon",
+"predators"
+],
+"files": [
+"assets/animals-predators.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"raccoon\"}}; span 0.86 m"
+},
+{
+"id": "animajs:raccoon-dog",
+"kind": "module",
+"name": "raccoon dog",
+"category": "predators",
+"tags": [
+"animal",
+"raccoon",
+"dog",
+"predators"
+],
+"files": [
+"assets/animals-predators.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"raccoon-dog\"}}; span 0.874 m"
+},
+{
+"id": "animajs:golden-jackal",
+"kind": "module",
+"name": "golden jackal",
+"category": "predators",
+"tags": [
+"animal",
+"golden",
+"jackal",
+"predators"
+],
+"files": [
+"assets/animals-predators.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"golden-jackal\"}}; span 1.21 m"
+},
+{
+"id": "animajs:leveret",
+"kind": "module",
+"name": "leveret",
+"category": "burrows",
+"tags": [
+"animal",
+"leveret",
+"burrows"
+],
+"files": [
+"assets/animals-burrows.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"leveret\"}}; span 0.3 m"
+},
+{
+"id": "animajs:rabbit-kit",
+"kind": "module",
+"name": "rabbit kit",
+"category": "burrows",
+"tags": [
+"animal",
+"rabbit",
+"kit",
+"burrows"
+],
+"files": [
+"assets/animals-burrows.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"rabbit-kit\"}}; span 0.282 m"
+},
+{
+"id": "animajs:mountain-hare",
+"kind": "module",
+"name": "mountain hare",
+"category": "burrows",
+"tags": [
+"animal",
+"mountain",
+"hare",
+"burrows"
+],
+"files": [
+"assets/animals-burrows.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"mountain-hare\"}}; span 0.479 m"
+},
+{
+"id": "animajs:alpine-marmot",
+"kind": "module",
+"name": "alpine marmot",
+"category": "burrows",
+"tags": [
+"animal",
+"alpine",
+"marmot",
+"burrows"
+],
+"files": [
+"assets/animals-burrows.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"alpine-marmot\"}}; span 0.634 m"
+},
+{
+"id": "animajs:european-hamster",
+"kind": "module",
+"name": "european hamster",
+"category": "burrows",
+"tags": [
+"animal",
+"european",
+"hamster",
+"burrows"
+],
+"files": [
+"assets/animals-burrows.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"european-hamster\"}}; span 0.381 m"
+},
+{
+"id": "animajs:european-ground-squirrel",
+"kind": "module",
+"name": "european ground squirrel",
+"category": "burrows",
+"tags": [
+"animal",
+"european",
+"ground",
+"squirrel",
+"burrows"
+],
+"files": [
+"assets/animals-burrows.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"european-ground-squirrel\"}}; span 0.417 m"
+},
+{
+"id": "animajs:eurasian-beaver",
+"kind": "module",
+"name": "eurasian beaver",
+"category": "riverbank",
+"tags": [
+"animal",
+"eurasian",
+"beaver",
+"riverbank"
+],
+"files": [
+"assets/animals-riverbank.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"eurasian-beaver\"}}; span 1.3 m"
+},
+{
+"id": "animajs:coypu",
+"kind": "module",
+"name": "coypu",
+"category": "riverbank",
+"tags": [
+"animal",
+"coypu",
+"riverbank"
+],
+"files": [
+"assets/animals-riverbank.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"coypu\"}}; span 0.991 m"
+},
+{
+"id": "animajs:muskrat",
+"kind": "module",
+"name": "muskrat",
+"category": "riverbank",
+"tags": [
+"animal",
+"muskrat",
+"riverbank"
+],
+"files": [
+"assets/animals-riverbank.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"muskrat\"}}; span 0.717 m"
+},
+{
+"id": "animajs:water-vole",
+"kind": "module",
+"name": "water vole",
+"category": "riverbank",
+"tags": [
+"animal",
+"water",
+"vole",
+"riverbank"
+],
+"files": [
+"assets/animals-riverbank.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"water-vole\"}}; span 0.457 m"
+},
+{
+"id": "animajs:pheasant-hen",
+"kind": "module",
+"name": "pheasant hen",
+"category": "gamebirds",
+"tags": [
+"animal",
+"pheasant",
+"hen",
+"gamebirds"
+],
+"files": [
+"assets/animals-gamebirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"pheasant-hen\"}}; span 0.78 m"
+},
+{
+"id": "animajs:grey-partridge",
+"kind": "module",
+"name": "grey partridge",
+"category": "gamebirds",
+"tags": [
+"animal",
+"grey",
+"partridge",
+"gamebirds"
+],
+"files": [
+"assets/animals-gamebirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"grey-partridge\"}}; span 0.48 m"
+},
+{
+"id": "animajs:common-quail",
+"kind": "module",
+"name": "common quail",
+"category": "gamebirds",
+"tags": [
+"animal",
+"common",
+"quail",
+"gamebirds"
+],
+"files": [
+"assets/animals-gamebirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"common-quail\"}}; span 0.34 m"
+},
+{
+"id": "animajs:capercaillie",
+"kind": "module",
+"name": "capercaillie",
+"category": "gamebirds",
+"tags": [
+"animal",
+"capercaillie",
+"gamebirds"
+],
+"files": [
+"assets/animals-gamebirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"capercaillie\"}}; span 1.25 m"
+},
+{
+"id": "animajs:black-grouse",
+"kind": "module",
+"name": "black grouse",
+"category": "gamebirds",
+"tags": [
+"animal",
+"black",
+"grouse",
+"gamebirds"
+],
+"files": [
+"assets/animals-gamebirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"black-grouse\"}}; span 0.74 m"
+},
+{
+"id": "animajs:hazel-grouse",
+"kind": "module",
+"name": "hazel grouse",
+"category": "gamebirds",
+"tags": [
+"animal",
+"hazel",
+"grouse",
+"gamebirds"
+],
+"files": [
+"assets/animals-gamebirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"hazel-grouse\"}}; span 0.54 m"
+},
+{
+"id": "animajs:rock-ptarmigan",
+"kind": "module",
+"name": "rock ptarmigan",
+"category": "gamebirds",
+"tags": [
+"animal",
+"rock",
+"ptarmigan",
+"gamebirds"
+],
+"files": [
+"assets/animals-gamebirds.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"rock-ptarmigan\"}}; span 0.55 m"
+},
+{
+"id": "animajs:horse",
+"kind": "module",
+"name": "horse",
+"category": "equines",
+"tags": [
+"animal",
+"horse",
+"equines"
+],
+"files": [
+"assets/animals-equines.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"horse\"}}; span 2.56 m"
+},
+{
+"id": "animajs:grey-horse",
+"kind": "module",
+"name": "grey horse",
+"category": "equines",
+"tags": [
+"animal",
+"grey",
+"horse",
+"equines"
+],
+"files": [
+"assets/animals-equines.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"grey-horse\"}}; span 2.47 m"
+},
+{
+"id": "animajs:draft-horse",
+"kind": "module",
+"name": "draft horse",
+"category": "equines",
+"tags": [
+"animal",
+"draft",
+"horse",
+"equines"
+],
+"files": [
+"assets/animals-equines.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"draft-horse\"}}; span 2.81 m"
+},
+{
+"id": "animajs:pony",
+"kind": "module",
+"name": "pony",
+"category": "equines",
+"tags": [
+"animal",
+"pony",
+"equines"
+],
+"files": [
+"assets/animals-equines.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"pony\"}}; span 1.69 m"
+},
+{
+"id": "animajs:foal",
+"kind": "module",
+"name": "foal",
+"category": "equines",
+"tags": [
+"animal",
+"foal",
+"equines"
+],
+"files": [
+"assets/animals-equines.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"foal\"}}; span 1.44 m"
+},
+{
+"id": "animajs:donkey",
+"kind": "module",
+"name": "donkey",
+"category": "equines",
+"tags": [
+"animal",
+"donkey",
+"equines"
+],
+"files": [
+"assets/animals-equines.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"donkey\"}}; span 1.99 m"
+},
+{
+"id": "animajs:cow",
+"kind": "module",
+"name": "cow",
+"category": "cattle",
+"tags": [
+"animal",
+"cow",
+"cattle"
+],
+"files": [
+"assets/animals-cattle.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"cow\"}}; span 2.53 m"
+},
+{
+"id": "animajs:simmental-cow",
+"kind": "module",
+"name": "simmental cow",
+"category": "cattle",
+"tags": [
+"animal",
+"simmental",
+"cow",
+"cattle"
+],
+"files": [
+"assets/animals-cattle.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"simmental-cow\"}}; span 2.4 m"
+},
+{
+"id": "animajs:highland-cow",
+"kind": "module",
+"name": "highland cow",
+"category": "cattle",
+"tags": [
+"animal",
+"highland",
+"cow",
+"cattle"
+],
+"files": [
+"assets/animals-cattle.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"highland-cow\"}}; span 2.15 m"
+},
+{
+"id": "animajs:bull",
+"kind": "module",
+"name": "bull",
+"category": "cattle",
+"tags": [
+"animal",
+"bull",
+"cattle"
+],
+"files": [
+"assets/animals-cattle.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"bull\"}}; span 2.65 m"
+},
+{
+"id": "animajs:calf",
+"kind": "module",
+"name": "calf",
+"category": "cattle",
+"tags": [
+"animal",
+"calf",
+"cattle"
+],
+"files": [
+"assets/animals-cattle.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"calf\"}}; span 1.19 m"
+},
+{
+"id": "animajs:water-buffalo",
+"kind": "module",
+"name": "water buffalo",
+"category": "cattle",
+"tags": [
+"animal",
+"water",
+"buffalo",
+"cattle"
+],
+"files": [
+"assets/animals-cattle.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"water-buffalo\"}}; span 2.58 m"
+},
+{
+"id": "animajs:sheep",
+"kind": "module",
+"name": "sheep",
+"category": "flock",
+"tags": [
+"animal",
+"sheep",
+"flock"
+],
+"files": [
+"assets/animals-flock.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"sheep\"}}; span 1.19 m"
+},
+{
+"id": "animajs:ram",
+"kind": "module",
+"name": "ram",
+"category": "flock",
+"tags": [
+"animal",
+"ram",
+"flock"
+],
+"files": [
+"assets/animals-flock.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"ram\"}}; span 1.42 m"
+},
+{
+"id": "animajs:lamb",
+"kind": "module",
+"name": "lamb",
+"category": "flock",
+"tags": [
+"animal",
+"lamb",
+"flock"
+],
+"files": [
+"assets/animals-flock.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"lamb\"}}; span 0.645 m"
+},
+{
+"id": "animajs:goat",
+"kind": "module",
+"name": "goat",
+"category": "flock",
+"tags": [
+"animal",
+"goat",
+"flock"
+],
+"files": [
+"assets/animals-flock.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"goat\"}}; span 1.28 m"
+},
+{
+"id": "animajs:billy-goat",
+"kind": "module",
+"name": "billy goat",
+"category": "flock",
+"tags": [
+"animal",
+"billy",
+"goat",
+"flock"
+],
+"files": [
+"assets/animals-flock.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"billy-goat\"}}; span 1.57 m"
+},
+{
+"id": "animajs:goat-kid",
+"kind": "module",
+"name": "goat kid",
+"category": "flock",
+"tags": [
+"animal",
+"goat",
+"kid",
+"flock"
+],
+"files": [
+"assets/animals-flock.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"goat-kid\"}}; span 0.566 m"
+},
+{
+"id": "animajs:alpaca",
+"kind": "module",
+"name": "alpaca",
+"category": "flock",
+"tags": [
+"animal",
+"alpaca",
+"flock"
+],
+"files": [
+"assets/animals-flock.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"alpaca\"}}; span 1.46 m"
+},
+{
+"id": "animajs:llama",
+"kind": "module",
+"name": "llama",
+"category": "flock",
+"tags": [
+"animal",
+"llama",
+"flock"
+],
+"files": [
+"assets/animals-flock.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"llama\"}}; span 2.02 m"
+},
+{
+"id": "animajs:pig",
+"kind": "module",
+"name": "pig",
+"category": "farmyard",
+"tags": [
+"animal",
+"pig",
+"farmyard"
+],
+"files": [
+"assets/animals-farmyard.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"pig\"}}; span 1.64 m"
+},
+{
+"id": "animajs:saddleback-pig",
+"kind": "module",
+"name": "saddleback pig",
+"category": "farmyard",
+"tags": [
+"animal",
+"saddleback",
+"pig",
+"farmyard"
+],
+"files": [
+"assets/animals-farmyard.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"saddleback-pig\"}}; span 1.69 m"
+},
+{
+"id": "animajs:piglet",
+"kind": "module",
+"name": "piglet",
+"category": "farmyard",
+"tags": [
+"animal",
+"piglet",
+"farmyard"
+],
+"files": [
+"assets/animals-farmyard.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"piglet\"}}; span 0.52 m"
+},
+{
+"id": "animajs:domestic-rabbit",
+"kind": "module",
+"name": "domestic rabbit",
+"category": "farmyard",
+"tags": [
+"animal",
+"domestic",
+"rabbit",
+"farmyard"
+],
+"files": [
+"assets/animals-farmyard.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"domestic-rabbit\"}}; span 0.36 m"
+},
+{
+"id": "animajs:lop-rabbit",
+"kind": "module",
+"name": "lop rabbit",
+"category": "farmyard",
+"tags": [
+"animal",
+"lop",
+"rabbit",
+"farmyard"
+],
+"files": [
+"assets/animals-farmyard.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"lop-rabbit\"}}; span 0.382 m"
+},
+{
+"id": "animajs:border-collie",
+"kind": "module",
+"name": "border collie",
+"category": "companions",
+"tags": [
+"animal",
+"border",
+"collie",
+"companions"
+],
+"files": [
+"assets/animals-companions.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"border-collie\"}}; span 1.32 m"
+},
+{
+"id": "animajs:shepherd-dog",
+"kind": "module",
+"name": "shepherd dog",
+"category": "companions",
+"tags": [
+"animal",
+"shepherd",
+"dog",
+"companions"
+],
+"files": [
+"assets/animals-companions.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"shepherd-dog\"}}; span 1.64 m"
+},
+{
+"id": "animajs:dachshund",
+"kind": "module",
+"name": "dachshund",
+"category": "companions",
+"tags": [
+"animal",
+"dachshund",
+"companions"
+],
+"files": [
+"assets/animals-companions.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"dachshund\"}}; span 0.886 m"
+},
+{
+"id": "animajs:kitten",
+"kind": "module",
+"name": "kitten",
+"category": "companions",
+"tags": [
+"animal",
+"kitten",
+"companions"
+],
+"files": [
+"assets/animals-companions.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"kitten\"}}; span 0.381 m"
+},
+{
+"id": "animajs:persian-cat",
+"kind": "module",
+"name": "persian cat",
+"category": "cats",
+"tags": [
+"animal",
+"persian",
+"cat",
+"cats"
+],
+"files": [
+"assets/animals-cats.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"persian-cat\"}}; span 0.564 m"
+},
+{
+"id": "animajs:persian-kitten",
+"kind": "module",
+"name": "persian kitten",
+"category": "cats",
+"tags": [
+"animal",
+"persian",
+"kitten",
+"cats"
+],
+"files": [
+"assets/animals-cats.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"persian-kitten\"}}; span 0.327 m"
+},
+{
+"id": "animajs:norwegian-forest-cat",
+"kind": "module",
+"name": "norwegian forest cat",
+"category": "cats",
+"tags": [
+"animal",
+"norwegian",
+"forest",
+"cat",
+"cats"
+],
+"files": [
+"assets/animals-cats.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"norwegian-forest-cat\"}}; span 0.852 m"
+},
+{
+"id": "animajs:norwegian-forest-kitten",
+"kind": "module",
+"name": "norwegian forest kitten",
+"category": "cats",
+"tags": [
+"animal",
+"norwegian",
+"forest",
+"kitten",
+"cats"
+],
+"files": [
+"assets/animals-cats.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"norwegian-forest-kitten\"}}; span 0.427 m"
+},
+{
+"id": "animajs:siamese-cat",
+"kind": "module",
+"name": "siamese cat",
+"category": "cats",
+"tags": [
+"animal",
+"siamese",
+"cat",
+"cats"
+],
+"files": [
+"assets/animals-cats.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"siamese-cat\"}}; span 0.774 m"
+},
+{
+"id": "animajs:siamese-kitten",
+"kind": "module",
+"name": "siamese kitten",
+"category": "cats",
+"tags": [
+"animal",
+"siamese",
+"kitten",
+"cats"
+],
+"files": [
+"assets/animals-cats.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"siamese-kitten\"}}; span 0.387 m"
+},
+{
+"id": "animajs:rooster",
+"kind": "module",
+"name": "rooster",
+"category": "poultry",
+"tags": [
+"animal",
+"rooster",
+"poultry"
+],
+"files": [
+"assets/animals-poultry.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"rooster\"}}; span 0.93 m"
+},
+{
+"id": "animajs:hen",
+"kind": "module",
+"name": "hen",
+"category": "poultry",
+"tags": [
+"animal",
+"hen",
+"poultry"
+],
+"files": [
+"assets/animals-poultry.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"hen\"}}; span 0.74 m"
+},
+{
+"id": "animajs:chick",
+"kind": "module",
+"name": "chick",
+"category": "poultry",
+"tags": [
+"animal",
+"chick",
+"poultry"
+],
+"files": [
+"assets/animals-poultry.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"chick\"}}; span 0.24 m"
+},
+{
+"id": "animajs:turkey",
+"kind": "module",
+"name": "turkey",
+"category": "poultry",
+"tags": [
+"animal",
+"turkey",
+"poultry"
+],
+"files": [
+"assets/animals-poultry.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"turkey\"}}; span 1.45 m"
+},
+{
+"id": "animajs:guinea-fowl",
+"kind": "module",
+"name": "guinea fowl",
+"category": "poultry",
+"tags": [
+"animal",
+"guinea",
+"fowl",
+"poultry"
+],
+"files": [
+"assets/animals-poultry.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"guinea-fowl\"}}; span 0.72 m"
+},
+{
+"id": "animajs:domestic-duck",
+"kind": "module",
+"name": "domestic duck",
+"category": "poultry",
+"tags": [
+"animal",
+"domestic",
+"duck",
+"poultry"
+],
+"files": [
+"assets/animals-poultry.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"domestic-duck\"}}; span 0.82 m"
+},
+{
+"id": "animajs:domestic-goose",
+"kind": "module",
+"name": "domestic goose",
+"category": "poultry",
+"tags": [
+"animal",
+"domestic",
+"goose",
+"poultry"
+],
+"files": [
+"assets/animals-poultry.glb",
+"LICENSE",
+"THIRD_PARTY.md",
+"assets/credits/InsectWorld.txt"
+],
+"license": "MIT",
+"license_url": "https://github.com/maxliebscher/animaJS/blob/bef3fd346645c4d68bac266a99fc3e52da5f2690/LICENSE",
+"author": "maxliebscher (animaJS)",
+"notes": "add_scene_module {\"src\":\"wildlife/scene.js\",\"params\":{\"species\":\"domestic-goose\"}}; span 1.55 m"
+},
+{
+"id": "eteru:runtime",
+"kind": "module",
+"name": "Eteru VFX runtime",
+"tags": [
+"eteru",
+"vfx",
+"effects",
+"runtime"
+],
+"files": [
+"dist/effect.mjs",
+"dist/licenses.txt"
+],
+"license": "Apache-2.0",
+"license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+"author": "SunneV",
+"notes": "effect renderer of scenes/vfx/scene.js (the module fetches it itself)"
+},
+{
+"id": "eteru:astral-bloom",
+"kind": "module",
+"name": "Astral Bloom",
+"raw": true,
+"files": [
+"examples/astral-bloom.composition.json"
+],
+"tags": [
+"vfx",
+"effect",
+"astral",
+"bloom",
+"tsubunova",
+"lotus",
+"bloom",
+"astral"
+],
+"license": "Apache-2.0",
+"license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+"author": "SunneV",
+"notes": "add_scene_module {\"src\":\"vfx/scene.js\",\"params\":{\"file\":\"eteru/examples/astral-bloom.composition.json\"}}; 5.5 s; Sapphire and gold multi-tier luminous lotus petals with orbital stardust and crystal edge filigree."
+},
+{
+"id": "eteru:aurora-weave",
+"kind": "module",
+"name": "Aurora Weave",
+"raw": true,
+"files": [
+"examples/aurora-weave.composition.json"
+],
+"tags": [
+"vfx",
+"effect",
+"aurora",
+"weave",
+"tsubunova",
+"aurora",
+"helix",
+"prismatic"
+],
+"license": "Apache-2.0",
+"license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+"author": "SunneV",
+"notes": "add_scene_module {\"src\":\"vfx/scene.js\",\"params\":{\"file\":\"eteru/examples/aurora-weave.composition.json\"}}; 6.0 s; Iridescent aurora ribbons woven with counter-rotating orbital helices and soft rune bloom (TsubuNova MIT RE adaptation)."
+},
+{
+"id": "eteru:furnace-breath",
+"kind": "module",
+"name": "Furnace Breath",
+"raw": true,
+"files": [
+"examples/furnace-breath.effect.json"
+],
+"tags": [
+"vfx",
+"effect",
+"furnace",
+"breath"
+],
+"license": "Apache-2.0",
+"license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+"author": "SunneV",
+"notes": "add_scene_module {\"src\":\"vfx/scene.js\",\"params\":{\"file\":\"eteru/examples/furnace-breath.effect.json\"}}; 4.7 s; A turbulent jet of flame fed by a moving emitter, with a billowing front, soot and ballistic sparks."
+},
+{
+"id": "eteru:chronoshatter-astrolabe",
+"kind": "module",
+"name": "Chronoshatter Astrolabe",
+"raw": true,
+"files": [
+"assets/showcase/chronoshatter-astrolabe.vfx.json"
+],
+"tags": [
+"vfx",
+"effect",
+"chronoshatter",
+"astrolabe"
+],
+"license": "Apache-2.0",
+"license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+"author": "SunneV",
+"notes": "add_scene_module {\"src\":\"vfx/scene.js\",\"params\":{\"file\":\"eteru/assets/showcase/chronoshatter-astrolabe.vfx.json\"}}; 4.6 s; Tri-axial armillary rings erupt prismatic time-shards, freeze them motionless in mid-air stasis, and rewind them into the core."
+},
+{
+"id": "eteru:ferrofluid-crucible",
+"kind": "module",
+"name": "Ferrofluid Crucible",
+"raw": true,
+"files": [
+"assets/showcase/ferrofluid-crucible.vfx.json"
+],
+"tags": [
+"vfx",
+"effect",
+"ferrofluid",
+"crucible"
+],
+"license": "Apache-2.0",
+"license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+"author": "SunneV",
+"notes": "add_scene_module {\"src\":\"vfx/scene.js\",\"params\":{\"file\":\"eteru/assets/showcase/ferrofluid-crucible.vfx.json\"}}; 3.8 s; An obsidian liquid-metal sphere bristles with magnetic spikes over molten fissures before hurling slag and ricocheting forge sparks."
+},
+{
+"id": "eteru:golden-loom",
+"kind": "module",
+"name": "Golden Loom",
+"raw": true,
+"files": [
+"assets/showcase/golden-loom.vfx.json"
+],
+"tags": [
+"vfx",
+"effect",
+"golden",
+"loom"
+],
+"license": "Apache-2.0",
+"license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+"author": "SunneV",
+"notes": "add_scene_module {\"src\":\"vfx/scene.js\",\"params\":{\"file\":\"eteru/assets/showcase/golden-loom.vfx.json\"}}; 3.6 s; Six luminous needles stitch a hyperboloid corset of taut golden threads that vibrate in standing-wave harmonics before cinching shut."
+},
+{
+"id": "eteru:heart-of-the-eclipse",
+"kind": "module",
+"name": "Heart of the Eclipse",
+"raw": true,
+"files": [
+"assets/showcase/heart-of-the-eclipse.vfx.json"
+],
+"tags": [
+"vfx",
+"effect",
+"heart",
+"of",
+"the",
+"eclipse"
+],
+"license": "Apache-2.0",
+"license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+"author": "SunneV",
+"notes": "add_scene_module {\"src\":\"vfx/scene.js\",\"params\":{\"file\":\"eteru/assets/showcase/heart-of-the-eclipse.vfx.json\"}}; 8 s; A black sun floats over a tidal lotus. A copper seal feeds its orbit until a pair of waves escape across the pool."
+},
+{
+"id": "eteru:mycelial-nocturne-bloom",
+"kind": "module",
+"name": "Mycelial Nocturne Bloom",
+"raw": true,
+"files": [
+"assets/showcase/mycelial-nocturne-bloom.vfx.json"
+],
+"tags": [
+"vfx",
+"effect",
+"mycelial",
+"nocturne",
+"bloom"
+],
+"license": "Apache-2.0",
+"license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+"author": "SunneV",
+"notes": "add_scene_module {\"src\":\"vfx/scene.js\",\"params\":{\"file\":\"eteru/assets/showcase/mycelial-nocturne-bloom.vfx.json\"}}; 6.4 s; Branching bioluminescent hyphae creep across the soil, sprouting translucent chalices that exhale drifting medusa spores."
+},
+{
+"id": "eteru:blocks",
+"kind": "module",
+"name": "Eteru VFX blocks reference",
+"raw": true,
+"license": "Apache-2.0",
+"license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+"author": "SunneV",
+"tags": [
+"vfx",
+"blocks",
+"reference",
+"eteru"
+],
+"files": [
+"docs/BLOCKS.md",
+"src/blocks/catalog.js"
+],
+"notes": "the blk-* kinds and their parameters, to write a params.doc for vfx/scene.js: {\"format\":\"eteru-vfx/1\",\"level\":\"effect\",\"palette\":[3 hex],\"duration\":s,\"seed\":n,\"render\":{\"kind\":\"blk-...\",\"params\":{}}}"
 }
 ]
 }

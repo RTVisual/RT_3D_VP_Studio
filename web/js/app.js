@@ -13,7 +13,7 @@ import { TrackAudioPlayer } from './audio_tracks.js?v=0.8.7&r=1';
 import { applyModelLoaderMixin } from './model_loader.js?v=0.9.1&r=1';
 import { applyTrackManagerMixin } from './track_manager.js?v=0.8.9&r=8';
 import { applyVPConditioningMixin } from './vp_conditioning.js?v=0.8.9&r=2';
-import { applyWorldGenMixin, WORLDGEN_OPS } from './worldgen.js?v=0.9.1&r=3';
+import { applyWorldGenMixin, WORLDGEN_OPS } from './worldgen.js?v=0.9.1&r=4';
 // Grid object (type 'plane'): agent object_type aliases
 const PLANE_TYPES = ['plane', 'floor', 'ground', 'grid_plane'];
 // View state: where the user looks, how the viewport is split, the playhead. Saved with the scene but not part of the

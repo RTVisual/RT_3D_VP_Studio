@@ -13,5 +13,8 @@
 - 0.8.6 造场景：素材库（`rt_library`、`place_asset`，CC0、用到才下载到 `input/3d_assets/library/rtvp/`）、代码建模 `build_model`（看四视图预览）、
   `generate_terrain` / `scatter` / `generate_room` / `generate_street`、`set_material` 的 `texture`、`set_environment` 的 `hdri`；
   看图建场景 `set_reference_image` → `calibrate_camera` → `place_from_image` → `compare_reference`，或 `build_scene`（AGENT_REFERENCE 第 14 节）。
+- 0.9.2 动物、特效、bob 建模：`add_scene_module` 的 `src` 多了 `wildlife/scene.js`（animaJS 的 263 个物种，`params.species`，真实尺寸，昆虫给 `scale` 10–20，`count` / `path` 成群或沿路线走）
+  和 `vfx/scene.js`（Eteru 效果，`params.file`，只支持 WebGL），代码和模型第一次用时自己下载，物种和效果用 `rt_library` 搜 `kind:"module"`；
+  `build_model` 加 `"backend":"bob"` 跑用户自己装的 bob，返回 `checks`（每个零件的封闭性、体积、包围盒、警告）。日常说法怎么对应见 SKILL.md 第 17 条，参数见 AGENT_REFERENCE 14.2 / 14.3.1。
 - 参数手册：`AGENT_REFERENCE.md`；ops 定义：`web/ops.schema.json`；生成：`docs/GENERATION.md`。
 - 0.8.7：测试 / 预览先出首帧、中间帧、尾帧（`rt_render_shot` 的 `frames='first,mid,last'`，ComfyUI 用 `rt_capture_preview` 的 `frame`），单帧没问题再问用户要不要出完整序列或视频（SKILL.md 第 2 节）。

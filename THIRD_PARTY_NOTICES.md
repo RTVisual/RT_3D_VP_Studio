@@ -66,4 +66,16 @@ Models, textures, HDRIs and LUTs fetched by the asset library (`rt_library` / `p
 RT 3D VP Studio. Each keeps the license shown in the library (Poly Haven, ambientCG, Kenney, Quaternius: CC0; items
 marked `restricted` are never picked automatically). Users are responsible for the licenses of what they download.
 
+The scene modules `scenes/wildlife/scene.js` and `scenes/vfx/scene.js` are adapters written for RT 3D VP Studio. What
+they play is fetched on first use, with its notices, and is not distributed with RT 3D VP Studio:
+
+| Fetched | From | License | Copyright |
+|---|---|---|---|
+| animaJS (code and animal models) | https://github.com/maxliebscher/animaJS, release pinned in `rt_vp/data/github_catalog.json` | MIT | © 2026 maxliebscher |
+| 63 insect models inside animaJS | adapted from Insect World | MIT | © 2026 xr843 (`assets/credits/InsectWorld.txt`) |
+| Eteru ThreeJS VFX renderer and example effects | https://github.com/SunneV/Eteru-ThreeJS-VFX, release zip pinned by sha256 | Apache-2.0 | SunneV (`dist/licenses.txt`) |
+
+`build_model` backend `bob` runs Bob (https://github.com/Bndrwe/bob, MIT), a program the user installs. RT 3D VP Studio
+does not distribute or download it.
+
 Generation models: see MODEL_LICENSES.md.

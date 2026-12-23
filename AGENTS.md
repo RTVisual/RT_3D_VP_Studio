@@ -18,5 +18,6 @@
   `build_model` 加 `"backend":"bob"` 跑用户自己装的 bob，返回 `checks`（每个零件的封闭性、体积、包围盒、警告）。日常说法怎么对应见 SKILL.md 第 17 条，参数见 AGENT_REFERENCE 14.2 / 14.3.1。
 - 0.9.2 序列帧特效：`add_flipbook`，`file`（TsubuNova 导出的 `Atlas.json`，或行列式 PNG）直接播；`project:"tsubunova:<id>"` 调用户自己装的 TsubuNova 按相机方向渲染，
   没装时返回 `skipped` 和下载地址，不要替用户装（SKILL.md 第 18 条，AGENT_REFERENCE 14.3.1）。
+- 0.9.2 导入 Blender 场景：用户给 `.blend` 时用 `rt_import_blend`（只用于独立工作室），细节在 SKILL.md 的“导入 Blender 场景”。
 - 参数手册：`AGENT_REFERENCE.md`；ops 定义：`web/ops.schema.json`；生成：`docs/GENERATION.md`。
 - 0.8.7：测试 / 预览先出首帧、中间帧、尾帧（`rt_render_shot` 的 `frames='first,mid,last'`，ComfyUI 用 `rt_capture_preview` 的 `frame`），单帧没问题再问用户要不要出完整序列或视频（SKILL.md 第 2 节）。

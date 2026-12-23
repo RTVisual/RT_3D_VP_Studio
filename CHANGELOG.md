@@ -1,5 +1,18 @@
 ## [未发布]
 
+- **Agent 能导入 Blender 场景，也能读到配乐、环境和渲染设置（0.9.2）**（`mcp_server.py`、`rt_vp/server_core.py`、`rt_vp/agent_view.py`）：
+  - 新 MCP 工具 `rt_import_blend`（共 24 个）：调用 `rt_blend.py`；超过一次调用的等待时间就返回 `job_id`，再调一次接着等。它能指定要运行的 Blender 程序，所以不在 Codex 的免确认名单里。各份 Agent 说明都写了什么时候用它。
+  - 修复：`set_audio`、`set_environment`、`set_render_profile` 写进场景的内容，`rt_inspect_stage` 读不回来（有配乐也显示 0 条音轨）。场景摘要现在带上这三项。
+  - 回归：`tests/agent/agent_check.py` 加这两部分的检查。
+
+- **一条命令导入 Blender 场景 `rt_blend.py`（0.9.2）**（`rt_blend.py`、`rt_vp/blend_convert.py`、`scenes/blend/scene.js`）：`python3 rt_blend.py 场景.blend` 把网格、材质、骨骼和物体动画、相机、镜头、灯光、天空和色彩管理带进 RTVP，生成项目并在工作室里打开。
+  - **.blend 一直是源文件，不会被改写**：再导入一次（或用 `--watch`，每次保存自动导入）时，工作室里改过的相机、镜头、灯光、部件位置和设置保留，其余跟 .blend 走；形状和材质没变的物体沿用上次的烘焙贴图。
+  - **转换**在后台用 `build_model` 的 sand3d 环境（Blender 4.5 的 Python）做：一个 GLB 加天空 HDR 和色彩 LUT；glTF 表达不了的（逐帧的灯光、可见性、材质数值）写在 GLB 的场景附加数据里，由内置模块 `blend/scene.js` 按舞台帧播放。`--blender` 可以换成装好的 Blender 程序。
+  - **室内光**：实时渲染里天空光会穿墙，光线也不反弹。相机在室内的镜头，导入时用 Cycles 在场景里取环境图并校准亮度，代替天空照明；室外的镜头不变。
+  - 实测（和 Cycles 的同一帧比，0–255）：有灯或窗的室内测试房间平均差 5–11。一个 4000 万个三角形、910 张贴图的室内场景：首次导入约 9 分钟，之后约 2 分半，内存最高 21 GB，在工作室里几秒打开。
+  - 已知限制（每次导入会列出遇到的）：体积雾、合成器、灯光链接、动画贴图不带入，镜头移轴用转动相机近似；只靠发光物体照明的房间偏亮；路径追踪约在 2000 万个三角形、300 张贴图以内。用 `--blender` 指定的 Blender 5.3.1 导入过一个 5.3.1 的场景（384 个物体、1830 万个三角形、11 个镜头）。
+  - 回归：`tests/regress/blend_check.py`（17 项，和 Cycles 的画面对照）。
+
 - **用 three 开发版（r188dev）的项目在没下载过它的机器上打不开场景模块（0.9.2）**（`rt_vp/server_core.py`、`download_vendor.py`、`web/js/scene_modules.js`）：Windows 上打开 pendulum 场景全黑，模块一行报 “Failed to fetch dynamically imported module: …/pendulum/scene.js”。原因：r188dev 是按项目启用的可选构建，启动时的检查跳过它，只有手动运行 `download_vendor.py` 才会下载或更新；那台机器上它的文件缺失（或还是旧提交的），模块引用的 `LightProbeGridVoxelBaker.js` 取不到，整个模块就加载失败，而项目的曝光照常生效，所以画面全黑。
   - 现在页面第一次请求某个可选构建的文件时，服务端先核对这个构建（每次运行只核对一次），缺的、和固定校验值不符的文件从固定的 three.js 提交下载并校验后再响应。独立工作室和 ComfyUI 插件都走这条路。整套 525 个文件改成 8 路并行下载，实测 16 秒；有一个文件校验不过就什么都不写。
   - 下载不了时（连不上 raw.githubusercontent.com）：启动工作室的窗口里打印缺哪个构建和补救命令；模块一行的报错前面加一句说明（模块文件或它引用的文件没取到），不再只有浏览器那句英文。

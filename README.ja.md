@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/525e879b-edf9-48de-8423-e6c952e1eee3
 [![python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![three.js](https://img.shields.io/badge/three.js-r187-000000?logo=threedotjs&logoColor=white)](THIRD_PARTY_NOTICES.md)
 [![ComfyUI](https://img.shields.io/badge/ComfyUI-custom%20node-8a2be2)](#comfyui-連携パスを動画モデルへ)
-[![MCP](https://img.shields.io/badge/MCP-23%20tools-ff6b35)](#agent--mcp)
+[![MCP](https://img.shields.io/badge/MCP-24%20tools-ff6b35)](#agent--mcp)
 
 [概要](#概要) · [チュートリアル](#チュートリアル) · [機能](#機能) · [MCP](#rt-3d-vp-studio--mcp) · [構成](#技術構成) · [流れ](#使い方の流れ) · [インストール](#インストール) · [ライセンス](#ライセンスと免責事項)
 
@@ -62,7 +62,7 @@ AI が見えないところで作業するブラックボックスではあり�
 | カメラ | 焦点距離、フォーカス、ダッチアングル、`look_at` による照準。ドリー、オービット、パン、クレーン、フォロー、ドリーズーム、手持ちの揺れ、肩越しなどのプロシージャルなカメラワークプリセット |
 | レンダリング | 画質 `draft` → `film`、トーンマッピング（Neutral / AgX / ACES）、AO、ソフトシャドウ、被写界深度、モーションブラー。オプションでパストレーシング |
 | 素材 | 必要に応じてダウンロードする CC0 素材ライブラリ（Poly Haven、ambientCG、Kenney、Quaternius など）、HDRI 環境、PBR マテリアルプリセット |
-| インポート | three.js のシーン JSON（エディタの書き出し、`Object3D.toJSON()`）を、ライト、背景、環境マップごと読み込み |
+| インポート | three.js のシーン JSON（エディタの書き出し、`Object3D.toJSON()`）を、ライト、背景、環境マップごと読み込み。Blender のシーン（`.blend`）もマテリアル、アニメーション、カメラ、ライトごと読み込み |
 
 ### スタンドアロン版から直接レンダリング
 
@@ -158,7 +158,7 @@ ComfyUI のカスタムノードとして、**🏛️3D Stage → 🎬Shots out*
 
 ```mermaid
 flowchart LR
-  A["🤖 エージェント<br/>Claude Code · Codex<br/>Antigravity<br/>MCP 23 ツール<br/>rt_ctl コマンドライン"]
+  A["🤖 エージェント<br/>Claude Code · Codex<br/>Antigravity<br/>MCP 24 ツール<br/>rt_ctl コマンドライン"]
   M["🖥️ RT モニター<br/>確認 · 評価 · 書き込み"]
   H["🏛️ ホスト（共通 API）<br/>スタンドアロン版 :8199<br/>ComfyUI ノード :8188"]
   A ~~~ M ~~~ H
@@ -338,7 +338,7 @@ macOS / Linux：
 
 `--codex` は必要に応じて `--claude`、`--antigravity`、`--all` に置き換えてください。スクリプトは最後に MCP の接続を確認します（確認だけなら `--check`）。ComfyUI に接続した場合は `setup` のあとに実行すると、エージェントと ComfyUI が同じ Python を使います。設定後はエージェントを再起動してください。
 
-MCP ツールは 23 個あり、よく使うのは `rt_inspect_stage`、`rt_apply_stage_ops`、`rt_validate_ops`、`rt_capture_preview`、`rt_render_shot`、`rt_configure_shots_out_and_queue`、`rt_generate`、`rt_get_review_feedback` です。各エージェントの設定は [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md)、操作のリファレンスは [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md) を参照してください。
+MCP ツールは 24 個あり、よく使うのは `rt_inspect_stage`、`rt_apply_stage_ops`、`rt_validate_ops`、`rt_capture_preview`、`rt_render_shot`、`rt_configure_shots_out_and_queue`、`rt_generate`、`rt_get_review_feedback` です。各エージェントの設定は [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md)、操作のリファレンスは [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md) を参照してください。
 
 <details>
 <summary><b>オプション：VGGT による 3D カメラ推定</b></summary>

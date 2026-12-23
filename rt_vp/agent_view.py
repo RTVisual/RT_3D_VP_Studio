@@ -122,6 +122,8 @@ def compact_stage(stage, detail="summary", query=None, ids=None, limit=300, touc
         "camera_shots": shots,
         "scene_layers": [_layer_row(l, query, ids) for l in stage.get("scene_layers") or [] if isinstance(l, dict)],
         "audio_tracks": stage.get("audio_tracks") or [],  # 0.8.7 set_audio / bake_module_audio
+        "environment": stage.get("environment"),
+        "render_profile": stage.get("render_profile"),
     }
     if len(sel) > limit:
         out["objects_truncated"] = {"shown": limit, "matching": len(sel),

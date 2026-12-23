@@ -51,7 +51,7 @@ python3 tools/setup_agent_hosts.py --all --uninstall            # 撤销（技�
 
 lite 工具集：`rt_doctor rt_inspect_stage rt_validate_ops rt_apply_stage_ops rt_lint_stage rt_list_assets rt_library rt_capture_preview
 rt_render_shot rt_configure_shots_out_and_queue rt_list_gen_models rt_generate rt_gen_job rt_monitor_status
-rt_get_review_feedback`（完整 23 个工具的描述约 7–8k token，lite 约 4.8k）。
+rt_get_review_feedback`（完整 24 个工具的描述约 7–8k token，lite 约 4.8k）。
 
 ## 2. 后端常驻（让任何 Agent 随时能连）
 

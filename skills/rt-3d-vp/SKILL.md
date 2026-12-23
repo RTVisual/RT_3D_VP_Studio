@@ -1,6 +1,6 @@
 ---
 name: rt-3d-vp
-description: 用 RT 3D VP Studio（独立工作室 :8199 或 ComfyUI :8188 插件）搭 3D 场景、摆相机和运镜、编排 Shot Edit、出片渲染、调用图像/视频生成、在 RT 监视器里审片。用户提到 3D 舞台、虚拟制片、机位、镜头、运镜、Shots out、RT 监视器、rtvp 时使用。
+description: 用 RT 3D VP Studio（独立工作室 :8199 或 ComfyUI :8188 插件）搭 3D 场景、摆相机和运镜、编排 Shot Edit、出片渲染、调用图像/视频生成、在 RT 监视器里审片。用户提到 3D 舞台、虚拟制片、机位、镜头、运镜、Shots out、RT 监视器、rtvp，或要把 .blend / three.js 场景导入 RTVP 时使用。
 version: 0.8.5
 license: MIT
 platforms: [linux, macos, windows]
@@ -107,6 +107,7 @@ MCP 调用最多等 45 秒：没做完返回 `status: running` + `job_id`。用 
 ## 7. 其它
 - 舞台音轨（0.8.7）：场景的 `audio_tracks`（`{"action":"set_audio","tracks":[{"name","file":"input/ 下的路径","start":舞台帧}]}`，替换整个列表，`append:true` 追加，`[]` 清空）。场景模块自己的声音（模块导出 `audio: {record, render}`，如 golden_line）用 `{"action":"bake_module_audio","module":"…"}` 离线渲染成 `input/3d_assets/<模块 id>_audio.wav` 并放上音轨（同名替换，可重跑）。编辑器（工作室和 ComfyUI 视口）在实时播放且勾选 Audio 时跟着时间轴播放音轨。ComfyUI 的 🏛️3D Stage 第三个输出 `audio_out`（AUDIO，按舞台帧范围混好，没有音轨时是静音），接 ComfyUI 自带的保存音频 / 视频节点出文件。Shot Edit 里不显示音轨。
 - 导入 Three.js 场景（threejs.org/editor 导出、`Object3D.toJSON()`、编辑器 `app.json`）：`rt_import_threejs`（`path`；`mode:"add"` 并入，`"replace"` 会清空舞台，先问用户；可先 `dry_run`）。背景 / 环境贴图（0.8.8，含 HDR）也导入，成为“自定义”环境；切预设后用 `set_environment {"preset":"custom"}` 切回。把返回的 `warnings` 告诉用户。GLB / FBX / OBJ 用 `add_object` + `modelFile`。
+- 导入 Blender 场景（0.9.2）：用户给的是 `.blend` 时用 MCP `rt_import_blend`（`path`），不用先从 Blender 导出 GLB。只用于独立工作室；大场景首次导入要几分钟，返回 `status:"running"` 就带 `job_id` 再调。`log` 里提示“文件由更新的 Blender 保存”时，用 `blender` 指定用户装的 Blender 程序再导一次。`.blend` 不会被改写，改过后再导入一次即可：工作室里改过的保留，其余跟 `.blend` 走。把 `log` 里“注意：”开头的几条告诉用户。
 - 项目管理（独立工作室）：`rt_project`（`action`：`status` / `list` / `new` / `open` / `save`）；新建空白场景直接用 `rt_project(action="new")`，不要对当前项目直接 `reset_scene` 以免自动保存覆盖旧文件（当前项目有未保存改动时先问用户，需要时传 `save_first:true`）。
 - 示例项目：`rt_samples`；`open=true` 会替换当前项目，先问用户。
 - 监视器批注：`rt_get_review_feedback` 的事件带标注图和笔画坐标（`camera_curve` / `select_region` / `motion_arrow`），格式见 AGENT_REFERENCE 第 13 节。

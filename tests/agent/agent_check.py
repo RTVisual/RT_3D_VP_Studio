@@ -8,6 +8,8 @@ in headless Chrome as the editor, then talks to it through mcp_server.py over st
             rt_apply_stage_ops echoes only the touched objects; rt_capture_preview returns files + an inline image
   routing   studio with a page open is called first; without one ComfyUI first (needs --comfy); pinning; studio-only
             routes and job lookups fall through to the other host
+  .blend    rt_import_blend makes a project in the running studio and opens it, waiting over several calls (needs the
+            sand3d environment: Blender as a Python module)
 
     venv/bin/python custom_nodes/RT_3D_VP_Studio/tests/agent/agent_check.py [--comfy http://127.0.0.1:8191]
 """
@@ -142,6 +144,16 @@ def main():
               and set(lt.get("counts") or {}) == {"error", "warn", "info"} and lsize < 8000,
               f"{lt.get('counts')} ({lsize} bytes)")
 
+        audio = {"name": "score", "file": "audio/score.wav", "start": 3}
+        mcp.tool("rt_apply_stage_ops", ops=[{"action": "set_audio", "tracks": [audio]}, {"action": "set_environment", "preset": "dusk"},
+                                            {"action": "set_render_profile", "quality": {"ssaa": 2}}])
+        for detail in ("summary", "full"):
+            st = mcp.tool("rt_inspect_stage", detail=detail)[0]["stage"]
+            check(f"inspect {detail}: soundtrack, environment and render profile read back", (st.get("audio_tracks") or [{}])[0].get("file") == audio["file"]
+                  and ((st.get("environment") or {}).get("sky") or {}).get("preset") == "dusk"
+                  and ((st.get("render_profile") or {}).get("quality") or {}).get("ssaa") == 2,
+                  str([st.get(k) for k in ("audio_tracks", "environment", "render_profile")])[:300])
+
         # routing
         comfy = (a.comfy or "http://127.0.0.1:1").rstrip("/")
         r1 = Router(comfy, studio, pinned=False, target="")
@@ -158,6 +170,37 @@ def main():
         if a.comfy:
             res = r2.call("GET", "/rt_3d_vp/live_state")
             check("ComfyUI answers when it is first", (res or {}).get("_host", "").startswith("comfyui"), (res or {}).get("_host"))
+
+        # a .blend
+        import mcp_server  # in this process, to make it answer long before any import can be done
+        import rtvp
+        rtvp._load_plugin_package()
+        from rt3dvp.rt_vp import sand3d_build
+        python, blend = sand3d_build.default_python(), os.path.join(tmp, "Agent Check.blend")
+        check("rt_import_blend: no such file -> error", mcp.tool("rt_import_blend", path=blend)[0].get("status") == "error")
+        check("rt_import_blend: unknown job -> error", mcp.tool("rt_import_blend", job_id="blend_0")[0].get("status") == "error")
+        if not os.path.isfile(python):
+            print("SKIP: rt_import_blend, the sand3d environment is not installed:", sand3d_build.SETUP)
+        else:
+            subprocess.run([python, "-I", "-B", "-c", "import bpy, sys; bpy.ops.wm.save_as_mainfile(filepath=sys.argv[1])", blend],
+                           check=True, stdout=subprocess.DEVNULL, timeout=120)
+            with open(blend, "rb") as f:
+                before = f.read()
+            mcp.tool("rt_project", action="save")
+            mcp_server.STANDALONE_URL, mcp_server.MAX_WAIT = studio, 0.1
+            res, again = (mcp_server._import_blend({"path": blend}) for _ in range(2))
+            mcp_server.MAX_WAIT, waits = 1, 0
+            check("rt_import_blend: still running -> job_id, the same import when asked again",
+                  res.get("status") == "running" and again.get("job_id") == res.get("job_id"), f"{res} {again}")
+            while res.get("status") == "running" and waits < 180:
+                res, waits = mcp_server._import_blend({"job_id": res["job_id"]}), waits + 1
+            proj = str(res.get("project"))
+            check("rt_import_blend: project made in the studio's folder", res.get("status") == "ok" and proj.startswith(tmp) and os.path.isfile(proj),
+                  f"{waits} more calls, {res}")
+            shown = get(studio + "/rt_3d_vp/standalone/project").get("path")
+            check("rt_import_blend: open in the studio", bool(shown) and os.path.realpath(shown) == os.path.realpath(proj), str(shown))
+            with open(blend, "rb") as f:
+                check("rt_import_blend: the .blend is not written", f.read() == before)
     finally:
         for p in (mcp,):
             if p:

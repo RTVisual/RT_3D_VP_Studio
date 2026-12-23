@@ -134,7 +134,8 @@ def toml_str(s):
 
 
 # read-only / stage-editing tools Codex may call without asking; rt_generate (uploads / money), rt_samples (replaces the
-# project), rt_stitch_film and rt_open_in_comfyui keep Codex's normal approval prompt
+# project), rt_import_blend (runs the Blender program it is given), rt_stitch_film and rt_open_in_comfyui keep Codex's
+# normal approval prompt
 CODEX_AUTO_APPROVE = ["rt_doctor", "rt_inspect_stage", "rt_validate_ops", "rt_apply_stage_ops", "rt_import_threejs", "rt_lint_stage",
                       "rt_list_assets", "rt_capture_preview", "rt_render_shot", "rt_configure_shots_out_and_queue",
                       "rt_list_gen_models", "rt_gen_job", "rt_gen_budget", "rt_get_shot_spec",

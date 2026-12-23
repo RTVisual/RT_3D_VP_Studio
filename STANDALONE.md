@@ -237,6 +237,7 @@ python3 rtvp.py generate 场景.json --shot Cam1 --model comfyui:krea2-turbo --m
 - **导出**：`python3 rtvp.py comfy-export 项目.rtvp.json --shot Cam1 [--gen none|i2i|flf2v|h3 --prompt "..."] --send`，导出为普通的 ComfyUI 工作流，并放进 ComfyUI 的工作流列表。工作室里对应的操作在“渲染镜头”面板的“在 ComfyUI 中打开”。
 - **导入**：`python3 rtvp.py import 工作流.json`，存成项目。
 - **导入 Three.js 场景（0.8.3）**：`rtvp import 场景.json [--name 项目名] [--legacy-lights]`。文件是 threejs.org/editor 的导出、`Object3D.toJSON()` 的输出或编辑器的 `app.json` 时，由正在运行的工作室（先 `rtvp studio --headless`）建成新项目：每个顶层物体一个模型（存在 `input/3d_assets/threejs/<名字>/`），相机带 Shot Edit 镜头，灯光、背景色和雾一起导入。工作室里也可以直接把 `.json` 拖进视口；智能体用 MCP `rt_import_threejs`。不导入编辑器脚本、面光源、正交相机和背景贴图（会给出提示）。
+- **导入 Blender 场景（0.9.2）**：`python3 rt_blend.py 场景.blend [--watch] [--no-open] [--blender Blender程序]`，网格、材质、动画、相机和镜头、灯光、天空、色彩管理一起成为项目；智能体用 MCP `rt_import_blend`。`.blend` 不会被改写，再导入一次时工作室里的修改保留。默认用 `build_model` 的 sand3d 环境（Blender 4.5），更新版本保存的文件用 `--blender` 指定程序。
 
 - **烘焙**（S2，0.8.2）：ComfyUI 节点图带给 3D Stage 的内容（stage_in 的物体和相机、外接模型、上游镜头、Camera Control / Curves 运镜、Time Set）在 3D Stage 节点点“在独立工作室打开”时写进项目文件；工作室打开项目时也会自动烘焙残留的上游内容。
 

@@ -329,6 +329,10 @@ def summarize_scene_dict_for_agent(scene_dict, node_id=None, node_type=None, rol
             }
             for l in layers_raw if isinstance(l, dict)
         ],
+        # what set_audio, set_environment and set_render_profile write: an agent has to see it to change part of it
+        "audio_tracks": scene_dict.get("audio_tracks") or [],
+        "environment": scene_dict.get("environment"),
+        "render_profile": scene_dict.get("render_profile"),
     }
 
 

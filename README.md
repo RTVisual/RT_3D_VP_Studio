@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/525e879b-edf9-48de-8423-e6c952e1eee3
 [![python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![three.js](https://img.shields.io/badge/three.js-r187-000000?logo=threedotjs&logoColor=white)](THIRD_PARTY_NOTICES.md)
 [![ComfyUI](https://img.shields.io/badge/ComfyUI-custom%20node-8a2be2)](#comfyui-integration-passes-for-video-models)
-[![MCP](https://img.shields.io/badge/MCP-23%20tools-ff6b35)](#agent--mcp)
+[![MCP](https://img.shields.io/badge/MCP-24%20tools-ff6b35)](#agent--mcp)
 
 [Overview](#overview) · [Tutorials](#tutorials) · [Features](#features) · [MCP](#rt-3d-vp-studio--mcp) · [Architecture](#architecture) · [Workflow](#workflow) · [Install](#install) · [License](#license-and-disclaimer)
 
@@ -62,7 +62,7 @@ Step-by-step basic tutorials with pictures of every button. New here? Start with
 | Camera | Focal length, focus, Dutch angle, `look_at` aiming; procedural camera-move presets: dolly, orbit, pan, crane, follow, dolly zoom, handheld shake, over-the-shoulder and more |
 | Rendering | Quality `draft` → `film`, tone mapping (Neutral / AgX / ACES), AO, soft shadows, depth of field, motion blur; optional path tracing |
 | Assets | On-demand CC0 asset library (Poly Haven, ambientCG, Kenney, Quaternius and more), HDRI environments, PBR material presets |
-| Import | three.js scene JSON (editor export, `Object3D.toJSON()`) together with lights, background and environment maps |
+| Import | three.js scene JSON (editor export, `Object3D.toJSON()`) together with lights, background and environment maps; Blender scenes (`.blend`) with materials, animation, cameras and lights |
 
 ### Render straight from the standalone studio
 
@@ -158,7 +158,7 @@ As a ComfyUI custom node, **🏛️3D Stage → 🎬Shots out** outputs the **ex
 
 ```mermaid
 flowchart LR
-  A["🤖 Agent<br/>Claude Code · Codex<br/>Antigravity<br/>MCP 23 tools<br/>rt_ctl CLI"]
+  A["🤖 Agent<br/>Claude Code · Codex<br/>Antigravity<br/>MCP 24 tools<br/>rt_ctl CLI"]
   M["🖥️ RT Monitor<br/>review · rate · annotate"]
   H["🏛️ Hosts (one API)<br/>Standalone studio :8199<br/>ComfyUI node :8188"]
   A ~~~ M ~~~ H
@@ -338,7 +338,7 @@ macOS / Linux:
 
 Replace `--codex` with `--claude`, `--antigravity` or `--all` as needed; the script checks the MCP connection at the end (`--check` checks on its own). If you connected ComfyUI, run this after `setup`, so the agent and ComfyUI use the same Python. Restart the agent afterwards.
 
-23 MCP tools; the most used are `rt_inspect_stage`, `rt_apply_stage_ops`, `rt_validate_ops`, `rt_capture_preview`, `rt_render_shot`, `rt_configure_shots_out_and_queue`, `rt_generate` and `rt_get_review_feedback`. See [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md) for setting up each agent and [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md) for the operations reference.
+24 MCP tools; the most used are `rt_inspect_stage`, `rt_apply_stage_ops`, `rt_validate_ops`, `rt_capture_preview`, `rt_render_shot`, `rt_configure_shots_out_and_queue`, `rt_generate` and `rt_get_review_feedback`. See [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md) for setting up each agent and [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md) for the operations reference.
 
 <details>
 <summary><b>Optional: VGGT 3D camera solving</b></summary>

@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/525e879b-edf9-48de-8423-e6c952e1eee3
 [![python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![three.js](https://img.shields.io/badge/three.js-r187-000000?logo=threedotjs&logoColor=white)](THIRD_PARTY_NOTICES.md)
 [![ComfyUI](https://img.shields.io/badge/ComfyUI-custom%20node-8a2be2)](#与-comfyui-整合把通道交给视频模型)
-[![MCP](https://img.shields.io/badge/MCP-23%20tools-ff6b35)](#agent--mcp)
+[![MCP](https://img.shields.io/badge/MCP-24%20tools-ff6b35)](#agent--mcp)
 
 [简介](#简介) · [教程](#教程) · [功能](#功能一览) · [mcp](#rt-3d-vp-studio--mcp) · [架构](#技术结构) · [流程](#使用流程) · [安装](#安装) · [声明](#声明与免责)
 
@@ -62,7 +62,7 @@ RT 3D VP Studio 是一个**基于 three.js 的轻量 3D 软件**，专门为三�
 | 运镜 | 焦距、对焦、荷兰角、`look_at` 瞄准；推拉、环绕、摇移、升降、跟拍、希区柯克变焦、手持晃动、过肩等程序化运镜预设 |
 | 渲染 | 画质 `draft` → `film`，色调映射（Neutral / AgX / ACES）、AO、柔和阴影、景深、运动模糊；可选路径追踪 |
 | 素材 | 按需下载的 CC0 素材库（Poly Haven、ambientCG、Kenney、Quaternius 等），HDRI 环境、PBR 材质预设 |
-| 导入 | three.js 场景 JSON（editor 导出、`Object3D.toJSON()`）连同灯光、背景、环境贴图 |
+| 导入 | three.js 场景 JSON（editor 导出、`Object3D.toJSON()`）连同灯光、背景、环境贴图；Blender 场景（`.blend`）连同材质、动画、相机、灯光 |
 
 ### 独立版直接出片
 
@@ -158,7 +158,7 @@ RT 3D VP Studio 是一个**基于 three.js 的轻量 3D 软件**，专门为三�
 
 ```mermaid
 flowchart LR
-  A["🤖 Agent<br/>Claude Code · Codex<br/>Antigravity<br/>MCP 23 个工具<br/>rt_ctl 命令行"]
+  A["🤖 Agent<br/>Claude Code · Codex<br/>Antigravity<br/>MCP 24 个工具<br/>rt_ctl 命令行"]
   M["🖥️ RT 监视器<br/>看片 · 评分 · 批注"]
   H["🏛️ 宿主（同一套 API）<br/>独立工作室 :8199<br/>ComfyUI 节点 :8188"]
   A ~~~ M ~~~ H
@@ -338,7 +338,7 @@ macOS / Linux：
 
 `--codex` 可以换成 `--claude`、`--antigravity` 或 `--all`；脚本最后会检查 MCP 连接（单独检查用 `--check`）。挂了 ComfyUI 的话，在 `setup` 之后运行，这样 Agent 和 ComfyUI 用同一个 Python。装好后重开 Agent。
 
-23 个 MCP 工具，常用的有 `rt_inspect_stage`、`rt_apply_stage_ops`、`rt_validate_ops`、`rt_capture_preview`、`rt_render_shot`、`rt_configure_shots_out_and_queue`、`rt_generate`、`rt_get_review_feedback`。各 Agent 的接入细节见 [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md)，指令手册见 [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md)。
+24 个 MCP 工具，常用的有 `rt_inspect_stage`、`rt_apply_stage_ops`、`rt_validate_ops`、`rt_capture_preview`、`rt_render_shot`、`rt_configure_shots_out_and_queue`、`rt_generate`、`rt_get_review_feedback`。各 Agent 的接入细节见 [`docs/AGENT_HOSTS.md`](docs/AGENT_HOSTS.md)，指令手册见 [`AGENT_REFERENCE.md`](AGENT_REFERENCE.md)。
 
 <details>
 <summary><b>可选：VGGT 3D 相机反求</b></summary>

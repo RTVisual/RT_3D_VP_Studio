@@ -84,6 +84,49 @@ def _is_num(x):
         return False
 
 
+_BLEND_JOBS = {}  # job id -> (process, its log, the .blend)
+
+
+def _import_blend(args):
+    """rt_blend.py as a process of its own: it outlives this call, and this server."""
+    import subprocess
+    import tempfile
+    from rt_vp.platform_util import popen_detached
+    job = str(args.get("job_id") or "")
+    if not job:
+        blend = os.path.abspath(os.path.expanduser(str(args.get("path") or "")))
+        if not os.path.isfile(blend):
+            return {"status": "error", "message": f"no such file: {blend}"}
+        job = next((j for j, (p, _, b) in _BLEND_JOBS.items() if b == blend and p.poll() is None), "")  # two at once would write the same files
+    if not job:
+        cmd = [sys.executable, "-X", "utf8", os.path.join(_PLUGIN_DIR, "rt_blend.py"), blend,
+               f"--port={urllib.parse.urlsplit(STANDALONE_URL).port or 80}"]
+        cmd += [f"--{k}={args[k]}" for k in ("name", "blender") if args.get(k)]
+        cmd += ["--force"] * bool(args.get("force")) + ["--no-open"] * (args.get("open") is False)
+        fd, log = tempfile.mkstemp(prefix="rtvp_blend_", suffix=".log")
+        with os.fdopen(fd, "wb") as f:
+            p = popen_detached(cmd, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT)
+        job = f"blend_{p.pid}"
+        _BLEND_JOBS[job] = (p, log, blend)
+    if job not in _BLEND_JOBS:
+        return {"status": "error", "message": f"unknown job {job}: finished and reported, or started by another session. Import the "
+                                              "file again: what is already converted is not converted twice"}
+    p, log, blend = _BLEND_JOBS[job]
+    try:
+        p.wait(MAX_WAIT)
+    except subprocess.TimeoutExpired:
+        pass
+    code = p.poll()
+    with open(log, encoding="utf-8", errors="replace") as f:
+        lines = [x.removeprefix("[blend]").strip() for x in f if x.strip()]
+    if code is None:
+        return {"status": "running", "job_id": job, "log": lines[-3:], "message": "still importing: call rt_import_blend again with this job_id"}
+    del _BLEND_JOBS[job]
+    os.remove(log)
+    project = next((x.split("：", 1)[1] for x in lines if x.startswith("项目：")), None)
+    return {"status": "error" if code else "ok", "project": project, "log": lines[-40:]}
+
+
 def validate_ops(ops):
     """Static validation against the schema (same rules as the studio front-end). Returns list of issues."""
     issues = []
@@ -258,6 +301,27 @@ TOOLS = [
                 "dry_run": {"type": "boolean", "default": False},
             },
             "required": ["path"],
+        },
+    },
+    {
+        "name": "rt_import_blend",
+        "description": "Import a Blender scene (.blend) as a studio project (0.9.2, standalone studio): meshes, materials, armature and "
+                       "object animation, cameras with their shots, lights, sky and colour management. The .blend is never written; "
+                       "import it again after it changed: what was edited in the studio stays, the rest follows the .blend. Opens the "
+                       "project in the studio (starts it if needed) unless the open project has unsaved changes. A first import of a "
+                       "large scene takes minutes: on status running, call again with job_id. The log lists what was not carried "
+                       "over (volumes, compositor, light linking, animated textures): pass that on to the user.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "the .blend file (absolute)"},
+                "name": {"type": "string", "description": "project name; default: file name"},
+                "blender": {"type": "string", "description": "a Blender program to convert with, for a file saved by a newer Blender than "
+                                                             "the bundled 4.5 (the log says so), or when no bundled one is installed"},
+                "force": {"type": "boolean", "default": False, "description": "convert even if nothing changed"},
+                "open": {"type": "boolean", "default": True, "description": "false: write the project, leave the studio as it is"},
+                "job_id": {"type": "string", "description": "Poll an import that returned status running (all other arguments are ignored)"},
+            },
         },
     },
     {
@@ -640,6 +704,8 @@ def handle_request(msg):
             body["timeout"] = max(5.0, MAX_WAIT - 5.0)
             body["include_ops"] = bool(args.get("dry_run"))
             res = _call_comfy("POST", "/rt_3d_vp/import/threejs", payload=body, timeout=MAX_WAIT + 10.0)
+        elif name == "rt_import_blend":
+            res = _import_blend(args)
         elif name == "rt_studio_ui":
             res = _call_comfy("POST", "/rt_3d_vp/standalone/open_ui", payload={}, find=_not_404)
             if isinstance(res, dict) and res.get("code") == 404:

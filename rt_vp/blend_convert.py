@@ -19,7 +19,9 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import time
 
 import bpy
@@ -943,11 +945,31 @@ def srgb(a):
     return np.where(a <= 0.0031308, a * 12.92, 1.055 * np.maximum(a, 1e-9) ** (1 / 2.4) - 0.055)
 
 
+def graphics_card():
+    """Switch Cycles to the graphics card's fastest interface. -> is there one?"""
+    try:
+        p = bpy.context.preferences.addons["cycles"].preferences
+    except KeyError:
+        return False
+    for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+        try:
+            p.compute_device_type = kind
+            p.get_devices()
+        except (TypeError, RuntimeError):  # not in this build of Blender
+            continue
+        for d in p.devices:
+            d.use = d.type == kind
+        if any(d.use for d in p.devices):
+            return True
+    return False
+
+
 class Oven:
-    """Bakes in an otherwise empty scene: only the object at hand, no lights, on the processor (small jobs start faster there and take no
-    graphics memory from an open studio)."""
+    """Bakes in an otherwise empty scene: only the object at hand, no lights. Heavy parts on the graphics card if there is one, the others on the
+    processor: every bake on the card costs almost half a second before it starts."""
 
     def __init__(self, folder):
+        self.known, self.card_ready = {}, False if os.environ.get("RTVP_BAKE_CLAIMS") else graphics_card()
         self.dir, self.used, self.most, self.coarse = os.path.join(folder, "bake"), set(), MAX_PX, []
         os.makedirs(self.dir, exist_ok=True)
         s = self.s = bpy.data.scenes.new("rtvp_bake")
@@ -961,6 +983,16 @@ class Oven:
         self.blank = bpy.data.materials.new("rtvp_blank")
 
     def run(self, o, kind, px, vertices=False):
+        try:
+            self.bake(o, kind, px, vertices)
+        except RuntimeError as e:  # the card is full or its driver fails
+            if self.s.cycles.device == "CPU":
+                raise
+            say(f"显卡烘焙失败，改用处理器：{str(e).strip()[:120]}")
+            self.s.cycles.device, self.card_ready = "CPU", False
+            self.bake(o, kind, px, vertices)
+
+    def bake(self, o, kind, px, vertices):
         s = self.s
         s.collection.objects.link(o)
         try:
@@ -991,10 +1023,10 @@ class Oven:
         a[:, :3], a[:, 3] = np.clip(a[:, :3] if data else srgb(np.maximum(a[:, :3], 0)), 0, 1), 1
         im = bpy.data.images.new("rtvp_save", w, h, alpha=False, is_data=data)
         im.pixels.foreach_set(a.ravel())
-        im.filepath_raw, im.file_format = os.path.join(self.dir, "part"), "PNG"
+        im.filepath_raw, im.file_format = os.path.join(self.dir, f"part{os.getpid()}"), "PNG"
         im.save()
         bpy.data.images.remove(im)
-        os.replace(os.path.join(self.dir, "part"), os.path.join(self.dir, name))  # stopped halfway, nothing broken stays in the cache
+        os.replace(os.path.join(self.dir, f"part{os.getpid()}"), os.path.join(self.dir, name))  # stopped halfway, nothing broken stays in the cache
         self.used.add(name)
         return name
 
@@ -1181,8 +1213,91 @@ def fits(side, most):
     return int(min(most, max(64, 2 ** math.ceil(math.log2(max(side, 1))))))
 
 
-def on_object(oven, o, slots, density):
-    """Everything these material slots compute from the object itself -> one set of pictures, or colours of the vertices on dense meshes."""
+def price(n, px, vertices):
+    """About how many seconds a part takes on the processor, on the graphics card (measured: 32 threads, RTX 4090): only decides who bakes what."""
+    return (n * 13.5e-6, 0.9 + n * 4.2e-6) if vertices else (px * px * 7.5e-7 + n * 5e-5, 0.9 + px * px * 5.6e-7 + n * 1.2e-5)
+
+
+def helpers():
+    """How many more Blenders fit: each needs about the memory this one has now, and some to work with."""
+    try:
+        with open("/proc/meminfo") as f:
+            free = next(int(x.split()[1]) * 1024 for x in f if x.startswith("MemAvailable"))
+        with open("/proc/self/statm") as f:
+            mine = int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE")
+    except (OSError, StopIteration):
+        return 1  # shortcut: only Linux is asked for its memory, elsewhere one helper is assumed to fit
+    return min(2, (os.cpu_count() or 1) // 8, int(free * 0.6 / (mine * 1.5)))
+
+
+def ahead(oven, jobs):
+    """Fill the cache with every part before the parts are used. When there is much to do, more Blenders help: this one starts with the parts
+    that gain most from the graphics card (without a card: the heaviest), the helpers, always on the processor, from the other end, until they meet.
+    What a helper leaves undone, on_object bakes later."""
+    room, parent = os.environ.get("RTVP_BAKE_CLAIMS"), os.getppid()
+
+    def work(room, order):
+        mine = 0
+        for i in order:
+            if os.getppid() != parent:  # whoever started this one is gone: the import was stopped
+                break
+            try:
+                os.close(os.open(os.path.join(room, str(i)), os.O_CREAT | os.O_EXCL))
+            except FileExistsError:
+                continue
+            except FileNotFoundError:
+                break
+            on_object(oven, *jobs[i], only=True)
+            mine += 1
+        return mine
+    if room:
+        with open(os.path.join(room, "order"), encoding="utf-8") as f:
+            work(room, json.load(f)[::-1])
+        sys.stdout.flush()
+        os._exit(0)  # nothing else to do here, and no scene to tidy up
+    cost = {}
+    for i, j in enumerate(jobs):
+        key, face, _, px, vertices = recipe(oven, *j)
+        if not os.path.isfile(os.path.join(oven.dir, key + ".npz")):
+            cost[i] = price(int(face.sum()), px, vertices)
+    if sum(c for c, _ in cost.values()) < 30:  # a helper needs about ten seconds before it can start
+        return
+    count = helpers()
+    order = sorted(cost, key=lambda i: cost[i][0] / (cost[i][1] if oven.card_ready else 1), reverse=True)
+    cmd = [bpy.app.binary_path, *sys.argv[1:]] if bpy.app.binary_path else sys.orig_argv
+    with tempfile.TemporaryDirectory(prefix="rtvp_bake_") as room:
+        with open(os.path.join(room, "order"), "w", encoding="utf-8") as f:
+            json.dump(order, f)
+        others = [subprocess.Popen(cmd, env={**os.environ, "RTVP_BAKE_CLAIMS": room}, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL) for _ in range(count)]
+        try:
+            mine = work(room, order)
+            for p in others:
+                p.wait(600)
+        except subprocess.TimeoutExpired:
+            pass
+        finally:
+            for p in others:
+                if p.poll() is None:
+                    p.kill()
+                    p.wait()
+    say(f"烘焙完成：{'显卡' if oven.card_ready else '处理器'} {mine} 个，同时处理器帮手 {len(order) - mine} 个")
+
+
+def recipe(oven, o, slots, density):
+    """-> cache key, faces, texture size it should have and gets, colours per vertex instead?"""
+    face, side, vertices = extent(o, slots, density)
+    px, at = fits(side, oven.most), (o.name, tuple(slots))
+    if at not in oven.known:
+        olds = [o.data.materials[k] for k in slots]
+        oven.known[at] = digest(*mesh_bytes(o.data), [dump(m.node_tree) for m in olds], list(slots), 0 if vertices else px, 3,
+                                [r5(x) for x in o.matrix_world] if any(places_matter(m) for m in olds) else 0)
+    return oven.known[at], face, side, px, vertices
+
+
+def on_object(oven, o, slots, density, only=False):
+    """Everything these material slots compute from the object itself -> one set of pictures, or colours of the vertices on dense meshes.
+    only: bake them into the cache, change nothing."""
     me = o.data
     olds = [me.materials[k] for k in slots]
     B = [principled(m) for m in olds]
@@ -1194,11 +1309,11 @@ def on_object(oven, o, slots, density):
     alone = [k for k in slots if MATS.get(me.materials[k].name)] if len(slots) > 1 and not vertices else []
     if alone:  # an animated material keeps its own values, it cannot share pictures with others
         for part in [[k] for k in alone] + [[k for k in slots if k not in alone]]:
-            if part:
+            if part and not only:  # each of these changes what the next one is known by
                 on_object(oven, o, part, density)
         return
-    px = fits(side, oven.most)
-    if not vertices and side > px * 1.5:
+    key, face, side, px, vertices = recipe(oven, o, slots, density)
+    if not only and not vertices and side > px * 1.5:
         oven.coarse.append(o.name)
 
     def vary(name):
@@ -1208,10 +1323,9 @@ def on_object(oven, o, slots, density):
     if vary("Emission Strength") and "Emission Color" not in colours:
         colours.append("Emission Color")
     bumpy = any(follow(b.inputs["Normal"]) is not None or follow(ending(m).inputs["Displacement"]) is not None for b, m in zip(B, olds))
-    key = digest(*mesh_bytes(me), [dump(m.node_tree) for m in olds], list(slots), 0 if vertices else px, 3,
-                 [r5(x) for x in o.matrix_world] if any(places_matter(m) for m in olds) else 0)
     file = os.path.join(oven.dir, key + ".npz")
     if not os.path.isfile(file):
+        oven.s.cycles.device = "GPU" if oven.card_ready and np.diff(price(n, px, vertices)) < 0 else "CPU"
         R, info = {}, dict(pics={}, flat={}, glow=1.0)
         tmp = [m.copy() for m in olds]
         mods = [m for m in o.modifiers if m.show_render]
@@ -1262,10 +1376,13 @@ def on_object(oven, o, slots, density):
                 bpy.data.materials.remove(m)
         if vertices:
             me.color_attributes.remove(me.color_attributes["RTVP"])
-        np.savez(os.path.join(oven.dir, "part.npz"), info=json.dumps(info), **R)
-        os.replace(os.path.join(oven.dir, "part.npz"), file)
+        part = os.path.join(oven.dir, f"part{os.getpid()}.npz")
+        np.savez(part, info=json.dumps(info), **R)
+        os.replace(part, file)
         say(f"{o.name}：{len(slots)} 个材质、{n} 面 → {'顶点色' if vertices else f'{px}×{px} 贴图'}")
     oven.used.add(key + ".npz")
+    if only:
+        return
     R = np.load(file)
     info = json.loads(str(R["info"]))
     # materials that differ only in what is baked now become one
@@ -1418,6 +1535,7 @@ def materials(s, objs, sam, oven):
         oven.most = oven.most * 3 // 4
     if jobs:
         say(f"{len(jobs)} 个物体的材质需要烘焙，贴图最大 {oven.most} 像素（没变过的直接用上次的）")
+        ahead(oven, jobs)
     for j in jobs:
         on_object(oven, *j)
     if oven.coarse:

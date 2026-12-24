@@ -245,7 +245,7 @@ def check_ffmpeg():
     return out
 
 
-def check_modeling():
+def check_modeling(input_dir=None):
     """0.9.1 build_model backends: kit is built in; sand3d is optional, its own Python (sand3d_build.py)"""
     from . import sand3d_build
     out = [_c("model_kit", "建模", "build_model kit", "ok", "内置（JavaScript 零件库，在浏览器里运行）")]
@@ -264,6 +264,21 @@ def check_modeling():
         out.append(_c("model_bob", "建模", "build_model bob", "info",
                       "没装（可选）：精确布尔、倒角、齿轮、螺纹，毫秒级出模并返回每个零件的检查结果；没装时用 kit 或 sand3d",
                       "自己装（1 MB，Linux x86-64；Windows 走 WSL）：" + bob_build.INSTALL))
+    from . import blender_build, human_build  # 0.9.3
+    if blender_build.available():
+        out.append(_c("model_blender", "建模", "build_model blender / human", "ok", blender_build.default_binary() or "sand3d 环境里的 Blender 模块"))
+    else:
+        out.append(_c("model_blender", "建模", "build_model blender / human", "info",
+                      "没有 Blender（可选）：人物、衣服、头发、精细雕刻用它；没有时人物用内置角色", blender_build.SETUP))
+    data = human_build.data_folder(input_dir) if input_dir else None
+    from . import comfyui_build
+    cli = comfyui_build.client({})
+    try:
+        cli._req("GET", "/system_stats", timeout=2)
+        out.append(_c("model_comfyui", "建模", "build_model comfyui", "ok", f"{cli.url} 在运行"))
+    except Exception:  # noqa: BLE001
+        out.append(_c("model_comfyui", "建模", "build_model comfyui", "info", f"{cli.url} 没有在运行；用时先启动，或在 op 里用 comfy_url 指定别的机器"))
+    out.append(_c("model_gnm", "建模", "人物参考数据 GNM", "ok" if data else "info", data or "还没下载：第一次做人物时自动下载（约 135 MB，Apache-2.0）"))
     from . import tsubunova_render  # 0.9.2
     ok, what = tsubunova_render.available()
     if ok:
@@ -377,7 +392,7 @@ def run(data_root=None, host=None, render=False, models=True, mcp=True, log=None
     if render:
         checks += check_render(log)
     checks += check_ffmpeg()
-    checks += check_modeling()
+    checks += check_modeling(host.input_dir() if host is not None else data_root and os.path.join(data_root, "input"))
     checks += check_keys()
     if models:
         checks += check_models()

@@ -26,7 +26,7 @@ _VENDOR_CHECKS = {}  # build -> future of its check, once per run
 
 
 def ensure_optional_vendor(plugin_dir, name):
-    """0.9.2: an opt-in front-end build (three r188dev, asked for by a project's render_profile.three) is verified and
+    """0.9.2: an opt-in front-end build (three r188, asked for by a project's render_profile.three) is verified and
     fetched when a page first asks for it. The startup checks skip these builds, so on a machine that never ran
     download_vendor.py (or ran it before the build's pin moved) files were missing: a scene module importing one of
     them failed with "Failed to fetch dynamically imported module". -> True when the build is complete."""
@@ -41,7 +41,7 @@ def ensure_optional_vendor(plugin_dir, name):
                                  else print(f"[RT 3D VP Studio] front-end libraries {m}", flush=True))
         if not ok:
             print(f"[RT 3D VP Studio] {name} is incomplete: projects that use it will not load their scene modules. "
-                  f"Run `python download_vendor.py` in {plugin_dir} (needs raw.githubusercontent.com)", flush=True)
+                  f"Run `python download_vendor.py` in {plugin_dir} (needs registry.npmjs.org, or a mirror in RTVP_NPM_REGISTRY)", flush=True)
         return ok
     except Exception as e:
         print(f"[RT 3D VP Studio] front-end library check failed ({name}): {e}", flush=True)

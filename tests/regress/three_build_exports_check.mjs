@@ -1,13 +1,13 @@
 // Every name an examples/jsm addon imports from 'three' / 'three/webgpu' / 'three/tsl' exists in the vendored build.
 // A three.js dev commit can carry addons newer than its build/ (build/ is regenerated only by "Updated builds."
 // commits): an addon then fails to load with "does not provide an export named ...".
-// usage: node tests/regress/three_build_exports_check.mjs [vendor_modules/three-r188dev]
+// usage: node tests/regress/three_build_exports_check.mjs [vendor_modules/three-r188.0]
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const dir = resolve(process.argv[2] || fileURLToPath(new URL('../../vendor_modules/three-r188dev', import.meta.url)));
+const dir = resolve(process.argv[2] || fileURLToPath(new URL('../../vendor_modules/three-r188.0', import.meta.url)));
 const load = async (f) => new Set(Object.keys(await import(pathToFileURL(join(dir, 'build', f)))));
 // 'three' is three.module.js on WebGL pages and three.webgpu.js on WebGPU ones (vendor_loader.js import map)
 const builds = { three: new Set([...await load('three.module.js'), ...await load('three.webgpu.js')]), 'three/webgpu': await load('three.webgpu.js'), 'three/tsl': await load('three.tsl.js') };

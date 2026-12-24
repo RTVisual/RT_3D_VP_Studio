@@ -1,6 +1,6 @@
 {
   "schema": "rt-ops/1",
-  "version": "0.9.1",
+  "version": "0.9.3",
   "description": "Single source of truth for RT 3D VP Studio agent ops. Used by mcp_server.py (tool schema), the studio front-end (validation) and tools/gen_agent_reference.py (AGENT_REFERENCE.md tables).",
   "common_params": {
     "action": {"type": "string", "desc": "op name (aliases: op, type)"},
@@ -228,11 +228,26 @@
       }
     },
     "build_model": {
-      "aliases": [], "target": "stage", "desc": "0.8.6 Build an object from code when the library has nothing fitting (a cup, a truck, a kiosk ...). `code` is JavaScript run in an isolated worker with THREE and the parts kit (codemodel_kit.js): return a THREE.Object3D (kit.group with kit.box / cyl / lathe / extrude / tube / wheel / rock / tree ...; metres, Y up). The result is ground-centred, saved to the library (codemodels/<name>, reusable by place_asset) and placed; a 4-view preview sheet with a 1 m grid comes back as an image — check proportions and fix the code if needed. 0.8.8 backend \"sand3d\": `code` is a Python program for sand3d (s3d pre-imported; define build() returning the root part / assembly; metres like the kit since 0.9.1 (s3d.units(\"mm\") first for a program written in millimetres, as sand3d's examples are), Z up and front -Y in the program = Y up and front +Z on the stage): booleans, fillets, holes, lofts, sweeps, joints and nature forms (grass, moss, trees, water, rock) in few lines; runs on the server with its own Python (RTVP_SAND3D_PYTHON or ~/.local/share/rtvp/sand3d-venv), up to 180 s; saved as codemodels/<name>/model.glb. 0.9.1: both backends use the same material names (the presets plus sand3d's: oak, brass, marble, moss ...; same name = same look), the same preview / library / placing; kit.part('code:<name>') puts a library model (e.g. a sand3d build) into kit code; rebuilding a name replaces it (old files in codemodels/<name>/.prev/, `replaced` in the result), a name the other backend built needs replace:true.",
+      "aliases": [], "target": "stage", "desc": "0.8.6 Make a model with any tool and hand it over: a program in `code` / `code_file` for one of the backends, or a finished model file in `file`. The result stands on the ground, is kept in the library (codemodels/<name>, place_asset puts it anywhere again) and is placed. Answer: `mesh` = numbers about the file (size, open edges, flipped, floating or intersecting parts), `size_error` against spec.size, `checks` of the backend, then a 4-view picture with a 1 m grid. Which tool, or whether to take something ready-made, is your decision; what each can and cannot do and how long it takes: skills/rt-3d-vp/MODELING.md. All programs work in metres; kit and the stage: Y up, front +Z; sand3d, bob, blender: Z up, front -Y. Rebuilding a name replaces it (old files in codemodels/<name>/.prev/).",
       "params": {
         "name": {"type": "string", "required": true},
-        "code": {"type": "string", "required": true},
-        "backend": {"type": "string", "enum": ["kit", "sand3d", "bob"], "desc": "kit (default: JavaScript parts kit in a worker) | sand3d (Python program, server side) | 0.9.2 bob (Bob script, server side: metres, Z up, one material per part; the result carries `checks`: watertight / pieces / volume / bbox per part and warnings)"},
+        "code": {"type": "string|object", "desc": "the program. backend human: the specification, e.g. {\"group\": \"asian\", \"gender\": \"male\", \"height\": 1.68, \"build\": -0.6, \"seed\": 3, \"skin\": \"#c69a78\", \"measures\": {\"waist\": 0.84}, \"expressions\": [\"blink\", \"happy\"]}: group asian | black | middle_eastern | white, gender male | female, seed = another person of the kind, variety 0..1 = how far from the average, build -1 slim .. 1 stout, height 1.35 .. 2.4 (adults only), measures in metres (the result lists all with the usual range); backend comfyui: a workflow in API format, or {\"workflow\": <that or a kept name>, \"set\": {\"6.text\": \"...\", \"10.image\": \"/path.png\"}}"},
+        "human": {"type": "string|object", "desc": "0.9.3 whose measurements the program gets: the name of a model made with backend human, or a specification. kit: `human` (the sheet: joints, landmarks, sections, measures; metres, Y up, front +Z); sand3d and blender: human.joint('left_hand'), .landmark('chin'), .measure('height'), .at / .width / .depth / .girth('waist'), .outline('waist', gap=0.01) (Z up, front -Y); bob: names like h_left_hand, h_waist_at, h_waist_w, h_waist_d, h_waist_ring, h_height; blender also human.body(), .wear(), .cover(), .pose(), .express() (rt_vp/blender_runner.py)"},
+        "backend": {"type": "string", "enum": ["kit", "sand3d", "bob", "blender", "human", "comfyui", "file"], "desc": "kit (default; JavaScript: `return` an object made with THREE and the kit; seeds are fixed) | sand3d (Python, build() returns the part; up to 180 s) | bob (Bob script, metres) | 0.9.3 blender (Python with bpy; part('<name>') brings in a library model; a run over 25 s answers \"still building\": send the same op again to go on waiting) | human (a person's specification) | comfyui (any workflow that ends in a 3D file, on any ComfyUI) | file (a finished model: `file`)"},
+        "file": {"type": "string", "desc": "0.9.3 a model file made by any tool: full path or a file in input/; .glb .gltf, and through Blender .obj .fbx .stl .ply .usd* .abc .blend"},
+        "up": {"type": "string", "desc": "file / comfyui: the file's axis that points up, y (default) z -z x ..."},
+        "front": {"type": "string", "desc": "file / comfyui: the file's axis that points to the front, +z for up y, -y for up z"},
+        "scale": {"type": "number", "desc": "file / comfyui: factor to metres (0.001 for millimetres); or give height"},
+        "ground": {"type": "boolean", "desc": "file / comfyui: false = leave it where it is in the file"},
+        "code_file": {"type": "string", "desc": "0.9.3 full path of the program instead of code (.py .js .pipe .json)"},
+        "edits": {"type": "array", "desc": "0.9.3 [{old, new}]: change only these places of the library's own program of `name` (or of code_file); each old text must stand there exactly once"},
+        "spec": {"type": "string|object", "desc": "0.9.3 sizes all tools share, or the name of one given before: {\"name\": \"cart\", \"size\": [width, height, depth], \"points\": {\"axle\": [x, y, z]} (stage axes), anything else}. kit, sand3d, blender: `spec`; bob: s_<name>"},
+        "comfy_url": {"type": "string", "desc": "comfyui: which ComfyUI (default RTVP_COMFY_ENGINE_URL, else this computer's 8188)"},
+        "allow_upload": {"type": "boolean", "desc": "comfyui: only after the user agreed to send their pictures to another machine"},
+        "allow_paid": {"type": "boolean", "desc": "comfyui: only after the user agreed to nodes that cost money"},
+        "license": {"type": "string", "desc": "licence of a model that is not the user's own work"},
+        "made_from": {"type": "string", "desc": "where such a model comes from"},
+        "preview": {"type": "boolean", "desc": "false = numbers only, no 4-view picture"},
         "category": {"type": "string"},
         "tags": {"type": "array"},
         "seed": {"type": "integer"},
@@ -246,7 +261,7 @@
         "material": {"type": "string|object"},
         "near_side_from": {"type": "array"},
         "place": {"type": "boolean", "desc": "default true"},
-        "save": {"type": "boolean", "desc": "default true"}, "replace": {"type": "boolean", "desc": "0.9.1 replace a library model of the same name built by the other backend (objects placed from it lose their model)"}
+        "save": {"type": "boolean", "desc": "default true"}, "replace": {"type": "boolean", "desc": "0.9.1 replace a library model of the same name built by another backend (objects placed from it lose their model)"}
       }
     },
     "add_flipbook": {
@@ -398,6 +413,10 @@
     "compare_reference": {
       "aliases": [], "target": "stage", "desc": "0.8.6 Render the camera and return one image: reference | render | 50% overlay, to check placement, scale, horizon and light against the picture.",
       "params": {
+        "object": {"type": "string|array", "desc": "0.9.3 also answer in numbers: this object's outline in the camera (built_box)"},
+        "bbox": {"type": "array", "desc": "the same thing in the reference picture [left, top, right, bottom], 0..1 -> box_error"},
+        "mask": {"type": "string", "desc": "or a black and white picture of it (a file in input/, same framing as the reference) -> overlap 0..1, box_error"},
+        "preview": {"type": "boolean", "desc": "false = numbers only"},
         "camera": {"type": "string"},
         "frame": {"type": "integer"},
         "width": {"type": "integer"}
@@ -523,8 +542,8 @@
                  "append": {"type": "boolean", "desc": "add to the list instead of replacing it"}}
     },
     "set_render_profile": {
-      "aliases": [], "target": "stage", "desc": "0.8.3: the project's render profile, merged (a key set to null removes it; reset:true clears). lighting legacy (the stage's r128 look, default) | standard (0.8.7, stock three.js) | physical (three.js r155+ units and falloff, as modern three.js scenes); three r186 | r187 | r188dev (0.8.7 dev build, opt-in) pins the build; quality is the default final quality of every render and of capture_preview quality:true (e.g. a post chain {post:{...}}). lighting / three restart the studio editor after the command and are passed to headless renders.",
-      "params": {"lighting": {"type": "string", "enum": ["legacy", "physical", "standard"], "desc": "standard (0.8.7) = stock three.js: colour management on, sRGB output, physical lights, no studio fog — for scene modules / standard three.js scenes"}, "renderer": {"type": "string", "enum": ["webgl", "webgpu"], "desc": "0.8.7: webgpu = three.js WebGPURenderer (TSL / node materials, compute); always lighting standard. Restarts the editor. 0.8.9: Gaussian splats draw on both (webgl: Spark, webgpu: Radix); on webgpu their soft edges / overlaps blend in linear light and look slightly brighter than on webgl (which matches how 3DGS captures were trained)"}, "three": {"type": "string", "enum": ["r186", "r187", "r188dev"], "desc": "r187 = default; r186 = fallback; r188dev (0.8.7) = three.js dev build f517b2b, opt-in (post-r187 TSL such as lightMapNode / receivedShadowNode)"},
+      "aliases": [], "target": "stage", "desc": "0.8.3: the project's render profile, merged (a key set to null removes it; reset:true clears). lighting legacy (the stage's r128 look, default) | standard (0.8.7, stock three.js) | physical (three.js r155+ units and falloff, as modern three.js scenes); three r186 | r187 | r188 (opt-in) pins the build; quality is the default final quality of every render and of capture_preview quality:true (e.g. a post chain {post:{...}}). lighting / three restart the studio editor after the command and are passed to headless renders.",
+      "params": {"lighting": {"type": "string", "enum": ["legacy", "physical", "standard"], "desc": "standard (0.8.7) = stock three.js: colour management on, sRGB output, physical lights, no studio fog — for scene modules / standard three.js scenes"}, "renderer": {"type": "string", "enum": ["webgl", "webgpu"], "desc": "0.8.7: webgpu = three.js WebGPURenderer (TSL / node materials, compute); always lighting standard. Restarts the editor. 0.8.9: Gaussian splats draw on both (webgl: Spark, webgpu: Radix); on webgpu their soft edges / overlaps blend in linear light and look slightly brighter than on webgl (which matches how 3DGS captures were trained)"}, "three": {"type": "string", "enum": ["r186", "r187", "r188", "r188dev"], "desc": "r187 = default; r186 = fallback; r188 (0.9.3) = opt-in: newer TSL such as lightMapNode / receivedShadowNode, but the same scene can look a little different from r187 (ambient and hemisphere lights add reflections, weaker ambient occlusion, another sky in ocean/scene.js), and old add-ons such as Water2, Refractor, SSRPass, GTAOPass are gone; r188dev = old name of r188"},
                  "quality": {"type": "object"}, "source": {"type": "object", "desc": "where the profile came from (importer)"}, "reset": {"type": "boolean"}}
     },
     "configure_shots_out": {

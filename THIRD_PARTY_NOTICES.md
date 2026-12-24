@@ -6,7 +6,7 @@ Studio do not change these licenses.
 
 | Component | Folder | License | Copyright |
 |---|---|---|---|
-| three.js r186.1, r187.0, r188dev | `vendor_modules/three-r186.1`, `three-r187.0`, `three-r188dev` | MIT | © 2010-2026 three.js authors |
+| three.js r186.1, r187.0, r188.0 | `vendor_modules/three-r186.1`, `three-r187.0`, `three-r188.0` | MIT | © 2010-2026 three.js authors |
 | three-gpu-pathtracer 0.0.28 | `vendor_modules/three-gpu-pathtracer-0.0.28` | MIT | © 2021 Garrett Johnson |
 | three-mesh-bvh 0.9.18 | `vendor_modules/three-mesh-bvh-0.9.18` | MIT | © 2018 Garrett Johnson |
 | Spark 2.4.0 | `vendor_modules/spark-2.4.0` | MIT | © 2025 World Labs Technologies, Inc. |
@@ -79,6 +79,13 @@ they play is fetched on first use, with its notices, and is not distributed with
 
 `build_model` backend `bob` runs Bob (https://github.com/Bndrwe/bob, MIT), a program the user installs. RT 3D VP Studio
 does not distribute or download it.
+
+`build_model` backend `human` downloads GNM Head 4.0 and GNM Body 4.0 (preview), statistical models of people
+(https://github.com/google/GNM, https://huggingface.co/google/gnm-v4, Apache-2.0, © Google LLC), 135 MB at fixed versions
+checked by sha256, into the user's library the first time a person is made; RT 3D VP Studio does not distribute them.
+
+`build_model` backends `blender` and `human` run Blender (https://www.blender.org, GPL), a program the user installs, or
+the `bpy` module of the sand3d environment, as a separate process.
 
 `add_flipbook` with `project` runs TsubuNova (https://github.com/HarukiExplorer/TsubuNova, MIT), a program the user
 installs, to render a flipbook. RT 3D VP Studio does not distribute or download the program; `scenes/flipbook/scene.js`

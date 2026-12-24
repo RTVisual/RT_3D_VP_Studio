@@ -12,7 +12,7 @@ Environment:
                            leaves the VRAM of the other to ComfyUI; on Linux WebGL projects only) | swiftshader (software)
     RT_VP_HEADLESS_TIMEOUT hard cap in seconds for one render (default 21600)
     RT_VP_HEADLESS_STALL   seconds without a heartbeat before a render counts as stuck (default 90)
-    RT_VP_THREE            three.js build for the page: r187 (default) | r186 (fallback, docs/THREEJS_UPGRADE.md)
+    RT_VP_THREE            three.js build for the page: r187 (default) | r188 (opt-in) | r186 (fallback, docs/THREEJS_UPGRADE.md)
 
 M2: the page posts a heartbeat every few seconds (/rt_3d_vp/headless_heartbeat). A GPU attempt is abandoned for
 SwiftShader only when the page never starts or stops beating — not because a long, high-quality render takes more

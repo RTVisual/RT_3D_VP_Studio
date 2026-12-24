@@ -11,6 +11,7 @@ here only need to be near enough for sand3d's own export. Axes stay sand3d's ins
 verbs build along Z); the GLB arrives Y up with the front facing +Z, like a kit model.
 """
 import json
+import os
 import runpy
 import struct
 import sys
@@ -48,11 +49,20 @@ def mark_materials(path):
         f.write(struct.pack("<III", 0x46546C67, 2, 12 + len(body)) + body)
 
 
-def main(program, out):
+def main(program, out, more=None):
     s3d.units("m")
     for kind, (base, over) in RTVP_KINDS.items():
         _materials.PRESETS.setdefault(kind, {**_materials.PRESETS[base], **over})
-    ns = runpy.run_path(program, init_globals={"s3d": s3d, "sand3d": s3d})
+    known = {}
+    if more:  # 0.9.3 a person's measurements, a thing's sizes, code kept for reuse
+        with open(more, encoding="utf-8") as f:
+            known = json.load(f)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import human_sheet
+    import program_tools
+    names = {"s3d": s3d, "sand3d": s3d, "human": human_sheet.Sheet(known["sheet"]) if known.get("sheet") else None, "spec": known.get("spec")}
+    names["use"] = program_tools.user(known.get("code") or [], dict(names))
+    ns = runpy.run_path(program, init_globals=names)
     root = ns["build"]() if callable(ns.get("build")) else ns.get("result")
     if root is None:
         raise SystemExit("the program must define build() returning the root part / assembly (or set `result`)")
@@ -61,4 +71,4 @@ def main(program, out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])

@@ -2,6 +2,7 @@
 
 - **状态**：U0–U4 已完成（2026-11-22）。**默认版本是 r187.0**，r186.1 保留一个版本作为回退开关；r128 已删除（见 §7 U4）。U5 见 `docs/U5_PLAN.md`：U5a 电影色彩已完成，U5b 路径追踪试验通过，U5c WebGPU 建议暂缓
 - **2026-12-06 补充**：加入 **r188dev**（mrdoob/three.js 提交 f517b2b，`vendor_modules/three-r188dev/`，按文件从 raw.githubusercontent 下载并校验 sha256），仅作可选构建：`set_render_profile {"three": "r188dev"}` 或 `?three=r188dev`。原因是 r187 没有 `material.lightMapNode` / `receivedShadowNode`，依赖它们的 WebGPU 场景（Codevember 19 峡谷）在 r187 下没有反射光。npm 正式版发布 r188 后换成正式包，默认版本仍是 r187.0
+- **2026-12-24 补充**：r188dev 已换成 npm 正式包 **r188.0**（`vendor_modules/three-r188.0/`，`three@0.188.0`），仍是可选构建：`set_render_profile {"three": "r188"}` 或 `?three=r188`；`r188dev` 这个名字保留为别名。默认版本仍是 r187.0，换默认之前要等 `postprocessing` 和 animaJS 支持 0.188，并比对旧项目的画面。
 - **依据**：本仓库代码审计，以及官方 Migration Guide（已覆盖到 r188，wiki 最后编辑于 2026-11-19）
 - **关联**：M2 成片画质。物理色彩流程、路径追踪和 WebGPU 都要以本次升级为前提
 

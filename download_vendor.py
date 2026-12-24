@@ -63,15 +63,13 @@ THREE_MODULE_SETS = {
         "tarball": "https://registry.npmjs.org/quarks.core/-/quarks.core-0.18.0.tgz",
         "integrity": "sha512-DxhGxsGLykIffHy74YZjcQOVRk09eB/1o+9DPiQveyAonpwIzpUu80EtwfZTjBVf9DvM0f8qLSXAjRqXKJ9IIQ==",
     },
-    # 0.8.7: a three.js dev build, opt-in per project (render_profile.three = "r188dev"; r187 stays the default): the
-    # commit Codevember 2026 pages pin (lightMapNode, receivedShadowNode and other post-r187 TSL). Not on npm: each file
-    # comes from the commit itself and is checked against its sha256 in MANIFEST.json (no tarball integrity).
-    # 0.9.1: 4d1bdeb (2026-12-16, adds LightProbeGridVoxelBaker). Pin an "Updated builds." commit only: on other dev
-    # commits examples/jsm can be newer than build/ (tests/regress/three_build_exports_check.mjs catches that).
-    "three-r188dev": {
-        "files_base": "https://raw.githubusercontent.com/mrdoob/three.js/4d1bdebc743ea8ff94b323fa8d155ea94fc87074/",
-        # opt-in per project: the startup check skips it (526 single files); fetched by download_vendor.py, or when a
-        # page first asks for the build (0.9.2, server_core.ensure_optional_vendor)
+    # 0.9.3: the r188 release, opt-in per project (render_profile.three = "r188"; r187 stays the default). Replaces the dev
+    # build three-r188dev (0.8.7), whose name still selects it (web/js/vendor_loader.js).
+    "three-r188.0": {
+        "tarball": "https://registry.npmjs.org/three/-/three-0.188.0.tgz",
+        "integrity": "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==",
+        # the startup check skips it; fetched by download_vendor.py, or when a page first asks for the build
+        # (0.9.2, server_core.ensure_optional_vendor)
         "optional": True,
     },
     # 0.8.9: Gaussian splats (web/js/splat_backends.js): Spark on the WebGL2 renderer, Radix on the WebGPU renderer

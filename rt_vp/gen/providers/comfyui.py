@@ -189,8 +189,8 @@ class ComfyClient:
                         headers={"Content-Type": f"multipart/form-data; boundary={boundary}"}, timeout=120)
         return (res.get("subfolder") + "/" if res.get("subfolder") else "") + res["name"]
 
-    def queue(self, graph):
-        res = self._req("POST", "/prompt", {"prompt": graph, "client_id": "rtvp-" + uuid.uuid4().hex[:8]})
+    def queue(self, graph, extra=None):
+        res = self._req("POST", "/prompt", {"prompt": graph, "client_id": "rtvp-" + uuid.uuid4().hex[:8], **({"extra_data": extra} if extra else {})})
         if res.get("node_errors"):
             raise ComfyError(f"ComfyUI rejected the graph: {json.dumps(res['node_errors'], ensure_ascii=False)[:800]}")
         return res["prompt_id"]

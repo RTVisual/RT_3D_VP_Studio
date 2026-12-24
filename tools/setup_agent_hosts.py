@@ -175,6 +175,9 @@ CODEX_AGENTS = f"""{BEGIN}
    先把返回的 `checks` 改到没有警告。bob 要用户自己装，不要替用户装（技能第 17 条）。
 6. 序列帧特效（0.9.2）：`add_flipbook`，`file` 播现成的序列帧（TsubuNova 导出的 `Atlas.json`，或行列式 PNG）；
    `project:"tsubunova:<id>"` 调用户自己装的 TsubuNova 按相机方向渲染，没装时返回 `skipped`，不要替用户装（技能第 18 条）。
+7. 建模（0.9.3）：用什么工具由你决定，RTVP 只给候选（`rt_library`，`kind:"any"`）、收结果、报数字，也不限于这台电脑上有的。`build_model` 的
+   `backend`：`kit`、`bob`、`sand3d`、`blender`、`human`（人体，GNM）、`comfyui`（任何流程，本机或别处）、`file`（任何办法做好的模型文件）；`spec` 是各工具共用的尺寸。
+   各自能做什么、不能做什么、要多久：`skills/rt-3d-vp/MODELING.md`。先问用户的只有：上传他们的图片、花钱、下载大模型、安装东西。
 {END}
 """
 
@@ -291,6 +294,9 @@ description: RT 3D VP Studio（rtvp）：3D 舞台、相机运镜、Shot Edit、
   先把返回的 `checks` 改到没有警告。bob 要用户自己装，不要替用户装（技能第 17 条）。
 - 序列帧特效（0.9.2）：`add_flipbook`，`file` 播现成的序列帧（TsubuNova 导出的 `Atlas.json`，或行列式 PNG）；
   `project:"tsubunova:<id>"` 调用户自己装的 TsubuNova 按相机方向渲染，没装时返回 `skipped`，不要替用户装（技能第 18 条）。
+- 建模（0.9.3）：用什么工具由你决定，RTVP 只给候选（`rt_library`，`kind:"any"`）、收结果、报数字，也不限于这台电脑上有的。`build_model` 的
+  `backend`：`kit`、`bob`、`sand3d`、`blender`、`human`（人体，GNM）、`comfyui`（任何流程，本机或别处）、`file`（任何办法做好的模型文件）；`spec` 是各工具共用的尺寸。
+  各自能做什么、不能做什么、要多久：`skills/rt-3d-vp/MODELING.md`。先问用户的只有：上传他们的图片、花钱、下载大模型、安装东西。
 """
 
 

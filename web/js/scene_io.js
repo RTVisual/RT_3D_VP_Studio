@@ -2354,7 +2354,7 @@ class SceneIOModule {
 
     const sceneExport = {
       schema: 'rt-scene/1',
-      plugin_version: '0.9.1',
+      plugin_version: '0.9.3',
       meta: {
         start: this.engine.startFrame || 0,
         end: this.engine.totalFrames,

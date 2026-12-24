@@ -1561,8 +1561,8 @@ def _cmd_samples(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="rtvp", description="RT 3D VP Studio standalone (no ComfyUI process)")
-    ap.add_argument("--three", help="three.js build for headless renders: r187 (default) | r186 (fallback, "
-                                    "docs/THREEJS_UPGRADE.md); for the studio page add ?three=r186 to its URL")
+    ap.add_argument("--three", help="three.js build for headless renders: r187 (default) | r188 (opt-in) | r186 "
+                                    "(fallback, docs/THREEJS_UPGRADE.md); for the studio page add ?three=r186 to its URL")
     ap.add_argument("--data-dir", help="folder with input/ output/ (default: the ComfyUI root if the plugin lives in "
                                        "ComfyUI/custom_nodes, else RTVP_COMFY_ROOT / the ComfyUI of `rtvp setup`, else ~/rtvp_data; env RT_VP_DATA_DIR)")
     sub = ap.add_subparsers(dest="cmd", required=True)

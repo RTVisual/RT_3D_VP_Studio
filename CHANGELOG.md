@@ -1,4 +1,38 @@
-## [未发布]
+## [0.9.3] - 2026-12-24 - 建模可接任何工具、GNM 人物和 Blender 后端、一条命令导入 Blender 场景、动物和特效模块、three.js r188 可选
+
+- **three.js r188 正式版换掉开发版 r188dev（0.9.3）**（`download_vendor.py`、`vendor_modules/three-r188.0/MANIFEST.json`、`web/js/vendor_loader.js`、`web/js/app.js`、`web/ops.schema.json`）：r188 于 2026-12-21 发布，npm 包 `three@0.188.0`（校验 integrity 和每个文件的 sha256），仍按项目启用：`set_render_profile {"three":"r188"}` 或 `?three=r188`，默认还是 r187。
+  - 写着 `r188dev` 的旧项目不用改，打开和出片都自动用 r188 正式版。
+  - 下载改走 npm 的一个压缩包，不再从 GitHub 逐个取 500 多个文件，也能用 `RTVP_NPM_REGISTRY` 指定镜像。
+  - r188 官方删掉了一批旧扩展（`Water2`、`Refractor`、`SSRPass`、`GTAOPass`、`SSAOPass`、`TAARenderPass`、`GammaCorrectionShader` 等 27 个文件）；自己写的场景模块如果引用了它们，要换写法或留在 r187。
+  - 默认版本先不换：`postprocessing` 6.39.6 只支持 0.188 以下，animaJS 也是；r188 的环境光 / 半球光会多出反射，环境光遮蔽变弱，`ocean/scene.js` 的天空颜色明显不同，旧项目的画面会变。
+  - 给 agent 的说明：`SKILL.md`、`CLAUDE.md`、`AGENT_REFERENCE.md` 写了什么时候用 r188、画面哪里会变、哪些扩展没有了。已经开着的 MCP 服务要重启（新开会话）才认得 `r188`，之前可以写 `r188dev`。
+  - 回归：`tests/regress/three_version_names_check.mjs`（各种版本写法对应哪个构建）。
+
+- **建模：用什么工具由 AI 决定，RTVP 给候选、收结果、报数字，不限于本机（0.9.3）**（`rt_vp/file_build.py`、`comfyui_build.py`、`model_checks.py`、`program_tools.py`、`rt_vp/code/`、`skills/rt-3d-vp/MODELING.md`）：
+  - 统一交接口：`build_model` 加 `file`，任何程序做好的 glTF / OBJ / FBX / STL / PLY / USD / ABC / .blend 都能进素材库，`up`、`front`、`scale`、`height` 说明朝向和单位；以后换新工具不用改插件。
+  - ComfyUI：`"backend":"comfyui"` 接受任何 API 格式的流程，本机、别的电脑或在线（`comfy_url`），`set` 按节点改输入，自动取回 3D 结果。传图到别的机器和收费节点先要用户同意（返回 `needs_confirmation`）。
+  - 通用规格 `spec`：一份尺寸写一次，kit、sand3d、blender 里是 `spec`，bob 里是 `s_…`；`spec.size` 和做出来的差多少写在 `size_error`。人的尺寸仍由 GNM 提供（`human`）。
+  - 说明书换成 `MODELING.md`：每个工具能做什么、不能做什么、要多久；去掉按部位选工具的表。
+  - 省 token：`code_file` 传文件，`edits` 只改几行，`use("名字")` 引用留下的代码（自带 `basics`、`cloth`、`people`），`remember` 让布料模拟不重算，`preview:false` 不要图。`rt_library` 加 `save` 和 `code`、`workflow`、`any` 三类候选。
+  - 先看数字：返回 `mesh`（尺寸、没封闭、反面、悬空、插进别的零件）；Blender 里的人多查手指、肘、膝有没有弯反；`compare_reference` 加 `object` 和 `bbox` / `mask`，返回位置偏差和轮廓重合度。
+  - 修复：带转角零件的模型（例如转过一点的车轮）以前按外框的外框量尺寸，量大了，摆下来会悬空；现在按点来量。
+  - 限制：ComfyUI 的官方模板是界面格式，要先导出 API 格式；收费节点没有实际花钱试过。
+  - 回归：`tests/regress/modeling_check.py`。
+
+- **做人物：GNM 底模，Blender 后端，各建模工具共用一份人物规格（0.9.3）**（`rt_vp/human_model.py`、`human_sheet.py`、`human_build.py`、`blender_build.py`、`blender_runner.py`）：
+  - `build_model` 加 `"backend":"human"`：`code` 是一小段 JSON（人群、性别、身高、胖瘦、种子、指定尺寸、表情），用 Google 的 GNM（Apache-2.0）得到比例正确的身体：64 根骨头、四边形网格、分区皮肤材质、形态键表情，并返回全部关节、脸部标记点、围度和“这类人的正常范围”。数据第一次用时下载 135 MB，版本固定，核对 sha256。
+  - `build_model` 加 `"backend":"blender"`：`code` 是 Blender 的 Python 程序，做衣服、头发、雕刻、骨骼动画；程序化材质自动烘焙，头发和曲线转成网格，整个角色导出成一个 GLB。`part("名字")` 取素材库里别的后端做的零件。用 `RTVP_BLENDER`、`rtvp_config.json` 的 `"blender"` 或 PATH 里的 Blender，都没有时用 sand3d 环境里的 bpy。超过 25 秒的构建先返回 “still building”，原样再发一次就接着等，不会重复开工。
+  - 所有后端都认 `human`（底模的名字或规格）：kit、sand3d、blender 程序里是 `human`，bob 脚本里是 `h_waist_ring` 这类名字，所以头盔、革带、袖子都按同一个人的尺寸做。
+  - `human.hand("left")` 给出手指、拇指侧、手心三个方向，手指按它弯就不会弯向手背；`human.wear(o, soft=30)` 让宽松衣服在腋下过渡得更宽；没有贴图的纯色材质导出成小贴图，舞台里颜色不再偏暗。
+  - `rt_doctor` 的“建模”一组多了 Blender 和 GNM 数据两项。
+  - 限制：没有动作重定向（内置动作套不到这种人物上，动作在 Blender 程序里做）；GNM 的身体模型是预览版；不能照着照片做成某个真人。
+  - 回归：`tests/regress/human_check.py`。
+
+- **导入 Blender 场景更快，结束时马上能知道**（`rt_vp/blend_convert.py`、`mcp_server.py`）：
+  - 烘焙同时用显卡和 CPU：主进程从最适合显卡的部件（面数多的）开始，最多 2 个 CPU 帮手进程从另一头（小部件、大贴图）开始，直到会合。帮手数量按剩余内存和 CPU 线程数决定；要烘的不多时不开帮手；没有显卡或显卡出错时改用 CPU。缓存的键没变，旧的烘焙结果照用。
+  - 实测（2640 万个三角形、173 个部件、403 张贴图，RTX 4090 + 32 线程）：材质阶段约 340 秒 → 138 秒；576 个烘焙文件和原来一一对应，图片平均差不到 0.01/255。整机内存占用最高约 18 GB。
+  - 修复：`rt_import_blend` 的导入进程结束后要等下一次查询才被回收，在这之前用别的办法等待会一直以为它还在运行。
+  - 回归：`tests/agent/agent_check.py` 加一项“不查询也能看到结束”。
 
 - **Agent 能导入 Blender 场景，也能读到配乐、环境和渲染设置（0.9.2）**（`mcp_server.py`、`rt_vp/server_core.py`、`rt_vp/agent_view.py`）：
   - 新 MCP 工具 `rt_import_blend`（共 24 个）：调用 `rt_blend.py`；超过一次调用的等待时间就返回 `job_id`，再调一次接着等。它能指定要运行的 Blender 程序，所以不在 Codex 的免确认名单里。各份 Agent 说明都写了什么时候用它。

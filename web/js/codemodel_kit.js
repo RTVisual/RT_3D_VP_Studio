@@ -261,10 +261,18 @@ export function flattenByMaterial(THREE, obj, name) {
   return root;
 }
 
+/** 0.9.3 bounds from the points: the box around a turned part's box is too big, and the model would float. Models with bones as
+ * before: their points move with the animation, the place they are put at must not. */
+export function modelBox(THREE, obj) {
+  let bones = false;
+  obj.traverse((o) => { bones = bones || !!o.isSkinnedMesh; });
+  return new THREE.Box3().setFromObject(obj, !bones);
+}
+
 /** Wrap an object so its origin is the bottom centre of its bounds (models stand on the ground, rotate about their centre). */
 export function groundCenter(THREE, obj, name) {
   obj.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(obj);
+  const box = modelBox(THREE, obj);
   const root = new THREE.Group();
   root.name = name || obj.name || 'Model';
   if (!box.isEmpty()) {
@@ -284,6 +292,6 @@ export function modelStats(THREE, obj) {
     const g = o.geometry, n = g.index ? g.index.count : (g.attributes.position?.count || 0);
     tris += Math.round(n / 3) * (o.isInstancedMesh ? o.count : 1);
   });
-  const s = new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());
+  const s = modelBox(THREE, obj).getSize(new THREE.Vector3());
   return { triangles: tris, meshes, size: [s.x, s.y, s.z].map(v => Math.round(v * 1000) / 1000) };
 }

@@ -192,6 +192,10 @@ def main():
             mcp_server.MAX_WAIT, waits = 1, 0
             check("rt_import_blend: still running -> job_id, the same import when asked again",
                   res.get("status") == "running" and again.get("job_id") == res.get("job_id"), f"{res} {again}")
+            p, end = mcp_server._BLEND_JOBS[res["job_id"]][0], time.time() + 180
+            while p.returncode is None and time.time() < end:  # only looks, does not ask: a finished import nobody collects looks alive to others
+                time.sleep(0.5)
+            check("rt_import_blend: its end shows without asking", p.returncode is not None)
             while res.get("status") == "running" and waits < 180:
                 res, waits = mcp_server._import_blend({"job_id": res["job_id"]}), waits + 1
             proj = str(res.get("project"))

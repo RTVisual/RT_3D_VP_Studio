@@ -3,7 +3,7 @@ import { KeyframeEngine } from './keyframe_engine.js?v=0.8.6&r=1';
 import { SceneManager } from './scene_manager.js?v=0.9.1&r=7';
 import { CurveEditorComponent } from './curve_editor.js?v=0.8.6&r=2';
 import { GizmoManager } from './gizmo_manager.js?v=0.8.6&r=1';
-import { applySceneIOMixin } from './scene_io.js?v=0.9.1&r=7';
+import { applySceneIOMixin } from './scene_io.js?v=0.9.3&r=1';
 import { mergeQuality } from './render_quality.js?v=0.9.1&r=1';
 import { applyEnvironment, normalizeEnvironment, matchEnvPreset, ENV_PRESETS } from './environment.js?v=0.8.6&r=1';
 import { applyMaterial, normalizeMaterial, MATERIAL_PRESETS, MATERIAL_KEYS, texturesReady } from './materials.js?v=0.9.1&r=1';
@@ -12,8 +12,8 @@ import { applyShotMotion, shotMotion, MOTION_PRESETS, MOTION_KEYS } from './moti
 import { TrackAudioPlayer } from './audio_tracks.js?v=0.8.7&r=1';
 import { applyModelLoaderMixin } from './model_loader.js?v=0.9.1&r=1';
 import { applyTrackManagerMixin } from './track_manager.js?v=0.8.9&r=8';
-import { applyVPConditioningMixin } from './vp_conditioning.js?v=0.8.9&r=2';
-import { applyWorldGenMixin, WORLDGEN_OPS } from './worldgen.js?v=0.9.1&r=5';
+import { applyVPConditioningMixin } from './vp_conditioning.js?v=0.8.9&r=3';
+import { applyWorldGenMixin, WORLDGEN_OPS } from './worldgen.js?v=0.9.3&r=3';
 // Grid object (type 'plane'): agent object_type aliases
 const PLANE_TYPES = ['plane', 'floor', 'ground', 'grid_plane'];
 // View state: where the user looks, how the viewport is split, the playhead. Saved with the scene but not part of the
@@ -2736,7 +2736,7 @@ export class SceneKeyframeApp {
   }
 
   /** 0.8.2: scene environment (web/js/environment.js): background / sky / environment light / fog. null = studio. */
-  /** 0.8.3: the project's render profile — {lighting: legacy|physical, three: r186|r187|r188dev, quality: {...}}.
+  /** 0.8.3: the project's render profile — {lighting: legacy|physical, three: r186|r187|r188, quality: {...}}.
    *  lighting / three are page-level (three_compat profile, three.js build): when they differ from this page the host
    *  reloads the editor with the right parameters after the current command (studio) and headless renders start their
    *  page with them; quality is the default final quality of every render of this project (an explicit request
@@ -2750,8 +2750,7 @@ export class SceneKeyframeApp {
       const rr = String(profile.renderer || '').toLowerCase();
       if (rr === 'webgpu' || rr === 'webgl') n.renderer = rr;  // 0.8.7
       const t = String(profile.three || '').toLowerCase().replace(/^three-?/, '');
-      if (/^r?18[67]/.test(t)) n.three = 'r' + t.replace(/^r/, '').slice(0, 3);
-      else if (/^r?188dev$/.test(t)) n.three = 'r188dev';  // 0.8.7: the dev build (vendor_loader.js)
+      if (/^r?18[678]/.test(t)) n.three = 'r' + t.replace(/^r/, '').slice(0, 3);
       if (profile.quality && typeof profile.quality === 'object') n.quality = JSON.parse(JSON.stringify(profile.quality));
       if (profile.source && typeof profile.source === 'object') n.source = JSON.parse(JSON.stringify(profile.source));
       if (!Object.keys(n).length) n = null;
@@ -2780,7 +2779,7 @@ export class SceneKeyframeApp {
     const have = this.renderProfilePage();
     const renderer = p.renderer === 'webgpu' ? 'webgpu' : 'webgl';
     const lighting = renderer === 'webgpu' ? 'standard' : (['physical', 'standard'].includes(p.lighting) ? p.lighting : 'legacy');
-    const three = p.three ? String(p.three).toLowerCase() : null;
+    const three = p.three ? String(p.three).toLowerCase().replace('188dev', '188') : null;  // the old name of r188 (vendor_loader.js)
     if (lighting === have.lighting && renderer === have.renderer && !(three && !have.three.startsWith(three))) return null;
     return { lighting, renderer, three };
   }

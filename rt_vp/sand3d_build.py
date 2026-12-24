@@ -10,6 +10,7 @@ build moves on to library/codemodels/<slug>/model.glb (+ source.py, meta.json, p
 0.9.1: lengths in metres and RTVP's material names, like the kit (sand3d_runner.py).
 """
 import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -17,6 +18,7 @@ import sys
 import tempfile
 
 from . import asset_library as lib
+from .program_tools import for_programs
 
 RUNNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sand3d_runner.py")
 TIMEOUT_S = 180
@@ -42,8 +44,9 @@ def _clean_log(text):
     return "\n".join(lines)[-3000:]
 
 
-def run_program(code, timeout=TIMEOUT_S):
-    """sand3d program text -> GLB bytes. Raises RuntimeError with the program's traceback."""
+def run_program(code, timeout=TIMEOUT_S, more=None):
+    """sand3d program text -> GLB bytes; `more` (0.9.3): {"sheet": a person's measurements (`human` in the program), "spec", "code": folders of use()}.
+    Raises RuntimeError with the program's traceback."""
     py = default_python()
     if not os.path.isfile(py):
         raise RuntimeError(f"sand3d is not installed (no Python at {py}). Set up once: {SETUP} "
@@ -54,8 +57,11 @@ def run_program(code, timeout=TIMEOUT_S):
         prog, out = os.path.join(tmp, "program.py"), os.path.join(tmp, "model.glb")
         with open(prog, "w", encoding="utf-8") as f:
             f.write(code)
+        known = os.path.join(tmp, "more.json")
+        with open(known, "w", encoding="utf-8") as f:
+            json.dump(more or {}, f)
         try:
-            r = subprocess.run([py, "-I", "-X", "utf8", RUNNER, prog, out], cwd=tmp, capture_output=True, text=True,
+            r = subprocess.run([py, "-I", "-X", "utf8", RUNNER, prog, out, known], cwd=tmp, capture_output=True, text=True,
                                encoding="utf-8", errors="replace", timeout=timeout)
         except subprocess.TimeoutExpired:
             raise RuntimeError(f"sand3d: the program ran longer than {timeout} s")
@@ -67,10 +73,11 @@ def run_program(code, timeout=TIMEOUT_S):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def build(input_dir, name, code):
+def build(input_dir, name, code, human=None, spec=None, op=None):
     """-> {"file": the GLB under input/3d_assets/generated/ (path relative to input/)}. The page previews it; a saved
     build then moves into the library with asset_library.save_codemodel, the same step as a kit build (0.9.1)."""
-    glb = run_program(code)
+    from . import human_build
+    glb = run_program(code, more={"sheet": human_build.sheet(input_dir, human) if human else None, "spec": for_programs(spec), "code": lib.code_folders(input_dir)})
     d = os.path.join(input_dir, "3d_assets", "generated")
     os.makedirs(d, exist_ok=True)
     fn = os.path.join(d, f"{lib._slug(name)}_{hashlib.sha1(glb).hexdigest()[:10]}.glb")

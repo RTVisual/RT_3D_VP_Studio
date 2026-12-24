@@ -20,7 +20,7 @@
  * scatter file) and loaded through the normal model path, so it is saved with the project, renders in every pass and
  * gets its mask colour / layer like any imported model. Generators are deterministic for a seed.
  */
-import { makeKit, groundCenter, flattenByMaterial, mulberry32, makeNoise3, modelStats } from './codemodel_kit.js?v=0.9.1&r=1';
+import { makeKit, groundCenter, flattenByMaterial, mulberry32, makeNoise3, modelStats, modelBox } from './codemodel_kit.js?v=0.9.3&r=2';
 import { jsonSafeMaterials, adoptSand3dMaterials } from './materials.js?v=0.9.1&r=1';
 
 export const WORLDGEN_OPS = new Set(['place_asset', 'build_model', 'add_flipbook', 'generate_terrain', 'scatter', 'generate_room', 'generate_street',
@@ -167,7 +167,7 @@ const WorldGen = {
     const THREE = this.THREE;
     const root = rec.rig || rec.mesh;
     root.updateMatrixWorld(true);
-    let box = new THREE.Box3().setFromObject(root);
+    let box = modelBox(THREE, root);
     if (box.isEmpty()) return;
     let sz = box.getSize(new THREE.Vector3());
     let factor = 1;
@@ -185,7 +185,7 @@ const WorldGen = {
       root.rotation.set(rec.data.rot[0] * DEG, rec.data.rot[1] * DEG, rec.data.rot[2] * DEG);
     }
     root.updateMatrixWorld(true);
-    box = new THREE.Box3().setFromObject(root);
+    box = modelBox(THREE, root);
     const c = box.getCenter(new THREE.Vector3());
     const p = Array.isArray(pos) ? pos : [c.x, null, c.z];
     let tx = num(p[0], c.x), tz = num(p[2], c.z);
@@ -267,17 +267,26 @@ const WorldGen = {
   },
 
   // ------------------------------------------------------------------------------------------------ build_model
-  async wgBuildInWorker(code, name, seed, parts = {}) {
+  /** 0.9.3 use('<name>') in kit code: <library>/code/<name>.js, loaded here (the worker has no network) */
+  async wgKitCode(code) {
+    const names = [...new Set([...code.matchAll(/\buse\(\s*(['"`])([^'"`]+)\1/g)].map(m => m[2]))];
+    if (!names.length) return {};
+    const r = await api('program', { use: names });
+    if (r.status !== 'ok') throw new Error(r.message);
+    return r.code;
+  },
+
+  async wgBuildInWorker(code, name, seed, parts = {}, human = null, spec = null, kept = {}) {
     const threeUrl = threeModuleUrl();
     if (!threeUrl) throw new Error('three.js import map not found (studio page only)');
-    const url = new URL('./codemodel_worker.js?v=0.9.1&r=1', import.meta.url);
+    const url = new URL('./codemodel_worker.js?v=0.9.3&r=3', import.meta.url);
     const w = new Worker(url, { type: 'module' });
     try {
       return await new Promise((resolve, reject) => {
         const t = setTimeout(() => reject(new Error('build_model: the code ran longer than 20 s')), 20000);
         w.onmessage = (ev) => { clearTimeout(t); ev.data?.ok ? resolve(ev.data) : reject(new Error(ev.data?.error || 'build failed')); };
         w.onerror = (ev) => { clearTimeout(t); reject(new Error(ev.message || 'worker error')); };
-        w.postMessage({ threeUrl, code, name, seed, parts });
+        w.postMessage({ threeUrl, code, name, seed, parts, human, spec, kept });
       });
     } finally { w.terminate(); }
   },
@@ -291,7 +300,7 @@ const WorldGen = {
     const d1 = new THREE.DirectionalLight(0xffffff, 1.4); d1.position.set(4, 7, 5); scene.add(d1);
     const d2 = new THREE.DirectionalLight(0xbfd4ff, 0.5); d2.position.set(-5, 3, -4); scene.add(d2);
     scene.add(obj);
-    const box = new THREE.Box3().setFromObject(obj);
+    const box = modelBox(THREE, obj);
     const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     const rad = Math.max(0.05, size.length() / 2);
     const g = new THREE.GridHelper(Math.max(2, Math.ceil(Math.max(size.x, size.z) * 1.6)), Math.max(2, Math.ceil(Math.max(size.x, size.z) * 1.6)), 0x7a8494, 0x4a5260);
@@ -367,38 +376,54 @@ const WorldGen = {
 
   /**
    * build_model, all backends (0.9.1: one path). kit: JavaScript in a worker -> Object3D JSON; sand3d (0.8.8): a Python
-   * program, bob (0.9.2): a Bob script, both run on the server -> GLB in generated/ (bob also returns its checks per
-   * part). Then the same steps: four-view preview, the library (save_model: name check, .prev/ backup, preview, size), placing.
+   * program, bob (0.9.2): a Bob script, blender (0.9.3): a Blender program, human (0.9.3): the specification of a person
+   * (JSON), all run on the server -> GLB in generated/ (most also return checks). `human` (a person's name in the library, or
+   * a specification) gives every backend that person's measurements. Then the same steps: four-view preview, the library (save_model: name check, .prev/ backup, preview, size), placing.
    */
   async wgBuildModel(op) {
     const name = String(op.name || 'Model');
-    if (!op.code) throw new Error('build_model needs `code` (kit / THREE code returning an Object3D, a sand3d program with backend "sand3d", or a Bob script with backend "bob")');
-    const backend = ['sand3d', 'bob'].includes(op.backend) ? op.backend : 'kit';
-    const THREE = this.THREE, code = String(op.code), sand3d = backend !== 'kit';  // sand3d: a server-side backend (GLB)
+    // 0.9.3 the program may stay in a file (code_file), or be the library's own with a few changes (edits)
+    if (!op.code && (op.code_file || op.edits)) {
+      const r = await api('program', { name, backend: op.backend, code_file: op.code_file, edits: op.edits });
+      if (r.status !== 'ok') throw new Error(r.message || 'no program');
+      op = { ...op, code: r.code, backend: op.backend || r.backend };
+    }
+    const backend = op.backend || (op.file ? 'file' : 'kit');  // the server knows the others; one it does not know answers so
+    if (!op.code && !(backend === 'file' && op.file)) throw new Error('build_model needs `code`, `code_file`, `edits` of a model in the library, or `file` (a model file made by any tool)');
+    const THREE = this.THREE, code = typeof op.code === 'object' ? JSON.stringify(op.code) : String(op.code || op.file), sand3d = backend !== 'kit';  // sand3d: a server-side backend (GLB)
+    const { human = null, spec = null } = op;
     let checks = null;
     const save = op.save !== false, place = op.place !== false, replace = op.replace === true;
-    let obj, stats, model = null, file = null;
+    let obj, stats, model = null, file = null, mesh = null, sizes = null;
     if (sand3d) {
-      const r = await api('build_' + backend, { name, code, save, replace });  // with save, a name clash fails before the run
+      const r = await api('build_' + backend, { ...op, name, code, save, replace });  // with save, a name clash fails before the run
+      if (r.status !== 'ok' && /\b404\b|not found/i.test(r.message || '')) throw new Error(`no backend "${backend}" (kit, sand3d, bob, blender, human, comfyui, file)`);
       if (r.status !== 'ok') throw new Error(r.message || backend + ' build failed');
-      file = r.file; checks = r.report ?? null;
+      file = r.file; checks = r.report ?? null; mesh = r.mesh;
       obj = await this.wgLoadModelObject(file);
       stats = modelStats(THREE, obj);
     } else {
-      const built = await this.wgBuildInWorker(code, name, num(op.seed, 1), await this.wgKitParts(code));
+      const who = (human || spec) && await api('human', { human, spec });
+      if (who && who.status !== 'ok') throw new Error(who.message || 'no measurements');
+      sizes = who?.spec;
+      const built = await this.wgBuildInWorker(code, name, num(op.seed, 1), await this.wgKitParts(code), who?.sheet || null, sizes || null, await this.wgKitCode(code));
       model = built.json; stats = built.stats;
       obj = new THREE.ObjectLoader().parse(jsonSafeMaterials(model));  // also what save_model writes below
     }
-    const preview = await this.wgPreviewSheet(obj, name);
+    const preview = op.preview === false ? null : await this.wgPreviewSheet(obj, name);
     const applied = { action: 'build_model', backend, name, stats };
-    if (checks) applied.checks = checks;  // bob: watertight, pieces, volume, bbox per part, warnings
-    const previews = { [`model_${name}`.replace(/[^\w-]+/g, '_').slice(0, 60)]: preview };
+    if (mesh) applied.mesh = mesh;  // 0.9.3 numbers about the file: size, open edges, flipped, floating, inside (model_checks.py)
+    if (spec && !sizes) sizes = (await api('human', { spec })).spec;
+    if (sizes?.size) applied.size_error = stats.size.map((v, i) => Math.round((v - sizes.size[i]) * 1000) / 1000);  // metres, built minus wanted
+    if (checks) applied.checks = checks;  // bob: watertight, pieces, volume, bbox per part, warnings; human: the measurements
+    const previews = preview ? { [`model_${name}`.replace(/[^\w-]+/g, '_').slice(0, 60)]: preview } : {};
     if (backend === 'sand3d' && !/\bunits\s*\(/.test(code) && Math.max(...stats.size) > 100) {
       applied.warning = `${stats.size.join(' x ')} m: sand3d programs are in metres here; one written in millimetres (like sand3d's examples) needs s3d.units("mm") first`;
     }
     if (save) {
       const s = await api('save_model', { name, ...(sand3d ? { glb_file: file, backend } : { model }), source: code, replace, preview,
-        meta: { category: op.category || '', tags: op.tags || [], dims_m: stats.size, triangles: stats.triangles, prompt: op.prompt || '' } });
+        meta: { category: op.category || '', tags: op.tags || [], dims_m: stats.size, triangles: stats.triangles, prompt: op.prompt || '',
+          ...(op.license ? { license: op.license } : {}), ...(op.made_from ? { made_from: op.made_from } : {}) } });
       if (s.status !== 'ok') throw new Error(s.message || 'saving the model failed');
       file = s.item.file; applied.asset = s.item.id;
       if (s.replaced) applied.replaced = { backend: s.replaced, backup: file.replace(/[^/]+$/, '.prev/') };
@@ -711,7 +736,7 @@ const WorldGen = {
       const item = r.item;
       const gltf = await new Promise((res, rej) => new THREE.GLTFLoader().load(`/rt_3d_vp/serve_3d?file=${encodeURIComponent(item.file)}`, res, undefined, rej));
       const proto = groundCenter(THREE, gltf.scene, 'proto');
-      const sz = new THREE.Box3().setFromObject(proto).getSize(new THREE.Vector3());
+      const sz = modelBox(THREE, proto).getSize(new THREE.Vector3());
       const realH = ['polyhaven', 'code'].includes(item.source) ? sz.y
         : (r.category_length ? sz.y * r.category_length / Math.max(1e-6, sz.x, sz.z) : (r.category_height || sz.y));
       const protoScale = realH / Math.max(1e-6, sz.y);
@@ -1141,7 +1166,68 @@ const WorldGen = {
     ctx.drawImage(render, 2 * w, 0, w, h); ctx.globalAlpha = 0.5; drawFit(pic, 2 * w); ctx.globalAlpha = 1;
     ctx.fillStyle = '#ffd166'; ctx.font = '13px sans-serif';
     ctx.fillText('reference', 6, h + 16); ctx.fillText('render', w + 6, h + 16); ctx.fillText('overlay 50%', 2 * w + 6, h + 16);
-    return { applied: [{ action: 'compare_reference', camera: cam?.data?.name, size: [w, h] }], previews: { compare: cv.toDataURL('image/png') } };
+    const numbers = op.object ? await this.wgCompareNumbers(op, cam, w, h) : null;
+    return { applied: [{ action: 'compare_reference', camera: cam?.data?.name, size: [w, h], ...(numbers || {}) }], previews: op.preview === false ? {} : { compare: cv.toDataURL('image/png') } };
+  },
+
+  /** 0.9.3 the object's outline in the camera against the same thing in the reference picture (`bbox` read off the picture, or `mask`,
+   * a black and white picture of the same framing). Shares of the picture, from its top left; things standing in front are not counted. */
+  async wgCompareNumbers(op, cam, w, h) {
+    const THREE = this.THREE, pic = this._refOverlay.texture.image, names = [].concat(op.object);
+    if (!cam) throw new Error('compare_reference: no camera');
+    const canvas = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };
+    const wide = pic.width / pic.height > w / h, fw = wide ? 1 : h * pic.width / pic.height / w, fh = wide ? w * pic.height / pic.width / h : 1;
+    const box = (on) => {
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let i = 0; i < on.length; i++) if (on[i]) { const x = i % w, y = (i / w) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      return x1 < 0 ? null : [[x0, w, fw], [y0, h, fh], [x1 + 1, w, fw], [y1 + 1, h, fh]].map(([v, n, f]) => Math.round(((v / n - 0.5) / f + 0.5) * 1000) / 1000);
+    };
+    const engine = this.engine, was = engine?.currentFrame, ctx = canvas(), v = new THREE.Vector3();
+    const at = (f) => { engine.setFrame(f); this.updateModelAnimations?.(f); };
+    if (op.frame !== undefined && engine) at(op.frame);
+    try {
+      const camera = this.wgShotCamera(cam);
+      for (const name of names) {
+        const rec = this.resolveEntityByIdOrName(name), root = rec && (rec.rig || rec.mesh);
+        if (!root) throw new Error(`compare_reference: no object "${name}"`);
+        root.updateMatrixWorld(true);
+        root.traverseVisible(o => {
+          const p = o.isMesh && o.geometry?.attributes?.position;
+          if (!p) return;
+          const P = new Float32Array(p.count * 3), index = o.geometry.index;
+          for (let i = 0; i < p.count; i++) {  // z: kept only to drop what is behind the camera
+            o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+            const z = v.z; v.applyMatrix4(camera.projectionMatrix);
+            P[i * 3] = (v.x + 1) / 2 * w; P[i * 3 + 1] = (1 - v.y) / 2 * h; P[i * 3 + 2] = z;
+          }
+          ctx.beginPath();
+          for (let i = 0, n = index ? index.count : p.count; i + 2 < n; i += 3) {
+            let [a, b, c] = [0, 1, 2].map(k => 3 * (index ? index.getX(i + k) : i + k));
+            if (P[a + 2] > -0.05 || P[b + 2] > -0.05 || P[c + 2] > -0.05) continue;
+            if ((P[b] - P[a]) * (P[c + 1] - P[a + 1]) < (P[c] - P[a]) * (P[b + 1] - P[a + 1])) [b, c] = [c, b];  // one winding, or they cancel out
+            ctx.moveTo(P[a], P[a + 1]); ctx.lineTo(P[b], P[b + 1]); ctx.lineTo(P[c], P[c + 1]); ctx.closePath();
+          }
+          ctx.fill();
+        });
+      }
+    } finally { if (op.frame !== undefined && engine) at(was); }
+    const on = (c, test) => { const d = c.getImageData(0, 0, w, h).data, r = new Uint8Array(w * h); for (let i = 0; i < r.length; i++) r[i] = test(d, i * 4) ? 1 : 0; return r; };
+    const built = on(ctx, (d, i) => d[i + 3] > 127), out = { object: op.object, built_box: box(built) };
+    let wanted = Array.isArray(op.bbox) && op.bbox.length === 4 ? op.bbox.map(Number) : null;
+    if (op.mask) {
+      const src = /^(data:|https?:|\/)/.test(op.mask) ? op.mask : `/rt_3d_vp/serve_3d?file=${encodeURIComponent(op.mask)}`;
+      const im = (await new THREE.TextureLoader().loadAsync(src)).image, m = canvas();
+      m.fillStyle = '#000'; m.fillRect(0, 0, w, h);
+      m.drawImage(im, (1 - fw) / 2 * w, (1 - fh) / 2 * h, fw * w, fh * h);
+      const there = on(m, (d, i) => d[i] > 127);
+      let both = 0, any = 0;
+      for (let i = 0; i < built.length; i++) { both += built[i] & there[i]; any += built[i] | there[i]; }
+      out.overlap = any ? Math.round(both / any * 1000) / 1000 : 0;  // 1 = the same outline
+      wanted = box(there);
+    }
+    if (wanted && out.built_box) out.box_error = out.built_box.map((b, i) => Math.round((b - wanted[i]) * 1000) / 1000);  // left, top, right, bottom: built minus wanted
+    if (!out.built_box) out.note = 'the object is not in the picture';
+    return out;
   },
 
   // ------------------------------------------------------------------------------------------------ build_scene

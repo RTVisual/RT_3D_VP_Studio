@@ -6,6 +6,8 @@
  *    and OpenPose keypoints, returned with every Shots out render so Python never re-evaluates the scene.
  */
 
+import { modelBox } from './codemodel_kit.js?v=0.9.3&r=2';
+
 export const COCO18_NAMES = [
   'nose', 'neck', 'r_shoulder', 'r_elbow', 'r_wrist', 'l_shoulder', 'l_elbow', 'l_wrist',
   'r_hip', 'r_knee', 'r_ankle', 'l_hip', 'l_knee', 'l_ankle', 'r_eye', 'l_eye', 'r_ear', 'l_ear'
@@ -307,7 +309,7 @@ class VPConditioningModule {
     const root = rec?.rig || rec?.mesh;
     if (!root) return null;
     root.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(root);
+    const box = modelBox(THREE, root);
     if (box.isEmpty()) return null;
     const sz = box.getSize(new THREE.Vector3());
     return [sz.x, sz.y, sz.z].map(v => Math.round(v * 1000) / 1000);

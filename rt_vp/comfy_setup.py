@@ -137,8 +137,9 @@ def setup(argv):
     if not os.path.isfile(py):
         print(f"[rtvp] 找不到 Python：{py}")
         return 2
+    kept = load()  # "blender" and what else a person wrote there
     with open(CONFIG, "w", encoding="utf-8") as f:
-        json.dump({"comfyui": root, "python": os.path.abspath(py)}, f, ensure_ascii=False, indent=2)
+        json.dump({**kept, "comfyui": root, "python": os.path.abspath(py)}, f, ensure_ascii=False, indent=2)
     print(f"[rtvp] ComfyUI：{root}\n[rtvp] Python：{py}\n[rtvp] 已写入 {CONFIG}")
     ok = True
     if not a.no_link:

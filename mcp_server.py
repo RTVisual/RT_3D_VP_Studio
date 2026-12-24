@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RT 3D VP Studio (v0.9.1) - Standard MCP (Model Context Protocol) Server (stdio JSON-RPC 2.0)
+RT 3D VP Studio (v0.9.3) - Standard MCP (Model Context Protocol) Server (stdio JSON-RPC 2.0)
 Zero external dependencies required (runs with standard Python 3).
 Register in Claude Code via:
   claude mcp add rt-3d-vp -- python3 /path/to/ComfyUI/custom_nodes/RT_3D_VP_Studio/mcp_server.py
@@ -91,6 +91,7 @@ def _import_blend(args):
     """rt_blend.py as a process of its own: it outlives this call, and this server."""
     import subprocess
     import tempfile
+    import threading
     from rt_vp.platform_util import popen_detached
     job = str(args.get("job_id") or "")
     if not job:
@@ -106,6 +107,7 @@ def _import_blend(args):
         fd, log = tempfile.mkstemp(prefix="rtvp_blend_", suffix=".log")
         with os.fdopen(fd, "wb") as f:
             p = popen_detached(cmd, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT)
+        threading.Thread(target=p.wait, daemon=True).start()  # collect it when it ends, not when somebody asks: until then it looks alive to others
         job = f"blend_{p.pid}"
         _BLEND_JOBS[job] = (p, log, blend)
     if job not in _BLEND_JOBS:
@@ -257,7 +259,7 @@ TOOLS = [
                         "PBR materials (Poly Haven / ambientCG) and HDRIs (Poly Haven); fetch downloads one into its source folder; "
                         "list shows what is local. Queries are English nouns (\"pickup truck\", \"coffee mug\", \"wood floor\"). "
                         "Placing / applying is done with ops: place_asset (asset=<id>), set_material (texture=<id>), "
-                        "set_environment (hdri=<id>); nothing fitting -> build_model. 0.8.8 also: three.js example models / "
+                        "set_environment (hdri=<id>); kinds code (reusable program pieces), workflow (ComfyUI) and any = candidates for a model side by side; whether to take one or make it with build_model is yours to decide (0.9.3). 0.8.8 also: three.js example models / "
                         "LUTs / example pages (threejs:...), sand3d example models and programs (sand3d:...), glsl-studies shaders "
                         "(glsl-studies:...). kind lut -> quality.lut = the fetched item's `lut`; kind program = sand3d source / guide "
                         "to read and adapt for build_model backend sand3d; kind shader / example = reference code. Results with "
@@ -269,9 +271,14 @@ TOOLS = [
                         "(TsubuNova effect projects, MIT; category recipes = finished effects): add_flipbook {project: <id>} "
                         "renders one into a flipbook with the user's own TsubuNova install (rt_doctor shows whether it is there)."),
         "inputSchema": {"type": "object", "properties": {
-            "action": {"type": "string", "enum": ["search", "fetch", "list"], "default": "search"},
+            "action": {"type": "string", "enum": ["search", "fetch", "list", "save"], "default": "search"},
             "query": {"type": "string"},
-            "kind": {"type": "string", "enum": ["model", "material", "hdri", "lut", "program", "shader", "example", "module"], "default": "model"},
+            "kind": {"type": "string", "enum": ["model", "material", "hdri", "lut", "program", "shader", "example", "module", "code", "workflow", "any"], "default": "model"},
+            "name": {"type": "string", "description": "save (kind code: a .py / .js for use(); kind workflow: a ComfyUI workflow in API format)"},
+            "file": {"type": "string", "description": "save: full path of the file to keep (or `text`)"},
+            "text": {"type": "string"},
+            "ext": {"type": "string", "description": "save, with text: .py (default) or .js"},
+            "replace": {"type": "boolean", "description": "save: overwrite one of the same name"},
             "style": {"type": "string", "enum": ["any", "realistic", "stylized"], "default": "any"},
             "asset": {"type": "string", "description": "id from search, for fetch"},
             "source": {"type": "string", "description": "list: polyhaven | ambientcg | kenney | quaternius | code | threejs | sand3d | glsl-studies | animajs | eteru | tsubunova"},
@@ -645,7 +652,7 @@ def handle_request(msg):
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "rt-3d-vp-studio", "version": "0.9.1"},
+                "serverInfo": {"name": "rt-3d-vp-studio", "version": "0.9.3"},
             },
         }
     if method == "notifications/initialized":
@@ -727,11 +734,13 @@ def handle_request(msg):
             if act == "fetch":
                 res = _call_comfy("POST", "/rt_3d_vp/library/fetch", payload={"asset": args.get("asset") or "", "query": args.get("query")},
                                   timeout=MAX_WAIT, find=_not_404)
+            elif act == "save":
+                res = _call_comfy("POST", "/rt_3d_vp/library/keep", payload={k: args[k] for k in ("kind", "name", "file", "text", "ext", "replace") if k in args}, find=_not_404)
             elif act == "list":
                 q = {k: args[k] for k in ("kind", "source") if args.get(k)}
                 res = _call_comfy("GET", "/rt_3d_vp/library/list" + ("?" + _up.urlencode(q) if q else ""), find=_not_404)
                 if isinstance(res, dict) and isinstance(res.get("items"), list):
-                    res["items"] = [{k: it.get(k) for k in ("id", "kind", "name", "source", "file", "license", "dims_m", "category", "restricted", "lut") if it.get(k) is not None}
+                    res["items"] = [{k: it.get(k) for k in ("id", "kind", "name", "source", "file", "license", "dims_m", "category", "restricted", "lut", "notes", "offers") if it.get(k) is not None}
                                     for it in res["items"][:200]]
             else:
                 q = {"q": args.get("query") or "", "kind": args.get("kind") or "model", "style": args.get("style") or "any",

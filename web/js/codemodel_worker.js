@@ -2,18 +2,18 @@
  * state, a time limit (the page terminates the worker), network APIs removed before the code runs. ComfyUI imports
  * every web/js/*.js into its own page, so nothing happens unless this file really is a worker.
  *
- * message in : {threeUrl, code, name, seed, parts: {library id: Object3D JSON} for kit.part (0.9.1, loaded by the page)}
+ * message in : {threeUrl, code, name, seed, human: a person's measurements or null, spec: a thing's sizes or null, kept: {name: code} for use() (0.9.3), parts: {library id: Object3D JSON} for kit.part (0.9.1, loaded by the page)}
  * message out: {ok, json (Object3D.toJSON of the ground-centred model), stats} | {ok: false, error}
  */
 const IS_WORKER = typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope;
 
 if (IS_WORKER) {
   self.onmessage = async (ev) => {
-    const { threeUrl, code, name, seed, parts } = ev.data || {};
+    const { threeUrl, code, name, seed, parts, human, spec, kept } = ev.data || {};
     try {
       const THREE = await import(threeUrl);
       try { THREE.ColorManagement.enabled = false; } catch (e) { /* the stage stores colours unconverted */ }
-      const { makeKit, groundCenter, modelStats, mulberry32, flattenByMaterial } = await import('./codemodel_kit.js?v=0.9.1&r=1');
+      const { makeKit, groundCenter, modelStats, mulberry32, flattenByMaterial } = await import('./codemodel_kit.js?v=0.9.3&r=2');
       const kit = makeKit(THREE);
       // 0.9.1 a library model (kit or sand3d build, or any library model) as a part: a fresh copy each call
       const loaded = new Map();
@@ -32,8 +32,13 @@ if (IS_WORKER) {
       const src = String(code || '');
       const body = /\breturn\b/.test(src) ? src : `return (${src});`;
       // eslint-disable-next-line no-new-func
-      let out = new Function('THREE', 'kit', '"use strict";\n' + body)(THREE, kit);
-      if (typeof out === 'function') out = out({ THREE, kit });
+      const use = (n) => {  // code kept for reuse: a function body that returns what it offers
+        if (!kept?.[n]) throw new Error(`use('${n}'): write the name as a quoted literal`);
+        return new Function('THREE', 'kit', 'human', 'spec', 'use', '"use strict";\n' + kept[n])(THREE, kit, human || null, spec || null, use);
+      };
+      // eslint-disable-next-line no-new-func
+      let out = new Function('THREE', 'kit', 'human', 'spec', 'use', '"use strict";\n' + body)(THREE, kit, human || null, spec || null, use);
+      if (typeof out === 'function') out = out({ THREE, kit, human: human || null, spec: spec || null, use });
       if (out && typeof out.then === 'function') out = await out;
       if (Array.isArray(out)) { const g = new THREE.Group(); out.forEach(o => o && g.add(o)); out = g; }
       if (!out || !out.isObject3D) throw new Error('the model code must return a THREE.Object3D (e.g. a kit.group)');

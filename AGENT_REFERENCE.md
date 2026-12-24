@@ -379,7 +379,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 
 <!-- BEGIN GENERATED: ops.schema.json (tools/gen_agent_reference.py) -->
 
-## 附录 A：全部指令参数速查（自动生成，schema 0.9.1）
+## 附录 A：全部指令参数速查（自动生成，schema 0.9.3）
 
 | 指令 | 别名 | 作用域 | 说明 |
 |---|---|---|---|
@@ -403,7 +403,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 | `set_shot_motion` | — | stage | Camera motion for a shot without a ComfyUI Camera Control node (0.8.2): the same motion scripts, embedded as port studio_motion; renders the same in both hosts. motion none removes it. |
 | `set_material` | — | stage | Material preset / values for objects (0.8.2): ids or match (part of id / name). Beauty pass only; colour stays the object's color. |
 | `place_asset` | — | stage | 0.8.6 Place a model from the shared asset library (input/3d_assets/library/rtvp): local first, then Poly Haven (realistic) / Kenney / Quaternius (stylized), CC0, downloaded on demand. Real size (Poly Haven / code models as authored, others by category or height), stands on the ground (or `on` an object), labelled into a Scene Layer (mask class). No good match -> skipped with the closest names: build it with build_model. |
-| `build_model` | — | stage | 0.8.6 Build an object from code when the library has nothing fitting (a cup, a truck, a kiosk ...). `code` is JavaScript run in an isolated worker with THREE and the parts kit (codemodel_kit.js): return a THREE.Object3D (kit.group with kit.box / cyl / lathe / extrude / tube / wheel / rock / tree ...; metres, Y up). The result is ground-centred, saved to the library (codemodels/<name>, reusable by place_asset) and placed; a 4-view preview sheet with a 1 m grid comes back as an image — check proportions and fix the code if needed. 0.8.8 backend "sand3d": `code` is a Python program for sand3d (s3d pre-imported; define build() returning the root part / assembly; metres like the kit since 0.9.1 (s3d.units("mm") first for a program written in millimetres, as sand3d's examples are), Z up and front -Y in the program = Y up and front +Z on the stage): booleans, fillets, holes, lofts, sweeps, joints and nature forms (grass, moss, trees, water, rock) in few lines; runs on the server with its own Python (RTVP_SAND3D_PYTHON or ~/.local/share/rtvp/sand3d-venv), up to 180 s; saved as codemodels/<name>/model.glb. 0.9.1: both backends use the same material names (the presets plus sand3d's: oak, brass, marble, moss ...; same name = same look), the same preview / library / placing; kit.part('code:<name>') puts a library model (e.g. a sand3d build) into kit code; rebuilding a name replaces it (old files in codemodels/<name>/.prev/, `replaced` in the result), a name the other backend built needs replace:true. |
+| `build_model` | — | stage | 0.8.6 Make a model with any tool and hand it over: a program in `code` / `code_file` for one of the backends, or a finished model file in `file`. The result stands on the ground, is kept in the library (codemodels/<name>, place_asset puts it anywhere again) and is placed. Answer: `mesh` = numbers about the file (size, open edges, flipped, floating or intersecting parts), `size_error` against spec.size, `checks` of the backend, then a 4-view picture with a 1 m grid. Which tool, or whether to take something ready-made, is your decision; what each can and cannot do and how long it takes: skills/rt-3d-vp/MODELING.md. All programs work in metres; kit and the stage: Y up, front +Z; sand3d, bob, blender: Z up, front -Y. Rebuilding a name replaces it (old files in codemodels/<name>/.prev/). |
 | `add_flipbook` | — | stage | 0.9.2 A sprite-sheet effect (fire burst, magic circle, impact ...) on a card that faces the camera: built-in scene module flipbook/scene.js, upsert by id / name. Either `file`: a flipbook the user exported from TsubuNova (Atlas.json with Atlas.png and Project.tsubunova.json next to it) or any rows x columns PNG, below input/3d_assets/scenes/flipbook/. Or `project`: a TsubuNova project rendered into a flipbook by the user's own TsubuNova install (RTVP_TSUBUNOVA or ~/TsubuNova, see rt_doctor; not installed: skipped with the download address, tell the user, do not install it), seen from where `camera` stands relative to `pos`; the same project and options are rendered once (36 frames of 256 px take seconds to minutes on the CPU). The card is a flat picture from that one direction: for a camera that moves around the effect render it again from the new side, or use particles / the vfx module. Plays on the stage clock (any frame, any order); the effect's real size and height come from the project; WebGL and WebGPU; beauty pass only (not in mask / depth / normal), not path traced. TsubuNova is MIT: say so when you use its parts. |
 | `generate_terrain` | — | stage | 0.8.6 Seeded terrain (ground): hills|mountains|valley|plains|dunes|canyon, optional river with a water surface, flat action area around flat.center (y = 0 there), slope / height colouring, library texture (triplanar). Same id = replace. |
 | `scatter` | — | stage | 0.8.6 Scatter many copies (instanced, one object) over the ground: kind rock|boulder|tree|pine|bush (procedural, no download) or a library model (query / asset). Seeded; keeps off steep slopes, water, `avoid` objects and keep_clear; min spacing. |
@@ -423,7 +423,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 | `list_assets` | — | stage | Built-in blockout scenes / scale references and material presets (0.8.2; MCP rt_list_assets adds the files in input/3d_assets). |
 | `set_environment` | — | stage | Scene environment (0.8.2): background / procedural sky / environment light / fog. Absent = the studio look. Beauty (shader) pass only; data passes unchanged. |
 | `set_audio` | — | stage | 0.8.7: the stage's soundtrack (scene audio_tracks): audio files under input/ placed at a stage frame. ComfyUI's 3D Stage mixes them into its audio_out (AUDIO, the stage's frame range) for Save Audio / video nodes. |
-| `set_render_profile` | — | stage | 0.8.3: the project's render profile, merged (a key set to null removes it; reset:true clears). lighting legacy (the stage's r128 look, default) | standard (0.8.7, stock three.js) | physical (three.js r155+ units and falloff, as modern three.js scenes); three r186 | r187 | r188dev (0.8.7 dev build, opt-in) pins the build; quality is the default final quality of every render and of capture_preview quality:true (e.g. a post chain {post:{...}}). lighting / three restart the studio editor after the command and are passed to headless renders. |
+| `set_render_profile` | — | stage | 0.8.3: the project's render profile, merged (a key set to null removes it; reset:true clears). lighting legacy (the stage's r128 look, default) | standard (0.8.7, stock three.js) | physical (three.js r155+ units and falloff, as modern three.js scenes); three r186 | r187 | r188 (opt-in) pins the build; quality is the default final quality of every render and of capture_preview quality:true (e.g. a post chain {post:{...}}). lighting / three restart the studio editor after the command and are passed to headless renders. |
 | `configure_shots_out` | `set_shots_out` | graph | Configure 🎬Shots out node(s). |
 | `add_graph_node` | — | graph | Create (or reuse by alias) a ComfyUI node. |
 | `connect_graph_nodes` | `connect_graph` | graph | Link two node slots (ids, aliases, titles, or 'stage'). |
@@ -733,8 +733,23 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 | 参数 | 类型 | 默认 | 说明 |
 |---|---|---|---|
 | `name` | string（必填） |  |  |
-| `code` | string（必填） |  |  |
-| `backend` | string ∈ kit / sand3d / bob |  | kit (default: JavaScript parts kit in a worker) | sand3d (Python program, server side) | 0.9.2 bob (Bob script, server side: metres, Z up, one material per part; the result carries `checks`: watertight / pieces / volume / bbox per part and warnings) |
+| `code` | string|object |  | the program. backend human: the specification, e.g. {"group": "asian", "gender": "male", "height": 1.68, "build": -0.6, "seed": 3, "skin": "#c69a78", "measures": {"waist": 0.84}, "expressions": ["blink", "happy"]}: group asian | black | middle_eastern | white, gender male | female, seed = another person of the kind, variety 0..1 = how far from the average, build -1 slim .. 1 stout, height 1.35 .. 2.4 (adults only), measures in metres (the result lists all with the usual range); backend comfyui: a workflow in API format, or {"workflow": <that or a kept name>, "set": {"6.text": "...", "10.image": "/path.png"}} |
+| `human` | string|object |  | 0.9.3 whose measurements the program gets: the name of a model made with backend human, or a specification. kit: `human` (the sheet: joints, landmarks, sections, measures; metres, Y up, front +Z); sand3d and blender: human.joint('left_hand'), .landmark('chin'), .measure('height'), .at / .width / .depth / .girth('waist'), .outline('waist', gap=0.01) (Z up, front -Y); bob: names like h_left_hand, h_waist_at, h_waist_w, h_waist_d, h_waist_ring, h_height; blender also human.body(), .wear(), .cover(), .pose(), .express() (rt_vp/blender_runner.py) |
+| `backend` | string ∈ kit / sand3d / bob / blender / human / comfyui / file |  | kit (default; JavaScript: `return` an object made with THREE and the kit; seeds are fixed) | sand3d (Python, build() returns the part; up to 180 s) | bob (Bob script, metres) | 0.9.3 blender (Python with bpy; part('<name>') brings in a library model; a run over 25 s answers "still building": send the same op again to go on waiting) | human (a person's specification) | comfyui (any workflow that ends in a 3D file, on any ComfyUI) | file (a finished model: `file`) |
+| `file` | string |  | 0.9.3 a model file made by any tool: full path or a file in input/; .glb .gltf, and through Blender .obj .fbx .stl .ply .usd* .abc .blend |
+| `up` | string |  | file / comfyui: the file's axis that points up, y (default) z -z x ... |
+| `front` | string |  | file / comfyui: the file's axis that points to the front, +z for up y, -y for up z |
+| `scale` | number |  | file / comfyui: factor to metres (0.001 for millimetres); or give height |
+| `ground` | boolean |  | file / comfyui: false = leave it where it is in the file |
+| `code_file` | string |  | 0.9.3 full path of the program instead of code (.py .js .pipe .json) |
+| `edits` | array |  | 0.9.3 [{old, new}]: change only these places of the library's own program of `name` (or of code_file); each old text must stand there exactly once |
+| `spec` | string|object |  | 0.9.3 sizes all tools share, or the name of one given before: {"name": "cart", "size": [width, height, depth], "points": {"axle": [x, y, z]} (stage axes), anything else}. kit, sand3d, blender: `spec`; bob: s_<name> |
+| `comfy_url` | string |  | comfyui: which ComfyUI (default RTVP_COMFY_ENGINE_URL, else this computer's 8188) |
+| `allow_upload` | boolean |  | comfyui: only after the user agreed to send their pictures to another machine |
+| `allow_paid` | boolean |  | comfyui: only after the user agreed to nodes that cost money |
+| `license` | string |  | licence of a model that is not the user's own work |
+| `made_from` | string |  | where such a model comes from |
+| `preview` | boolean |  | false = numbers only, no 4-view picture |
 | `category` | string |  |  |
 | `tags` | array |  |  |
 | `seed` | integer |  |  |
@@ -749,7 +764,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 | `near_side_from` | array |  |  |
 | `place` | boolean |  | default true |
 | `save` | boolean |  | default true |
-| `replace` | boolean |  | 0.9.1 replace a library model of the same name built by the other backend (objects placed from it lose their model) |
+| `replace` | boolean |  | 0.9.1 replace a library model of the same name built by another backend (objects placed from it lose their model) |
 
 ### `add_flipbook`
 | 参数 | 类型 | 默认 | 说明 |
@@ -900,6 +915,10 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 ### `compare_reference`
 | 参数 | 类型 | 默认 | 说明 |
 |---|---|---|---|
+| `object` | string|array |  | 0.9.3 also answer in numbers: this object's outline in the camera (built_box) |
+| `bbox` | array |  | the same thing in the reference picture [left, top, right, bottom], 0..1 -> box_error |
+| `mask` | string |  | or a black and white picture of it (a file in input/, same framing as the reference) -> overlap 0..1, box_error |
+| `preview` | boolean |  | false = numbers only |
 | `camera` | string |  |  |
 | `frame` | integer |  |  |
 | `width` | integer |  |  |
@@ -1020,7 +1039,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 |---|---|---|---|
 | `lighting` | string ∈ legacy / physical / standard |  | standard (0.8.7) = stock three.js: colour management on, sRGB output, physical lights, no studio fog — for scene modules / standard three.js scenes |
 | `renderer` | string ∈ webgl / webgpu |  | 0.8.7: webgpu = three.js WebGPURenderer (TSL / node materials, compute); always lighting standard. Restarts the editor. 0.8.9: Gaussian splats draw on both (webgl: Spark, webgpu: Radix); on webgpu their soft edges / overlaps blend in linear light and look slightly brighter than on webgl (which matches how 3DGS captures were trained) |
-| `three` | string ∈ r186 / r187 / r188dev |  | r187 = default; r186 = fallback; r188dev (0.8.7) = three.js dev build f517b2b, opt-in (post-r187 TSL such as lightMapNode / receivedShadowNode) |
+| `three` | string ∈ r186 / r187 / r188 / r188dev |  | r187 = default; r186 = fallback; r188 (0.9.3) = opt-in: newer TSL such as lightMapNode / receivedShadowNode, but the same scene can look a little different from r187 (ambient and hemisphere lights add reflections, weaker ambient occlusion, another sky in ocean/scene.js), and old add-ons such as Water2, Refractor, SSRPass, GTAOPass are gone; r188dev = old name of r188 |
 | `quality` | object |  |  |
 | `source` | object |  | where the profile came from (importer) |
 | `reset` | boolean |  |  |

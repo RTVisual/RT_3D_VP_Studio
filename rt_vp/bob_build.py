@@ -16,11 +16,14 @@ Result: input/3d_assets/generated/<slug>_<hash>.glb; a saved build moves on to l
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 
 from . import asset_library as lib
+from . import program_tools
+from .human_sheet import bob_lines
 
 TIMEOUT_S = 120
 INSTALL = ("https://github.com/Bndrwe/bob/releases/latest : put bob-linux-x86_64 on PATH as `bob` (chmod +x), or run "
@@ -78,10 +81,22 @@ def run_script(code, timeout=TIMEOUT_S):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def build(input_dir, name, code):
-    """-> {"file": the GLB under input/3d_assets/generated/ (relative to input/), "report": Bob's checks per part}.
+def build(input_dir, name, code, human=None, spec=None, op=None):
+    """human (0.9.3): a person's measurements, names starting with h_ in the script (human_sheet.bob_lines); spec: any thing's
+    sizes, names starting with s_ (program_tools.py).
+    -> {"file": the GLB under input/3d_assets/generated/ (relative to input/), "report": Bob's checks per part}.
     The page previews it; a saved build then moves into the library with asset_library.save_codemodel."""
-    glb, report = run_script(code)
+    if human or spec:
+        from . import human_build
+        lines = (bob_lines(human_build.sheet(input_dir, human)) if human else []) + program_tools.bob_lines(spec)
+        own = lambda text: re.sub(r"line (\d+)", lambda m: f"line {max(int(m[1]) - len(lines), 1)}", text)  # noqa: E731  as the agent counts them
+        try:
+            glb, report = run_script("\n".join(lines) + "\n" + code)
+        except RuntimeError as e:
+            raise RuntimeError(own(str(e))) from None
+        report = json.loads(own(json.dumps(report)))
+    else:
+        glb, report = run_script(code)
     d = os.path.join(input_dir, "3d_assets", "generated")
     os.makedirs(d, exist_ok=True)
     fn = os.path.join(d, f"{lib._slug(name)}_{hashlib.sha1(glb).hexdigest()[:10]}.glb")

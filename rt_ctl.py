@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RT 3D VP Studio (v0.9.1) - Live Bridge CLI Controller for Claude Code / Codex
+RT 3D VP Studio (v0.9.3) - Live Bridge CLI Controller for Claude Code / Codex
 Zero third-party dependencies (uses Python standard library urllib.request).
 Communicates with ComfyUI Live Bridge at http://127.0.0.1:8188/rt_3d_vp/*
 """

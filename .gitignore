@@ -16,7 +16,7 @@ dist/
 
 # local, not part of the repo
 vendor_modules/three-r187.0/examples/jsm/
-vendor_modules/three-r188dev/examples/
+vendor_modules/three-r188*/examples/
 /3d_assets/
 
 # 0.9.0 rtvp setup: per machine (ComfyUI folder, Python, launcher)

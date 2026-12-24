@@ -11,7 +11,7 @@ https://github.com/user-attachments/assets/525e879b-edf9-48de-8423-e6c952e1eee3
 **A 3D virtual production studio between code video and AI agents: import a three.js scene JSON or scene code, adjust it, then hand it to an agent to revise or render.**<br>
 **Agents build the set, place the cameras and render the passes; you can take over and fine-tune at any time. Or connect ComfyUI, refine the camera moves, and send the passes to video generation models.**
 
-[![version](https://img.shields.io/badge/version-0.9.1-2ea44f)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.9.3-2ea44f)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20commercial-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![three.js](https://img.shields.io/badge/three.js-r187-000000?logo=threedotjs&logoColor=white)](THIRD_PARTY_NOTICES.md)

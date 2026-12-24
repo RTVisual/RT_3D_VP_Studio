@@ -47,7 +47,8 @@ UA = "Mozilla/5.0 (compatible; rtvp-asset-library/0.8.6)"
 CATALOG_TTL = 7 * 24 * 3600
 _LOCK = threading.RLock()
 
-KINDS = ("model", "material", "hdri", "lut", "program", "shader", "example", "module")  # 0.9.2 module: for add_scene_module
+KINDS = ("model", "material", "hdri", "lut", "program", "shader", "example", "module",  # 0.9.2 module: for add_scene_module
+         "code", "workflow", "any")  # 0.9.3 code for use(), ComfyUI workflows; any = candidates of every kind that can become a model
 
 # Kenney 3D packs: keywords the pack is found by (model file names inside a downloaded pack are indexed too)
 KENNEY_PACKS = {
@@ -387,6 +388,19 @@ def _polyhaven_catalog(root, ptype):
 
 
 def search(input_dir, query, kind="model", style="any", limit=12, online=True):
+    """search_kind for one kind; "any" (0.9.3): candidates of every kind a model can come from, side by side. Candidates only: the agent
+    decides whether to take one."""
+    if kind != "any":
+        return search_kind(input_dir, query, kind, style, limit, online)
+    out, errors, each = [], [], max(4, limit // 3)
+    for k in ("model", "code", "workflow", "program", "module", "example"):
+        r = search_kind(input_dir, query, k, style, each, online)
+        out += r["results"]
+        errors += r.get("errors") or []
+    return {"results": out, **({"errors": errors} if errors else {})}
+
+
+def search_kind(input_dir, query, kind="model", style="any", limit=12, online=True):
     """-> [{source, id, name, kind, score, local, license, tags, dims_m?, preview?}] best first.
     style: realistic (Poly Haven first) | stylized (Kenney / Quaternius first) | any."""
     root = library_root(input_dir)
@@ -432,6 +446,16 @@ def search(input_dir, query, kind="model", style="any", limit=12, online=True):
                                 "preview": f"https://acg-media.struffelproductions.com/file/ambientCG-Web/media/thumbnail/256-PNG/{aid}.png"})
             except Exception as e:
                 errors.append(f"ambientcg: {e}")
+    if kind in KEPT:  # 0.9.3
+        found = kept(input_dir, kind)
+        if kind == "workflow" and online:
+            from . import comfyui_build
+            found += [{"id": f"comfyui:{t['name']}", "kind": kind, "source": "ComfyUI templates", "name": t["title"], "local": False, "tags": t["tags"], "paid": t["paid"],
+                       "notes": t["description"][:160]} for t in comfyui_build.templates() if "3D" in t["tags"] or "3d" in " ".join(t["tags"]).lower()]
+        for it in found:
+            sc = _score(qt, it["name"], _tokens(it.get("notes", "")) + _tokens(" ".join(it.get("tags") or [])) + _tokens(" ".join(it.get("offers") or [])))
+            if sc > 0 or not qt:
+                out.append({**it, "score": round(sc, 3)})
     gc = _github_catalog()  # 0.8.8: ships with the plugin, searchable offline
     for g in gc["items"]:
         if g.get("kind") != kind:
@@ -872,6 +896,8 @@ def resolve(input_dir, query, kind="model", style="any", prefer=None, min_score=
 
 
 def list_items(input_dir, kind=None, source=None):
+    if kind in KEPT:
+        return kept(input_dir, kind)
     items = load_index(library_root(input_dir))["items"].values()
     return [it for it in items if (not kind or it.get("kind") == kind) and (not source or it.get("source") == source)]
 
@@ -882,8 +908,10 @@ def _slug(s):
     return s[:60] or "model"
 
 
-CODEMODEL_FILES = ("model.json", "model.glb", "source.js", "source.py", "source.pipe", "meta.json", "preview.png")
-GLB_BACKENDS = {"sand3d": ("source.py", "sand3d (Apache-2.0)"), "bob": ("source.pipe", "Bob (MIT)")}  # 0.9.2 bob
+CODEMODEL_FILES = ("model.json", "model.glb", "source.js", "source.py", "source.pipe", "source.json", "source.txt", "meta.json", "preview.png")
+GLB_BACKENDS = {"sand3d": ("source.py", "sand3d (Apache-2.0)"), "bob": ("source.pipe", "Bob (MIT)"),  # 0.9.2 bob
+                "blender": ("source.py", "Blender"), "human": ("source.json", "GNM (Google, Apache-2.0) and Blender"),  # 0.9.3
+                "comfyui": ("source.json", "a ComfyUI workflow"), "file": ("source.txt", "a tool of the agent's choice")}
 
 
 def _codemodel_backend(d):
@@ -896,6 +924,125 @@ def _codemodel_backend(d):
             b = None
         return b if b in GLB_BACKENDS else "sand3d"
     return "kit" if os.path.isfile(os.path.join(d, "model.json")) else None
+
+
+PROGRAMS = {".py", ".js", ".mjs", ".pipe", ".json", ".txt"}
+KEPT = {"code": ("code", (".py", ".js")), "workflow": ("workflows", (".json",))}  # kind -> (folder in the library, file types)
+SHIPPED_CODE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "code")
+
+
+def code_folders(input_dir):
+    """where use("<name>") looks: the user's library, then what ships with the plugin"""
+    return [os.path.join(library_root(input_dir), "code"), SHIPPED_CODE]
+
+
+def program(input_dir, d):
+    """0.9.3 The program of a build_model op that does not carry it: `code_file` (a file on this computer), or the one the library
+    keeps with the model `name`; then `edits` [{old, new}], each `old` standing there exactly once. -> (code, backend)"""
+    backend = d.get("backend")
+    if d.get("code_file"):
+        path = os.path.expanduser(str(d["code_file"]))
+        if not os.path.isabs(path) or os.path.splitext(path)[1].lower() not in PROGRAMS or not os.path.isfile(path):
+            raise ValueError(f"code_file: an existing file with its full path, one of {' '.join(sorted(PROGRAMS))}: {path}")
+    elif d.get("edits"):
+        folder = os.path.join(library_root(input_dir), "codemodels", _slug(d.get("name") or ""))
+        backend = _codemodel_backend(folder)
+        if not backend:
+            raise ValueError(f'edits: the library has no model "{d.get("name")}" to change; send code or code_file')
+        path = os.path.join(folder, GLB_BACKENDS[backend][0] if backend in GLB_BACKENDS else "source.js")
+    else:
+        raise ValueError("build_model needs `code`, `code_file`, or `edits` of a model in the library (backend file: `file`)")
+    with open(path, encoding="utf-8") as f:
+        code = f.read()
+    for e in d.get("edits") or []:
+        n = code.count(str(e.get("old") or "")) if e.get("old") else 0
+        if n != 1:
+            raise ValueError(f"edits: this text stands {n} times in the program, it must be once: {str(e.get('old'))[:120]}")
+        code = code.replace(str(e["old"]), str(e.get("new") or ""))
+    return code, backend
+
+
+def spec(input_dir, value):
+    """0.9.3 What an op's `spec` means: a spec itself (with a "name" it is kept), or the name of one kept before"""
+    if not value:
+        return None
+    folder = os.path.join(library_root(input_dir), "specs")
+    if isinstance(value, str) and value.lstrip().startswith("{"):
+        value = json.loads(value)
+    if isinstance(value, dict):
+        if value.get("name"):
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, _slug(value["name"]) + ".json"), "w", encoding="utf-8") as f:
+                json.dump(value, f, ensure_ascii=False, indent=1)
+        return value
+    file = str(value) if str(value).endswith(".json") and os.path.isabs(str(value)) else os.path.join(folder, _slug(value) + ".json")
+    if not os.path.isfile(file):
+        there = sorted(f[:-5] for f in os.listdir(folder)) if os.path.isdir(folder) else []
+        raise ValueError(f'spec: none named "{value}"; there is {", ".join(there) or "none yet"}. Give it once as an object with a "name"')
+    with open(file, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def keep(input_dir, d):
+    """0.9.3 rt_library action "save": {kind: code | workflow, name, file | text, ext, replace} -> what search shows of it"""
+    if d.get("kind") not in KEPT or not d.get("name"):
+        raise ValueError('save: kind "code" or "workflow", a name, and file (full path) or text')
+    where, types = KEPT[d["kind"]]
+    text = str(d.get("text") or "")
+    ext = str(d.get("ext") or types[0])
+    if d.get("file"):
+        text, ext = program(input_dir, {"code_file": d["file"]})[0], os.path.splitext(str(d["file"]))[1].lower()
+    if ext not in types or not text.strip():
+        raise ValueError(f"save: {d['kind']} is text in {' or '.join(types)}")
+    if ext == ".json":
+        from . import comfyui_build
+        text = json.dumps(comfyui_build.graph(input_dir, text)[0], ensure_ascii=False, indent=1)  # says so when it is not in API format
+    if ext == ".py":
+        try:
+            compile(text, d["name"], "exec")
+        except SyntaxError as e:
+            raise ValueError(f'save: not Python, {e} (JavaScript for the kit: ext ".js")') from None
+    file = os.path.join(library_root(input_dir), where, _slug(d["name"]) + ext)
+    if os.path.exists(file) and d.get("replace") is not True:
+        raise ValueError(f"save: {os.path.basename(file)} exists; replace: true overwrites it")
+    os.makedirs(os.path.dirname(file), exist_ok=True)
+    with open(file, "w", encoding="utf-8") as f:
+        f.write(text)
+    return next(it for it in kept(input_dir, d["kind"]) if it["file"] == file)
+
+
+def kept(input_dir, kind):
+    """code for use() and workflows as library items; what a piece of code offers is read from the code itself"""
+    where, types = KEPT[kind]
+    out, seen = [], set()
+    for folder in [os.path.join(library_root(input_dir), where)] + ([SHIPPED_CODE] if kind == "code" else []):
+        for fn in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            name, ext = os.path.splitext(fn)
+            if ext not in types or fn in seen:
+                continue
+            seen.add(fn)
+            file = os.path.join(folder, fn)
+            it = {"id": f"{kind}:{name}", "kind": kind, "source": "RTVP" if folder == SHIPPED_CODE else "yours", "name": name, "file": file, "local": True}
+            try:
+                it.update(_offers(file, ext))
+            except (OSError, ValueError, SyntaxError, KeyError, AttributeError) as e:  # one bad file must not hide the others
+                it["notes"] = f"cannot be read: {e}"
+            out.append(it)
+    return out
+
+
+def _offers(file, ext):
+    import ast
+    with open(file, encoding="utf-8") as f:
+        text = f.read()
+    if ext == ".json":
+        return {"notes": "build_model backend comfyui; nodes: " + ", ".join(f"{i} {(n.get('_meta') or {}).get('title') or n['class_type']}" for i, n in json.loads(text).items())[:400]}
+    if ext == ".js":
+        return {"notes": text.strip().split("\n")[0].strip("/* ")[:300], "for": "kit"}
+    t = ast.parse(text)
+    fns = [f"{n.name}({ast.unparse(n.args)})" for n in t.body if isinstance(n, ast.FunctionDef) and not n.name.startswith("_")]
+    fns += [n.name for n in t.body if isinstance(n, ast.ClassDef)]
+    return {"notes": (ast.get_docstring(t) or "").strip()[:600], "offers": fns, "for": "blender" if "bpy" in text or "bmesh" in text else "sand3d, blender"}
 
 
 def codemodel_slot(input_dir, name, backend, replace=False):
@@ -914,9 +1061,9 @@ def codemodel_slot(input_dir, name, backend, replace=False):
 
 def save_codemodel(input_dir, name, model_json=None, source="", meta=None, preview_png=None, glb_file=None, replace=False,
                    backend=None):
-    """build_model result -> library/codemodels/<slug>/: model.json (kit: THREE.ObjectLoader JSON) or model.glb (sand3d:
-    / bob, `backend`: `glb_file`, the build under input/3d_assets/generated/, moved here), source.js / source.py /
-    source.pipe, meta.json, preview.png.
+    """build_model result -> library/codemodels/<slug>/: model.json (kit: THREE.ObjectLoader JSON) or model.glb (the
+    other backends, `backend`: `glb_file`, the build under input/3d_assets/generated/, moved here), source.js / source.py /
+    source.pipe / source.json, meta.json, preview.png.
     0.9.1: the files it replaces move to .prev/ (one generation back). -> (library item, backend replaced or None)"""
     import base64
     backend = (backend if backend in GLB_BACKENDS else "sand3d") if glb_file else "kit"
@@ -955,12 +1102,13 @@ def save_codemodel(input_dir, name, model_json=None, source="", meta=None, previ
         with open(prev_png, "wb") as f:
             f.write(base64.b64decode(preview_png.split(",", 1)[1]))
     by = "RT 3D VP build_model" + (f" ({backend})" if glb_file else "")
+    licence = meta.get("license") or ("not stated" if backend in ("file", "comfyui") else "own work")
     it = _item(input_dir, id=f"code:{_slug(name)}", kind="model", source="code", name=name, file=_rel(input_dir, model),
-               tags=list(meta.get("tags") or []) + _tokens(name), category=meta.get("category", ""), license="own work",
+               tags=list(meta.get("tags") or []) + _tokens(name), category=meta.get("category", ""), license=licence,
                author=by, dims_m=meta.get("dims_m"), preview=_rel(input_dir, prev_png) if prev_png else None,
                extra={"backend": backend})
     _log_license(root, {"id": it["id"], "file": it["file"], "title": name, "author": f"built in RT 3D VP Studio ({by})",
-                        "source": "own work", "license": "own work", "date": time.strftime("%Y-%m-%d"),
+                        "source": meta.get("made_from") or "own work", "license": licence, "date": time.strftime("%Y-%m-%d"),
                         **({"notes": "made with " + GLB_BACKENDS[backend][1]} if glb_file else {})})
     _put_item(root, it)
     return it, old
@@ -1064,7 +1212,7 @@ def routes(host):
         return web.json_response({"status": "ok", "root": library_root(host.input_dir()), "count": len(items), "items": items})
 
     async def api_save_model(request):
-        """build_model result -> library: {name, model (kit JSON) | glb_file (+ backend: sand3d / bob build), source, meta, preview, replace}
+        """build_model result -> library: {name, model (kit JSON) | glb_file (+ backend: one of GLB_BACKENDS), source, meta, preview, replace}
         -> {item, replaced: the backend of the model it replaced (its files are in .prev/) or null}"""
         d = await _body(request)
         try:
@@ -1076,8 +1224,9 @@ def routes(host):
             return _err(e)
 
     def api_build(backend):
-        """build_model's server-side backends, "sand3d" (0.8.8, Python) and "bob" (0.9.2, Bob script):
-        {name, code, save, replace} -> {file: the GLB in generated/, report (bob: its checks per part)}.
+        """build_model's server-side backends, "sand3d" (0.8.8, Python), "bob" (0.9.2, Bob script), "blender" (Python) and
+        "human" (a person's specification, 0.9.3): {name, code, human, save, replace} -> {file: the GLB in generated/,
+        report (bob: its checks per part; blender / human: parts, warnings, measurements)}.
         0.9.1: the page previews it, then save_model moves it into the library; with save the name is checked first,
         so a clash does not wait for the program."""
         async def handler(request):
@@ -1085,16 +1234,51 @@ def routes(host):
             mod = importlib.import_module(f".{backend}_build", __package__)
             d = await _body(request)
             try:
-                if not str(d.get("code") or "").strip():
+                code = str(d.get("code") or "")
+                if not code.strip() and backend != "file":
                     raise ValueError(f"code ({backend} program) required")
                 name = d.get("name") or "model"
                 if d.get("save") is not False:
                     codemodel_slot(host.input_dir(), name, backend, d.get("replace") is True)
-                res = await run(mod.build, host.input_dir(), name, str(d["code"]))
+                from . import file_build
+                res = await run(mod.build, host.input_dir(), name, code, d.get("human"), await run(spec, host.input_dir(), d.get("spec")), d)
+                res = await run(file_build.finish, host.input_dir(), res, backend)
                 return web.json_response({"status": "ok", **res})
             except Exception as e:
                 return _err(e)
         return handler
+
+    async def api_human(request):
+        """0.9.3 for kit code: {human: the name of a build_model "human" model, or a specification; spec} -> {sheet: the person's measurements, spec}"""
+        from . import human_build
+        try:
+            d = await _body(request)
+            sheet = await run(human_build.sheet, host.input_dir(), d["human"]) if d.get("human") else None
+            return web.json_response({"status": "ok", "sheet": sheet, "spec": await run(spec, host.input_dir(), d.get("spec"))})
+        except Exception as e:
+            return _err(e)
+
+    async def api_program(request):
+        """0.9.3 {name, code_file | edits, backend} -> {code, backend}; {use: [names]} -> {code: {name: text}} what kit code asks for with use()"""
+        from . import program_tools
+        try:
+            d = await _body(request)
+            if d.get("use"):
+                code = {}
+                for n in d["use"]:
+                    with open(program_tools.find(code_folders(host.input_dir()), n, ".js"), encoding="utf-8") as f:
+                        code[n] = f.read()
+                return web.json_response({"status": "ok", "code": code})
+            code, backend = await run(program, host.input_dir(), d)
+            return web.json_response({"status": "ok", "code": code, "backend": backend})
+        except Exception as e:
+            return _err(e)
+
+    async def api_keep(request):
+        try:
+            return web.json_response({"status": "ok", "item": await run(keep, host.input_dir(), await _body(request))})
+        except Exception as e:
+            return _err(e)
 
     async def api_render_flipbook(request):
         """0.9.2 add_flipbook with `project`: {project: a library id (tsubunova:<id>, fetched first) or a .tsubunova.json
@@ -1132,7 +1316,9 @@ def routes(host):
         ("GET", "/rt_3d_vp/library/list", api_list),
         ("POST", "/rt_3d_vp/library/save_model", api_save_model),
         ("POST", "/rt_3d_vp/library/save_generated", api_save_generated),
-        ("POST", "/rt_3d_vp/library/build_sand3d", api_build("sand3d")),
-        ("POST", "/rt_3d_vp/library/build_bob", api_build("bob")),
+        *[("POST", f"/rt_3d_vp/library/build_{b}", api_build(b)) for b in GLB_BACKENDS],
+        ("POST", "/rt_3d_vp/library/program", api_program),
+        ("POST", "/rt_3d_vp/library/keep", api_keep),
+        ("POST", "/rt_3d_vp/library/human", api_human),
         ("POST", "/rt_3d_vp/library/render_flipbook", api_render_flipbook),
     ]

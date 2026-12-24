@@ -10,10 +10,10 @@ when RTVP_NPM_REGISTRY is set, and a failure is reported instead of raised. No i
   4. the studio checks at startup and reports it in /rt_3d_vp/standalone/info (state done, nothing failed here)
   5. re-patching (every run of the script) leaves the tracked MANIFEST.json and the patched copies byte-identical,
      also with Windows text-mode writes (LF -> CRLF, simulated): a CRLF MANIFEST made `git pull` refuse on Windows
-  6. an opt-in build (three r188dev: skipped by the startup checks) is completed when a page first asks for it
+  6. an opt-in build (three r188: skipped by the startup checks) is completed when a page first asks for it
      (server_core.ensure_optional_vendor): missing files and files of an older pin are fetched and verified, a file
      that does not match its sha256 is refused and nothing is written, a build that is not opt-in is left alone.
-     A stand-in build fetched from file:// here. Without this a project on r188dev failed on a machine that never ran
+     A stand-in build fetched from file:// here. Without this a project on r188 failed on a machine that never ran
      download_vendor.py: "Failed to fetch dynamically imported module" for a scene module importing a missing addon
      6b. files of a build that could not be completed are served without caching, a complete build as immutable, and
      the "@<pin>/" URL segment may hold a dot. A machine with files of the older pin served them as immutable under
@@ -143,8 +143,6 @@ def check_optional_build(tmp):
     open(os.path.join(src, "examples/jsm/objects/Sky.js"), "wb").write(files["examples/jsm/objects/Sky.js"])
     status, cache = get("@pin.2/devbuild-9.9/examples/jsm/objects/Sky.js")
     check("the first request completes the build; its files are served as immutable", status == 200 and "immutable" in cache, f"{status} {cache}")
-    loader = open(os.path.join(PLUGIN, "web", "js", "vendor_loader.js"), encoding="utf-8").read()
-    check("the r188dev URLs are not the ones that served files of the older pin", "/vendor/@4d1bdeb/" not in loader)
 
 
 def main():

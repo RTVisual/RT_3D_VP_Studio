@@ -4,7 +4,7 @@
 // No browser needed:
 //   node custom_nodes/RT_3D_VP_Studio/tests/regress/nodeframe_clock_check.mjs
 import assert from 'node:assert/strict';
-import * as THREE from '../../vendor_modules/three-r188dev/build/three.webgpu.js';
+import * as THREE from '../../vendor_modules/three-r188.0/build/three.webgpu.js';
 import { applyThreeCompat } from '../../web/js/three_compat.js';
 
 const T = { ...THREE };  // writable, as vendor_loader.js builds it

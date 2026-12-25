@@ -5,7 +5,9 @@ one continuous sequence. On top of it:
 
   render_all    one call renders the whole edit (All Cameras) into the `_edit` shot folder — with edit.json / edit.edl
                 (cut list: camera, Shot Edit range, in / out in the edit) — and then every camera on its own into its
-                own shot folder (rt_vp/shot_archive.py), so each shot can be generated from separately
+                own shot folder (rt_vp/shot_archive.py), so each shot can be generated from separately; `whole` / `each`
+                turn either half off (studio 渲染镜头: 时间线 all camera / 每个镜头 each camera). `_edit/edit.json` is
+                always the newest cut list, so stitching works after either
   stitch        clips -> one film.mp4 (ffmpeg): every clip scaled / padded to one size, one fps, AAC stereo audio
                 (silence where a clip has none), then concatenated in edit order
   stitch_latest the newest generated video (or, with source=standalone, the newest render preview) of every camera of
@@ -70,33 +72,52 @@ def write_edit_files(take_dir, cuts, fps, title="RTVP EDIT"):
 
 
 # ---------------------------------------------------------------------------------------------- batch render
-def render_all(server, scene, name="scene", passes=None, width=None, quality=None, log=print, each=True):
+def render_all(server, scene, name="scene", passes=None, width=None, quality=None, log=print, each=True, whole=True):
     """Render the edit (All Cameras) and then every camera of it. `server`: StandaloneServer (render_to_files).
-    -> {"edit": manifest, "cuts": [...], "shots": [manifest, ...]}"""
+    -> {"edit": manifest | None, "cuts": [...], "shots": [manifest, ...]}"""
     from .render_request import prepare_stage_output
+    from .shots import camera_names
     project = sa.project_key(scene, name)
     edit_dir = sa.shot_dir(server.host.output_dir(), project, EDIT)
+    stage = prepare_stage_output(scene)
+
+    def cameras_json(man):
+        with open(os.path.join(man["out_dir"], "cameras.json"), encoding="utf-8") as f:
+            return json.load(f)["frames"]
+
+    def render_each(cams):
+        out = []
+        for cam in cams:
+            log(f"[rtvp] batch: camera {cam}")
+            out.append(server.render_to_files(scene, shot=cam, passes=passes, width=width, quality=quality, name=name, log=log))
+        return out
+
+    def write_cuts(folder, man, cuts):
+        fps = man.get("fps") or (scene.get("meta") or {}).get("fps") or 24
+        write_edit_files(folder, cuts, fps, title=f"{project} EDIT")
+
+    if not whole:
+        shots = render_each(camera_names(stage))
+        if not shots:
+            raise ValueError("场景里没有相机，没有镜头可以渲染")
+        # the edit plays the cameras one after another, so their frames in a row are the edit's frames
+        cuts = cuts_from_cameras([f for m in shots for f in cameras_json(m)], stage)
+        os.makedirs(edit_dir, exist_ok=True)
+        write_cuts(edit_dir, shots[0], cuts)
+        return {"edit": None, "cuts": cuts, "shots": shots}
     qtag = quality if isinstance(quality, str) else ("custom" if quality else "draft")
     out = sa.new_take_dir(edit_dir, "standalone", qtag)
     log(f"[rtvp] batch: the whole edit (All Cameras) -> {out}")
     man = server.render_to_files(scene, shot=ALL_CAMERAS, passes=passes, width=width, quality=quality, out=out,
                                  name=name, log=log, archive=False)
-    stage = prepare_stage_output(scene)
-    with open(os.path.join(out, "cameras.json"), encoding="utf-8") as f:
-        cuts = cuts_from_cameras(json.load(f), stage)
-    fps = man.get("fps") or (scene.get("meta") or {}).get("fps") or 24
-    write_edit_files(out, cuts, fps, title=f"{project} EDIT")
+    cuts = cuts_from_cameras(cameras_json(man), stage)
+    write_cuts(out, man, cuts)
+    write_cuts(edit_dir, man, cuts)
     sa.add_take(edit_dir, "standalone", out, info={"summary": f"全片 · {len(cuts)} 个镜头 · {qtag}", "cuts": len(cuts),
                                                    "renderer": man.get("renderer")},
                 shots=sa.shots_of_camera(stage, None), link=sa.project_link(scene))
     man["archive"] = {"shot_dir": edit_dir, "compare_url": sa.compare_url(server.host.output_dir(), edit_dir)}
-    res = {"edit": man, "cuts": cuts, "shots": []}
-    if each:
-        for cam in dict.fromkeys(c["camera"] for c in cuts):
-            log(f"[rtvp] batch: camera {cam}")
-            res["shots"].append(server.render_to_files(scene, shot=cam, passes=passes, width=width, quality=quality,
-                                                       name=name, log=log))
-    return res
+    return {"edit": man, "cuts": cuts, "shots": render_each(dict.fromkeys(c["camera"] for c in cuts)) if each else []}
 
 
 # ---------------------------------------------------------------------------------------------- stitching
@@ -159,7 +180,8 @@ def stitch(clips, out_path, width=None, height=None, fps=None, log=print):
 
 
 def _latest_edit_cuts(edit_dir):
-    for t in reversed(sa.list_takes(edit_dir)):
+    # `_edit/edit.json` first; projects rendered before it existed have the cut list in their edit takes only
+    for t in [{"kind": "standalone", "dir": "."}] + sa.list_takes(edit_dir)[::-1]:
         if t.get("kind") == "standalone" and t.get("dir"):
             p = os.path.join(edit_dir, t["dir"], "edit.json")
             if os.path.isfile(p):
@@ -186,7 +208,7 @@ def stitch_latest(output_dir, project, source="gen", log=print):
     edit_dir = sa.shot_dir(output_dir, project, EDIT)
     cuts = _latest_edit_cuts(edit_dir)
     if not cuts:
-        raise ValueError("no edit yet: render all shots first (rtvp render --all, or 渲染镜头 -> 全部镜头)")
+        raise ValueError("no edit yet: render all shots first (rtvp render --all, or 渲染镜头 -> 时间线 all camera)")
     clips, used, missing = [], [], []
     for cam in dict.fromkeys(c["camera"] for c in cuts):
         clip, take = latest_clip(sa.shot_dir(output_dir, project, cam), source)

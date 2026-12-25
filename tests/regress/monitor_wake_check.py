@@ -87,7 +87,11 @@ def main():
         d = json.loads(urllib.request.urlopen(f"{base}/rt_3d_vp/review/agents?wf={wf['id']}", timeout=5).read())
         return next(a["online"] for a in d["agents"] if a["id"] == "claude")
 
-    env = dict(os.environ, HOME=tmp, RT_VP_STANDALONE_URL=base, COMFYUI_URL=base)
+    # PYTHONIOENCODING: the streams a Western Windows gives Python; the programs must still talk UTF-8 to their host
+    # sitecustomize: select() refuses pipes, as on Windows
+    with open(os.path.join(tmp, "sitecustomize.py"), "w") as f:
+        f.write("import select\ndef _no(*a): raise OSError(10038, 'not a socket')\nselect.select = _no\n")
+    env = dict(os.environ, HOME=tmp, RT_VP_STANDALONE_URL=base, COMFYUI_URL=base, PYTHONIOENCODING="cp1252", PYTHONPATH=tmp)
     rt_session = os.path.join(tmp, "rt.jsonl")
     with open(rt_session, "w") as f:
         f.write(json.dumps({"type": "assistant", "message": {"content": [
@@ -98,7 +102,7 @@ def main():
 
     def waiter(transcript):
         p = subprocess.Popen([sys.executable, RT_CTL, "wake", "--interval", "0.2"], env=env, stdin=subprocess.PIPE,
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding="utf-8")
         p.stdin.write(json.dumps({"hook_event_name": "Stop", "transcript_path": transcript}))
         p.stdin.close()
         return p
@@ -160,10 +164,30 @@ def main():
     # 7: the prompt hook (user scope) only speaks in sessions that used RT VP
     def prompt_hook(transcript):
         return subprocess.run([sys.executable, RT_CTL, "hook"], env=env, input=json.dumps({"transcript_path": transcript}),
-                              capture_output=True, text=True, timeout=20).stdout
+                              capture_output=True, encoding="utf-8", timeout=20).stdout
     check("prompt hook stays silent in a session without rt-3d-vp tool calls", prompt_hook(other_session) == "")
     out = prompt_hook(rt_session)
     check("prompt hook brings 看反馈 + unread messages into an RT session", out.startswith("看反馈") and "second message" in out, out[:60])
+
+    # Antigravity runs the hook before every model call: one conversation gets a message once
+    send("for antigravity", to="antigravity")
+    agy = [subprocess.run([sys.executable, RT_CTL, "--agent", "antigravity", "hook"], env=env, input='{"conversationId": "c1"}',
+                          capture_output=True, encoding="utf-8", timeout=20).stdout.strip() for _ in range(2)]
+    check("Antigravity gets a message once per conversation", "for antigravity" in agy[0] and agy[1] == "{}", str(agy)[:120])
+    # a host that leaves stdin open: no waiting, clean exit
+    p = subprocess.Popen([sys.executable, RT_CTL, "hook"], env=env, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    try:
+        rc = p.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        rc = None
+    check("an open stdin does not hold the hook up", rc == 0 and not p.stderr.read(), f"exit {rc}")
+
+    # 8: the MCP server on the same streams: Chinese and emoji both ways
+    ask = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "没有这个工具🎬", "arguments": {}}}
+    out = subprocess.run([sys.executable, os.path.join(PLUGIN, "mcp_server.py")], env=env, capture_output=True, encoding="utf-8", timeout=20,
+                         input=json.dumps(ask, ensure_ascii=False) + '\n{"jsonrpc":"2.0","id":2,"method":"tools/list"}\n').stdout.splitlines()
+    check("MCP server talks UTF-8 whatever the system code page", "没有这个工具🎬" in out[0] and "rt_inspect_stage" in out[1], str(out)[:120])
 
     print(("ALL PASS" if all(RESULTS) else "FAILED") + f" ({len(RESULTS)} checks)")
     sys.exit(0 if all(RESULTS) else 1)

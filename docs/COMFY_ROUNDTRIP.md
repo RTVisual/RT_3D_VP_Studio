@@ -15,7 +15,7 @@
 
 - **节点图**：和 `rtvp.py generate` 用的完全相同（步数、采样器、模型文件、H3 帧数规则），所以在 ComfyUI 里运行，得到的就是同一个结果。H3 默认使用核心节点 int8 + 8 步加速 LoRA；如果目标 ComfyUI 装了 ComfyUI-QuantFunc 并有对应文件，自动改用 int4 版本。
 - **不带 ⏱️Time Set（0.8.5）**：舞台用项目自己的时间范围和画面尺寸（场景 `meta`，也就是播放条上的开始 / 结束帧）。用户在 ComfyUI 里自己连上 time date 时，以 time date 为准。
-- **镜头**：`shot` 写相机名，或 `all`（`__all__`）导出全部镜头（Shots out 的 “All Cameras”）。Shots out 的通道和画质（含 LUT）按请求里的 `passes` / `quality`。
+- **镜头**：`shot` 写相机名，或 `all`（`__all__`）导出全部镜头（Shots out 的 “All Cameras”），`__each__` 导出每个镜头各一份（“Each Camera”）。Shots out 的通道和画质（含 LUT）按请求里的 `passes` / `quality`。
 - **工作室顶栏“打开 ComfyUI”**（0.8.5）：用“渲染镜头”面板里的镜头、通道和渲染设置导出 `minimal` 工作流，送进 ComfyUI 工作流库，再用 `?rtvp_workflow=<库里的路径>` 打开 ComfyUI；插件在那边新建一个空白工作流页并载入它。接口和 MCP 的返回里也有这个 `open_url`。
 - **分组**：渲染、Krea-2 关键帧、H3 视频各占一个分组，标题写明镜头名。
 - **怎么生成**：先在 ComfyUI 的 API 格式里搭好节点图，再按目标 ComfyUI 的 `/object_info` 转成界面格式。控件顺序、seed 后面的 `fixed`、SaveVideo 的嵌套选项（`format.codec`）都按节点定义生成，不针对单个节点写死。

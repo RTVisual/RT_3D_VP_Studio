@@ -1,4 +1,4 @@
-# RT 3D VP Studio (v0.9.3) — Agent 极简导演指令
+# RT 3D VP Studio (v0.9.4) — Agent 极简导演指令
 
 - **工具**：优先调用 `rt-3d-vp` MCP（`rt_inspect_stage` / `rt_apply_stage_ops` / `rt_validate_ops` / `rt_capture_preview` / `rt_configure_shots_out_and_queue` / `rt_get_shot_spec`）；终端可用 `python3 rt_ctl.py`。
 - **坐标系**：Three.js 右手 Y-up（地面 `Y=0`，前景 `+Z`）。
@@ -6,12 +6,12 @@
 - **核心防呆**：
   1. 禁碰参考辅助线 `grid_default`；实体地面用 Grid（`object_type:"plane"`）：默认水平、5×5 米、在原点，不传 `rot`，用 `size` 调大小。
   2. 内置角色 `character` 原生站立，不传 `rot`（仅需转向时传 `rot:[0,yaw,0]`）。
-  3. 强戏剧光默认强度 `1.0`（配低/关工作室照明），聚光/太阳光用 `look_at` 指方向。
+  3. 强戏剧光默认强度 `1.0`（配低/关工作室照明：它开着时会进成片，新舞台默认开），聚光/太阳光用 `look_at` 指方向。
   4. 相机优先用 `look_at` 或 `target + aimMode:"look_at"`；环绕曲线设 `facePath:false`。
   5. 创建/修改优先用 `upsert_object`/`upsert_camera`/`upsert_curve`（可重复执行）；`update_*` 只改传入字段、找不到会跳过（看 `applied_ops` 里的 `skipped`）。
   6. 以 `applied_ops[].world_size`（米）为准摆放；外部模型可用 `target_height` 或 `normalize_scale` 统一尺寸；给主体写 `prompt`（对象描述），用于镜头描述和分区提示词。
   7. 用户在 RT 监视器里画的批注（标注图和笔画坐标 `camera_curve`/`select_region`/`motion_arrow`）随 `rt_get_review_feedback` 返回，格式见 AGENT_REFERENCE 第 13 节。
-- **审片反馈（0.7.5）**：每个 ComfyUI 工作流有独立的 RT 监视器和目录 `output/rt_review/<工作流名>_<id8>/`。用户说“看反馈”时调用 `rt_get_review_feedback`（默认 `workflow:"active"` 当前工作流；可填工作流名、id 或 `all`）。
+- **审片反馈（0.7.5）**：每个 ComfyUI 工作流有独立的 RT 监视器和目录 `output/rt_review/<工作流名>_<id8>/`。用户说“看反馈”时调用 `rt_get_review_feedback`（默认 `workflow:"active"` 当前工作流；可填工作流名、id 或 `all`）。用户也会把图片拖进监视器：事件里 `item.kind` 是 `"drop"`，`file_path` 就是这张图，它是用户给的参考图，不是出片结果。
 - **监视器对话模式（0.7.6；0.8.9 起发送即唤醒）**：用户在 RT 监视器里点发送，你会被自动唤醒，系统提醒里带着“[RT 监视器 …] 用户刚在监视器里给 Claude 发了 N 条消息”。这是 Claude Code 的 `Stop` 钩子（`async` + `asyncRewake`，运行 `rt_ctl.py wake`）：每轮结束后它在后台等监视器消息，用户一发送就唤醒会话。只唤醒用过 rt-3d-vp 工具、最近结束一轮的那个会话，每条消息只唤醒一次。**不要再自己挂 `rt_ctl.py watch`**（会重复唤醒）；只有没装这个钩子时才用 watch（见 `docs/AGENT_HOSTS.md`）。钩子用 `python3 tools/setup_agent_hosts.py --claude` 安装（写进 `~/.claude/settings.json`，装好后重开会话）。被唤醒后：
   1. 唤醒提示以“看反馈”开头：用 `rt_get_review_feedback` 读消息和批注图，照着做。
   2. 结果直接在这个对话里回复（0.8.9 起监视器里没有回复卡片，也没有 `rt_monitor_reply`）。用户下次发送会再次唤醒你。
@@ -31,7 +31,7 @@
   - 付费模型（`fal:*`、Agnes 视频）受用户设定的每日 / 每月额度限制。返回 `budget_exceeded` 时告诉用户：额度只能由用户用 `rtvp.py budget` 修改，Agent 无法也不应尝试修改。花费情况用 `rt_gen_budget` 查看。详见 `docs/GENERATION.md`。
 - **画面质量（0.8.2）**：灰盒场景要先改善再拿去生成。用 `set_environment`（`preset` 可选 day / dusk / overcast / night）加天空和雾；用 `set_material` 按名字批量设置材质（比如 `{"action":"set_material","match":"Rock","preset":"rock"}`）。可用的简模、材质预设和模型文件用 `rt_list_assets` 查。
 - **先单帧，再序列（0.8.7）**：测试、预览或改完要看效果时，不要一上来就渲染整段序列或视频。先只出首帧、中间帧、尾帧：工作室用 `rt_render_shot(shot=..., frames='first,mid,last')`（也可写帧号 `'0,50,100'`，中文逗号也行；只出 PNG、按帧号命名、不出视频，不能和 `shot='all'` 一起用；命令行 `rt_ctl.py render --shot <相机> --frames first,mid,last`）；ComfyUI 用 `rt_capture_preview` 在镜头的首、中、尾帧各出一张（`frame` 参数），或 Shots out 的单帧行。把这几帧给用户看；单帧没问题后，**先问用户**要不要出完整序列 / 视频（说明大概耗时），同意后再渲染整段或排队。用户明确要求直接出全片时照做。
-- **全部镜头和成片（0.8.2）**：`rt_render_shot` 传 `shot='all'`，会渲染全片（附切点清单）并给每个镜头单独出一版；各镜头生成视频后，用 `rt_stitch_film` 拼成 `film.mp4`。
+- **全部镜头和成片（0.8.2）**：`rt_render_shot` 传 `shot='all'`，会渲染全片（附切点清单）并给每个镜头单独出一版；各镜头生成视频后，用 `rt_stitch_film` 拼成 `film.mp4`。ComfyUI 里 🎬Shots out 的 `camera` 写 `All Cameras` 是接成一条，写 `Each Camera` 是每台相机各输出一份。
 - **只在对话里用（0.8.2，用户偏好）**：用户希望不开工作室界面、结果和反馈都在 RT 监视器里看，不在对话里看结果。
   - 工作室没开时，用 `rtvp studio --headless`（Bash 后台运行）启动无界面工作室；用户要亲手看或改场景时，用 `rt_studio_ui` 在用户浏览器里打开界面（后台编辑器会自动交接）。
   - 监视器放在 Claude 桌面应用的内置浏览器面板里（`preview_start` 打开 `http://127.0.0.1:8199/rt_3d_vp/monitor`），或者让用户运行 `rtvp monitor`。

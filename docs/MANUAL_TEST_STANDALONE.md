@@ -542,8 +542,8 @@ COMFYUI_URL=http://127.0.0.1:8199 python3 rt_ctl.py status
 ## G6 第三批：全部镜头、拼接、环境、材质（0.8.2）
 
 ### G6.1 全部镜头和拼接成片
-1. 渲染面板的镜头选“全部镜头：全片（按 Shot Edit 接好）+ 每个镜头各一版”，宽度 640，点“开始渲染”。
-   - [ ] 完成后提示“全片 2 个镜头……另外每个镜头各出了一版：Cam_Concept、Camera2”
+1. 渲染面板的镜头选“时间线 all camera”，宽度 640，点“开始渲染”；完成后再选“每个镜头 each camera”渲染一次。
+   - [ ] 第一次提示“时间线上 2 个镜头接成了一个”，第二次提示“每个镜头各输出了一个（共 2 个）”，并列出 Cam_Concept 和 Camera2 的文件夹
    - [ ] `output/rtvp/manual_test/_edit/standalone/…/` 里有 `edit.json` 和 `edit.edl`；用记事本打开 EDL，有两段，每段写着相机名
 2. 用“生成”面板给 Cam_Concept 和 Camera2 各生成一段视频（H3 首尾帧，或先用 mock 走一遍流程）。
 3. 点“生成”面板的“拼接成片”。

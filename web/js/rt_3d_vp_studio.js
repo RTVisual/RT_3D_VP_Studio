@@ -42,6 +42,33 @@ function getGraphLink(graph, linkId) {
     return null;
 }
 
+// Every node of the workflow, those inside subgraphs included
+function allGraphNodes() {
+    const root = app.graph;
+    return root ? [root, ...(root.subgraphs?.values?.() || [])].flatMap(g => g._nodes || []) : [];
+}
+
+// The node that feeds an input of `node`: looked up in the node's own graph (links inside a subgraph are not in
+// app.graph) and across subgraph borders. null = nothing connected.
+function originNode(node, inp) {
+    let graph = node.graph || app.graph;
+    let lk = getGraphLink(graph, inp?.link);
+    for (let hop = 0; lk && hop < 64; hop++) {
+        const up = graph.getNodeById(lk.origin_id);
+        if (up && !up.subgraph) return up;
+        if (up) { // a subgraph node: what feeds that output inside it
+            graph = up.subgraph;
+            lk = getGraphLink(graph, graph.outputs?.[lk.origin_slot]?.linkIds?.[0]);
+        } else { // the subgraph's own input: what feeds it on the subgraph node outside
+            const inner = graph, holder = allGraphNodes().find(n => n.subgraph === inner);
+            if (!holder) return null;
+            graph = holder.graph;
+            lk = getGraphLink(graph, holder.inputs?.[lk.origin_slot]?.link);
+        }
+    }
+    return null;
+}
+
 // Zero-size DOM widget: marks where the node's widgets sit in a Vue node card
 function addHiddenAnchorWidget(node, name, domAnchor) {
     const w = node.addDOMWidget ? node.addDOMWidget(name, "div", domAnchor, {
@@ -91,13 +118,18 @@ function keepOnlyStageIn(node) {
     }
 }
 
+// Forget a link id its graph no longer has. A link that is there but leads nowhere yet (a subgraph whose input is not
+// connected outside) stays.
+function dropStaleLink(node, inp) {
+    if (!getGraphLink(node.graph || app.graph, inp.link)) inp.link = null;
+}
+
 // The connected input a SelectCase node passes on (its `index` input, else its select_case widget)
 function selectedCaseInput(node) {
     let selIdx = 0;
     const idxInp = (node.inputs || []).find(i => i && i.name === "index");
     if (idxInp && idxInp.link != null) {
-        const idxLk = getGraphLink(app.graph, idxInp.link);
-        const idxOrigin = idxLk ? app.graph.getNodeById(idxLk.origin_id) : null;
+        const idxOrigin = originNode(node, idxInp);
         if (idxOrigin) {
             if (idxOrigin.properties && typeof idxOrigin.properties.activeIndex === "number" && idxOrigin.properties.activeIndex >= 0) {
                 selIdx = idxOrigin.properties.activeIndex;
@@ -363,55 +395,15 @@ app.registerExtension({
             api.addEventListener("RT_SHOTS_OUT_RENDER_REQUEST", async (ev) => {
                 const req = ev?.detail;
                 if (!req || !req.request_id) return;
-                let targetStudioApp = null;
                 try {
-                    const allNodes = app.graph?._nodes || [];
-                    const findUpstreamStageApp = (startNode) => {
-                        let cur = startNode;
-                        const seen = new Set();
-                        while (cur && !seen.has(cur.id)) {
-                            seen.add(cur.id);
-                            if (cur.mode === 2) return null;
-                            if (cur.mode !== 4 && ["RT3DStage", "Spark3DStage"].includes(cur.type)) {
-                                const ifr = cur._studioIframe || document.getElementById(`keyframe-studio-iframe-${cur.id}`);
-                                const sApp = ifr?.contentWindow?.studioApp;
-                                if (sApp && typeof sApp.renderShotsOutPassesOffscreen === "function") {
-                                    return sApp;
-                                }
-                            }
-                            if (cur.type === "PassThrough" || cur.type === "RTPassThrough") {
-                                const ptInp = (cur.inputs || []).find(inp => inp && inp.link != null);
-                                if (!ptInp) break;
-                                const lk = getGraphLink(app.graph, ptInp.link);
-                                cur = lk ? app.graph.getNodeById(lk.origin_id) : null;
-                                continue;
-                            }
-                            if (cur.type === "SelectCase" || cur.type === "RTSelectCase") {
-                                const scInp = selectedCaseInput(cur);
-                                if (!scInp) break;
-                                const lk = getGraphLink(app.graph, scInp.link);
-                                cur = lk ? app.graph.getNodeById(lk.origin_id) : null;
-                                continue;
-                            }
-                            const stInp = (cur.inputs || []).find(inp => inp && (inp.name === "stage_in" || inp.name.startsWith("stage_in_")) && inp.link != null);
-                            if (!stInp) break;
-                            const lk = getGraphLink(app.graph, stInp.link);
-                            cur = lk ? app.graph.getNodeById(lk.origin_id) : null;
-                        }
-                        return null;
-                    };
-
-                    const shotsOutNodes = allNodes.filter(n => n && (n.type === "RTShotsOut" || n.type === "ShotsOut"));
-                    shotsOutNodes.sort((a, b) => (String(a.id) === String(app.runningNodeId) ? -1 : (String(b.id) === String(app.runningNodeId) ? 1 : 0)));
-                    let matchedSoNode = null;
-                    for (const soNode of shotsOutNodes) {
-                        const found = findUpstreamStageApp(soNode);
-                        if (found) {
-                            targetStudioApp = found;
-                            matchedSoNode = soNode;
-                            break;
-                        }
-                    }
+                    // Only the workflow that asked, and the stage that fed it: another one here has another scene.
+                    // No match (other workflow open by now, stage not loaded) -> "fallback", headless Chrome renders.
+                    const own = !!req.workflow_id && String(app.graph?.id) === req.workflow_id;
+                    // "4:2" = node 2 inside the subgraph node 4
+                    const nodeOf = (id) => (own && String(id).split(":").reduce((n, k) => (n?.subgraph || n)?.getNodeById?.(k), app.graph)) || null;
+                    const matchedSoNode = nodeOf(req.node_id), stageNode = nodeOf(req.stage_node_id);
+                    const ifr = stageNode && (stageNode._studioIframe || document.getElementById(`keyframe-studio-iframe-${stageNode.id}`));
+                    const targetStudioApp = ifr?.contentWindow?.studioApp;
                     if (matchedSoNode) {
                         if (matchedSoNode._shotsState && typeof matchedSoNode._shotsState.high_quality === "boolean") {
                             req.high_quality = matchedSoNode._shotsState.high_quality;
@@ -444,7 +436,7 @@ app.registerExtension({
                                 for (let gIdx = 0; gIdx < req.groups.length; gIdx++) {
                                     const g = req.groups[gIdx];
                                     if (!g || typeof g !== "object") continue;
-                                    g.frame_linked = isOutSlotLinked(slotCursor++);
+                                    g.frame_linked = isOutSlotLinked(slotCursor++) && !g.skip;
                                     const pLen = Array.isArray(g.passes) ? g.passes.length : 1;
                                     const pSpans = Array.isArray(g.pass_slot_spans) ? g.pass_slot_spans : [];
                                     const pLinked = [];
@@ -452,27 +444,14 @@ app.registerExtension({
                                         let l = false;
                                         const span = Math.max(1, parseInt(pSpans[pi], 10) || 1);
                                         for (let k = 0; k < span; k++) l = isOutSlotLinked(slotCursor++) || l;
-                                        pLinked.push(l);
+                                        pLinked.push(l && !g.skip);
                                     }
                                     g.pass_linked = pLinked;
                                 }
                             }
                         }
                     }
-                    if (!targetStudioApp) {
-                        for (const n of allNodes) {
-                            if (n && ["RT3DStage", "Spark3DStage"].includes(n.type)) {
-                                const ifr = n._studioIframe || document.getElementById(`keyframe-studio-iframe-${n.id}`);
-                                const sApp = ifr?.contentWindow?.studioApp;
-                                if (sApp && typeof sApp.renderShotsOutPassesOffscreen === "function") {
-                                    targetStudioApp = sApp;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-
-                    if (targetStudioApp) {
+                    if (typeof targetStudioApp?.renderShotsOutPassesOffscreen === "function") {
                         const outputs = await targetStudioApp.renderShotsOutPassesOffscreen(req);
                         // v0.7.1: binary multipart transport + probe/encodings metadata
                         await submitShotsRenderResult(req.request_id, outputs, { renderer: "browser" });
@@ -594,7 +573,7 @@ app.registerExtension({
                                 targetNode._savedSceneData = jsonStr;
                                 const jsonWidget = targetNode.widgets?.find(w => w.name === "scene_json");
                                 if (jsonWidget) jsonWidget.value = jsonStr;
-                                for (const downNode of allNodes) {
+                                for (const downNode of allGraphNodes()) {
                                     if (!downNode || downNode === targetNode) continue;
                                     if (typeof downNode.syncFromStageIn === "function") downNode.syncFromStageIn();
                                     if (typeof downNode.syncConnectedSceneInput === "function") downNode.syncConnectedSceneInput(true);
@@ -1028,28 +1007,25 @@ app.registerExtension({
         const unwrapUpstreamStageNode = (startNode, visited = new Set()) => {
             let cur = startNode;
             const seen = new Set();
-            while (cur && app.graph && !seen.has(cur.id)) {
-                seen.add(cur.id);
+            while (cur && app.graph && !seen.has(cur)) { // node ids repeat between graphs: compare nodes
+                seen.add(cur);
                 if (cur.mode === 2) return null; // Muted node
                 if (cur.type === "PassThrough" || cur.type === "RTPassThrough") {
                     const inp0 = (cur.inputs || []).find(i => i && i.link != null);
                     if (!inp0) return null;
-                    const lk = getGraphLink(app.graph, inp0.link);
-                    cur = lk ? app.graph.getNodeById(lk.origin_id) : null;
+                    cur = originNode(cur, inp0);
                     continue;
                 }
                 if (cur.type === "SelectCase" || cur.type === "RTSelectCase") {
                     const targetInp = selectedCaseInput(cur);
                     if (!targetInp) return null;
-                    const lk = getGraphLink(app.graph, targetInp.link);
-                    cur = lk ? app.graph.getNodeById(lk.origin_id) : null;
+                    cur = originNode(cur, targetInp);
                     continue;
                 }
                 if (cur.mode === 4 && ["RT3DStage", "Spark3DStage", "RTStageEdit", "StageEdit"].includes(cur.type)) {
                     const stInp = (cur.inputs || []).find(i => i && (i.name === "stage_in" || i.name.startsWith("stage_in_")) && i.link != null);
                     if (!stInp) return null;
-                    const lk = getGraphLink(app.graph, stInp.link);
-                    cur = lk ? app.graph.getNodeById(lk.origin_id) : null;
+                    cur = originNode(cur, stInp);
                     continue;
                 }
                 return cur;
@@ -1060,8 +1036,8 @@ app.registerExtension({
         // Helper to extract full upstream scene dictionary from RT3DStage or chained RTStageEdit (including via PassThrough / SelectCase)
         const resolveUpstreamStageSceneDict = (upNode, visited = new Set()) => {
             upNode = unwrapUpstreamStageNode(upNode, visited);
-            if (!upNode || !app.graph || visited.has(upNode.id)) return null;
-            visited.add(upNode.id);
+            if (!upNode || !app.graph || visited.has(upNode)) return null;
+            visited.add(upNode);
 
             if (["RTStageEdit", "StageEdit"].includes(upNode.type) && typeof upNode.getFilteredStageSceneDict === "function") {
                 return upNode.getFilteredStageSceneDict(visited);
@@ -1099,8 +1075,7 @@ app.registerExtension({
                         for (const uInp of upNode.inputs) {
                             if (!uInp || uInp.link == null) continue;
                             if (uInp.name === "camera_control" || uInp.name.startsWith("camera_control_")) {
-                                const uLk = getGraphLink(app.graph, uInp.link);
-                                const ccNode = uLk ? app.graph.getNodeById(uLk.origin_id) : null;
+                                const ccNode = originNode(upNode, uInp);
                                 if (ccNode) {
                                     const pkt = evaluateUpstreamCameraControlNodePacket(ccNode, upTotalF, upstreamScene.objects, uInp.name);
                                     if (pkt) {
@@ -1137,16 +1112,11 @@ app.registerExtension({
         };
 
         const propagateDownstreamFromNode = (sourceNode, visited = new Set(), seedBaselineOnly = false) => {
-            if (!sourceNode || !app.graph || visited.has(sourceNode.id)) return;
-            visited.add(sourceNode.id);
-            const allNodes = app.graph._nodes || [];
-            for (const downNode of allNodes) {
+            if (!sourceNode || !app.graph || visited.has(sourceNode)) return;
+            visited.add(sourceNode);
+            for (const downNode of allGraphNodes()) {
                 if (!downNode || downNode === sourceNode) continue;
-                const hasLink = Array.isArray(downNode.inputs) && downNode.inputs.some(inp => {
-                    if (!inp || inp.link == null) return false;
-                    const l = getGraphLink(app.graph, inp.link);
-                    return l && l.origin_id === sourceNode.id;
-                });
+                const hasLink = Array.isArray(downNode.inputs) && downNode.inputs.some(inp => inp?.link != null && originNode(downNode, inp) === sourceNode);
                 if (hasLink) {
                     if (typeof downNode.updateSlotTypes === "function") {
                         downNode.updateSlotTypes();
@@ -1172,7 +1142,7 @@ app.registerExtension({
 
         const syncAllGraphStageNodes = (seedBaselineOnly = false) => {
             if (!app.graph || !Array.isArray(app.graph._nodes)) return;
-            const allNodes = app.graph._nodes;
+            const allNodes = allGraphNodes();
             for (const n of allNodes) {
                 if (n && ["RTStageEdit", "StageEdit"].includes(n.type) && typeof n.syncFromStageIn === "function") {
                     n.syncFromStageIn(new Set(), false, true, seedBaselineOnly);
@@ -2225,13 +2195,12 @@ app.registerExtension({
                         const inp = node.inputs[i];
                         if (!inp || inp.link == null) continue;
                         if (inp.name === "stage_in" || inp.name.startsWith("stage_in_") || inp.name === "scene_in" || inp.name.startsWith("scene_in_") || inp.name === "scene") {
-                            const lk = getGraphLink(app.graph, inp.link);
-                            const upN = lk ? app.graph.getNodeById(lk.origin_id) : null;
-                            if (!lk || !upN) {
-                                inp.link = null;
+                            const upN = originNode(node, inp);
+                            if (!upN) {
+                                dropStaleLink(node, inp);
                                 continue;
                             }
-                            stagePortEntries.push({ portName: inp.name, linkId: inp.link });
+                            stagePortEntries.push({ portName: inp.name, linkId: inp.link, upN });
                         }
                     }
 
@@ -2290,11 +2259,8 @@ app.registerExtension({
                                 let anyUpstreamStudio = false;
 
                                 for (let sIdx = 0; sIdx < stagePortEntries.length; sIdx++) {
-                                    const { portName, linkId } = stagePortEntries[sIdx];
-                                    const link = getGraphLink(app.graph, linkId);
-                                    if (!link) continue;
-                                    const rawUpstreamNode = app.graph.getNodeById(link.origin_id);
-                                    const upstreamNode = unwrapUpstreamStageNode(rawUpstreamNode);
+                                    const { portName, upN } = stagePortEntries[sIdx];
+                                    const upstreamNode = unwrapUpstreamStageNode(upN);
                                     if (!upstreamNode) continue;
 
                                     const portObjIds = [];
@@ -2340,8 +2306,7 @@ app.registerExtension({
                                                 for (const uInp of upstreamNode.inputs) {
                                                     if (!uInp || uInp.link == null) continue;
                                                     if (uInp.name === "camera_control" || uInp.name.startsWith("camera_control_")) {
-                                                        const uLk = getGraphLink(app.graph, uInp.link);
-                                                        const ccNode = uLk ? app.graph.getNodeById(uLk.origin_id) : null;
+                                                        const ccNode = originNode(upstreamNode, uInp);
                                                         if (ccNode) {
                                                             const pkt = evaluateCameraControlNodePacket(ccNode, upTotalF, upstreamScene.objects, uInp.name);
                                                             if (pkt) upCCMap[uInp.name] = pkt;
@@ -3033,14 +2998,9 @@ app.registerExtension({
                             // 仅当用户在当前会话中真正手动操作了上游面板 (is_user_edit) 或级联同步 (is_cascade_sync) 时，才向下游推送增量更新！
                             const shouldPropagateDownstream = !e.data.suppress_downstream_sync && !!(e.data.is_user_edit || e.data.is_cascade_sync || e.data.is_undo_redo);
                             if (shouldPropagateDownstream && (node.type === "RT3DStage" || node.type === "Spark3DStage")) {
-                                const allNodes = app.graph?._nodes || [];
-                                for (const downNode of allNodes) {
+                                for (const downNode of allGraphNodes()) {
                                     if (!downNode || downNode === node) continue;
-                                    const hasLinkFromUs = Array.isArray(downNode.inputs) && downNode.inputs.some(inp => {
-                                        if (!inp || inp.link == null) return false;
-                                        const l = getGraphLink(app.graph, inp.link);
-                                        return l && l.origin_id === node.id;
-                                    });
+                                    const hasLinkFromUs = Array.isArray(downNode.inputs) && downNode.inputs.some(inp => inp?.link != null && originNode(downNode, inp) === node);
                                     if (hasLinkFromUs) {
                                         if (typeof downNode.syncFromStageIn === "function") {
                                             downNode.syncFromStageIn();
@@ -5667,13 +5627,12 @@ app.registerExtension({
                 });
 
                 node.hasValidStageIn = (visited = new Set()) => {
-                    if (!Array.isArray(node.inputs) || !app.graph || visited.has(node.id)) return false;
-                    visited.add(node.id);
+                    if (!Array.isArray(node.inputs) || !app.graph || visited.has(node)) return false;
+                    visited.add(node);
                     const stInp = node.inputs.find(inp => inp && inp.name === "stage_in");
                     if (!stInp || stInp.link == null) return false;
-                    const lk = getGraphLink(app.graph, stInp.link);
-                    const rawUpNode = lk ? app.graph.getNodeById(lk.origin_id) : null;
-                    if (!lk || !rawUpNode) { stInp.link = null; return false; }
+                    const rawUpNode = originNode(node, stInp);
+                    if (!rawUpNode) { dropStaleLink(node, stInp); return false; }
                     const upNode = unwrapUpstreamStageNode(rawUpNode, visited);
                     if (!upNode) return false;
                     if (["RTStageEdit", "StageEdit"].includes(upNode.type) && typeof upNode.hasValidStageIn === "function") {
@@ -5686,9 +5645,8 @@ app.registerExtension({
                     if (!Array.isArray(node.inputs) || !app.graph) return makeEmptyFilteredScene(true);
                     const stInp = node.inputs.find(inp => inp && inp.name === "stage_in");
                     if (!stInp || stInp.link == null) return makeEmptyFilteredScene(true);
-                    const lk = getGraphLink(app.graph, stInp.link);
-                    const upNode = lk ? app.graph.getNodeById(lk.origin_id) : null;
-                    if (!lk || !upNode) { stInp.link = null; return makeEmptyFilteredScene(true); }
+                    const upNode = originNode(node, stInp);
+                    if (!upNode) { dropStaleLink(node, stInp); return makeEmptyFilteredScene(true); }
                     const rawScene = resolveUpstreamStageSceneDict(upNode, visited);
                     if (!rawScene || typeof rawScene !== "object" || rawScene._isStageEditDisconnected) {
                         return makeEmptyFilteredScene(true);
@@ -5912,10 +5870,9 @@ app.registerExtension({
                 node.syncFromStageIn = (visited = new Set(), notifyDownstream = true, rerender = true, seedBaselineOnly = false) => {
                     if (!Array.isArray(node.inputs) || !app.graph) return;
                     const stInp = node.inputs.find(inp => inp && inp.name === "stage_in");
-                    const lk = (stInp && stInp.link != null) ? getGraphLink(app.graph, stInp.link) : null;
-                    const upNode = lk ? app.graph.getNodeById(lk.origin_id) : null;
-                    if (!stInp || stInp.link == null || !lk || !upNode) {
-                        if (stInp && (!lk || !upNode)) stInp.link = null;
+                    const upNode = stInp ? originNode(node, stInp) : null;
+                    if (!upNode) {
+                        if (stInp) dropStaleLink(node, stInp);
                         node._editState.available_layers = [];
                         node._editState.available_shots = [];
                         node._lastUpstreamOriginId = undefined;
@@ -6047,10 +6004,12 @@ app.registerExtension({
             const Q_EV_STEPS = ["auto (自动)", "-3", "-2.5", "-2", "-1.5", "-1", "-0.5", "0", "+0.5", "+1", "+1.5", "+2", "+2.5", "+3"];
             const keyOf = (labels, v) => Object.keys(labels).find(k => labels[k] === v) || String(v || "").split(" ")[0];
             const evLabel = (ev) => ev === "auto" ? Q_EV_STEPS[0] : (ev > 0 ? `+${ev}` : String(ev));
-            const ALL_CAMERAS_OPTION = "All Cameras";
+            const ALL_CAMERAS_OPTION = "All Cameras";    // one continuous sequence
+            const EACH_CAMERA_OPTION = "Each Camera";    // one output per camera (rt_vp/shots.py each_camera_runs)
             const normShotsCamName = (v) => {
                 const s = String(v || "").replace(/\s*[（(][^）)]*[）)]/g, "").trim();
                 if (!s || s === "All Cameras" || s === "All Shots") return ALL_CAMERAS_OPTION;
+                if (s.toLowerCase() === EACH_CAMERA_OPTION.toLowerCase()) return EACH_CAMERA_OPTION;
                 return s;
             };
 
@@ -6310,12 +6269,16 @@ app.registerExtension({
                         node.properties["shots_config_json"] = cfgStr;
 
                         // Output port for `frame` row is named `"frame"`; output port for each `pass` row is named `"image"`!
+                        // `shape`: ComfyUI's list grid on the ports of an Each Camera group only (the node class declares every
+                        // output as a list, OUTPUT_IS_LIST, which would draw the grid on all of them)
+                        const listShape = (g) => (g?.camera === EACH_CAMERA_OPTION ? (window.LiteGraph?.GRID_SHAPE ?? 6) : undefined);
+                        const outShape = listShape(groupsArr.find(g => g.output));
                         const desiredOutputs = [
-                            { name: "shot_prompt", label: "shot_prompt", type: "STRING", rowId: "__shot_prompt__" },
-                            { name: "camera_data", label: "camera_data", type: "CAMERA_DATA", rowId: "__camera_data__" },
+                            { name: "shot_prompt", label: "shot_prompt", type: "STRING", rowId: "__shot_prompt__", shape: outShape },
+                            { name: "camera_data", label: "camera_data", type: "CAMERA_DATA", rowId: "__camera_data__", shape: outShape },
                             ...flatImageItems.map((item, idx) => {
                                 if (item.kind === "mask") {
-                                    return { name: `mask_${idx + 1}`, label: "mask", type: "MASK", rowId: item.id };
+                                    return { name: `mask_${idx + 1}`, label: "mask", type: "MASK", rowId: item.id, shape: listShape(groupsArr[item.groupIdx]) };
                                 }
                                 const isFrame = item.kind === "frame";
                                 const portLabel = isFrame ? "frame" : "image";
@@ -6326,7 +6289,8 @@ app.registerExtension({
                                     name: portName,
                                     label: portLabel,
                                     type: "IMAGE",
-                                    rowId: item.id
+                                    rowId: item.id,
+                                    shape: listShape(groupsArr[item.groupIdx])
                                 };
                             })
                         ];
@@ -6336,10 +6300,10 @@ app.registerExtension({
                                 for (let i = 0; i < desiredOutputs.length; i++) {
                                     const d = desiredOutputs[i];
                                     if (i < node.outputs.length && node.outputs[i]) {
-                                        Object.assign(node.outputs[i], { name: d.name, label: d.label, localized_name: d.label, type: d.type, _rowId: d.rowId });
+                                        Object.assign(node.outputs[i], { name: d.name, label: d.label, localized_name: d.label, type: d.type, _rowId: d.rowId, shape: d.shape });
                                     } else if (typeof node.addOutput === "function") {
                                         const out = node.addOutput(d.name, d.type);
-                                        if (out) Object.assign(out, { label: d.label, localized_name: d.label, _rowId: d.rowId });
+                                        if (out) Object.assign(out, { label: d.label, localized_name: d.label, _rowId: d.rowId, shape: d.shape });
                                     }
                                 }
                                 while (node.outputs.length > desiredOutputs.length) {
@@ -6374,10 +6338,10 @@ app.registerExtension({
                                 for (let i = 0; i < desiredOutputs.length; i++) {
                                     const d = desiredOutputs[i];
                                     if (i < node.outputs.length && node.outputs[i]) {
-                                        Object.assign(node.outputs[i], { name: d.name, label: d.label, localized_name: d.label, type: d.type, _rowId: d.rowId });
+                                        Object.assign(node.outputs[i], { name: d.name, label: d.label, localized_name: d.label, type: d.type, _rowId: d.rowId, shape: d.shape });
                                     } else if (typeof node.addOutput === "function") {
                                         const out = node.addOutput(d.name, d.type);
-                                        if (out) Object.assign(out, { label: d.label, localized_name: d.label, _rowId: d.rowId });
+                                        if (out) Object.assign(out, { label: d.label, localized_name: d.label, _rowId: d.rowId, shape: d.shape });
                                     }
                                 }
                                 if (app.graph && firstDiff < desiredOutputs.length) {
@@ -6482,13 +6446,13 @@ app.registerExtension({
                     groups.forEach((grp, gIdx) => {
                         const curCamVal = normShotsCamName(grp.camera || grp.shot);
                         grp.camera = curCamVal; grp.shot = curCamVal;
-                        const camOpts = Array.from(new Set([ALL_CAMERAS_OPTION, ...availCams, curCamVal]));
+                        const camOpts = Array.from(new Set([ALL_CAMERAS_OPTION, EACH_CAMERA_OPTION, ...availCams, curCamVal]));
                         const camLabel = groups.length === 1 ? "Camera" : `Camera ${gIdx + 1}`;
                         const wCam = rtAddFreshWidget(node, "combo", camLabel, curCamVal, (chosen) => {
                             grp.camera = normShotsCamName(chosen);
                             grp.shot = grp.camera;
                             syncOutputsAndConfig(true);
-                        }, { values: camOpts });
+                        }, { values: camOpts, tooltip: "All Cameras：所有镜头按时间线接成一个输出；Each Camera：每个镜头各自输出一个，后面接的节点会按镜头各运行一次；也可以只选一个镜头" });
                         wCam.serialize = false;
 
                         // Mutually exclusive `output` toggle directly below `Camera`: selects which camera group outputs `camera_data`
@@ -6706,10 +6670,9 @@ app.registerExtension({
                 node.syncShotsFromStageIn = (rerender = true) => {
                     if (!Array.isArray(node.inputs) || !app.graph) return;
                     const stInp = node.inputs.find(inp => inp && inp.name === "stage_in");
-                    const lk = (stInp && stInp.link != null) ? getGraphLink(app.graph, stInp.link) : null;
-                    const upNode = lk ? app.graph.getNodeById(lk.origin_id) : null;
-                    if (!stInp || stInp.link == null || !lk || !upNode) {
-                        if (stInp && (!lk || !upNode)) stInp.link = null;
+                    const upNode = stInp ? originNode(node, stInp) : null;
+                    if (!upNode) {
+                        if (stInp) dropStaleLink(node, stInp);
                         node._shotsState.available_cameras = [];
                         node._shotsState.available_shots = [];
                         if (rerender) rebuildShotsOutWidgets(true);
@@ -6755,7 +6718,7 @@ app.registerExtension({
                         .filter(l => (seenLayerIds.has(l.id) ? false : (seenLayerIds.add(l.id), true)));
 
                     if (camNames.length > 0) {
-                        const validOpts = [ALL_CAMERAS_OPTION, ...camNames];
+                        const validOpts = [ALL_CAMERAS_OPTION, EACH_CAMERA_OPTION, ...camNames];
                         (node._shotsState.groups || []).forEach((grp, gIdx) => {
                             const curSel = normShotsCamName(grp.camera || grp.shot);
                             if (!curSel || !validOpts.includes(curSel)) {

@@ -1,3 +1,43 @@
+## [0.9.4] - 2026-12-25 - Windows 上的智能体能正常连接、监视器可以拖图、每台相机各输出一份、工作室照明开关处处生效
+
+- **RT 监视器可以拖入图片**（`web/monitor.html`、`rt_vp/image_drop.py`、`rt_vp/review.py`）：把图片文件、网页里的图片或图片链接拖进监视器窗口，图片就进当前工作流 / 项目的结果列表（标“拖入”），完整显示、保持比例、跟着窗口缩放，和出片结果一样能批注、评分和发送。一次可以拖多张。
+  - 图片存在这个监视器目录的 `dropped/` 里。PNG / JPEG / WebP / GIF 原样保存，BMP、TIFF、AVIF 等转成 PNG；单张最大 64 MB。
+  - 链接先由页面自己取，网站不允许时再由服务端取：只认 http / https，只取图片，最多跳转 5 次，不访问本机和内网地址（跳转后的地址也查）。服务端取图不走系统代理。取不到时会说明原因，并建议先存成文件再拖。
+  - 回归：`tests/regress/monitor_drop_check.py`。
+- **独立版“渲染镜头”的“全部镜头”拆成两个选项**（`web/js/standalone_host.js`、`rt_vp/batch.py`、`rt_vp/standalone.py`）：“时间线 all camera”按时间线顺序把所有镜头接成一个输出；“每个镜头 each camera”每个镜头各输出一个。以前选一次两样都出。
+  - 两种都会更新 `_edit/edit.json` / `edit.edl` 切点清单，之后都能“拼接成片”。
+  - 智能体和命令行不变：`rt_render_shot shot='all'`、`rtvp.py render --all` 仍然是全片加每个镜头各一版。HTTP 接口 `/rt_3d_vp/standalone/render` 多了 `shot: "__each__"`。
+  - 回归：`tests/regress/batch_check.py` 加四项。
+- **🎬Shots out 的 Camera 多了 `Each Camera`**（`nodes.py`、`rt_vp/shots.py`、`web/js/rt_3d_vp_studio.js`）：每台相机各输出一份，后面接的节点（保存视频、生成等）对每台相机各跑一次；`shot_prompt` 和 `camera_data` 也是每台相机一份。旧工作流里存的值照常可用，输出不变。
+  - 为此 Shots out 的输出在 ComfyUI 里都声明成列表，其他选项下列表只有一项，和以前的单个输出等效。更新后要重启 ComfyUI。
+  - 回归：`tests/regress/each_camera_check.py`（`--comfy` 在真实 ComfyUI 里跑）。
+- **修复：🎬Shots out 可能拿到别的工作流的画面，而且不报错**（`nodes.py`、`rt_vp/shots.py`、`web/js/rt_3d_vp_studio.js`）：以前渲染请求发给所有打开的 ComfyUI 页面，页面用自己当前打开的场景来渲染。用接口提交另一张工作流，或者在页面里点“运行”后、轮到它之前切到了别的工作流标签，出来的就是别的场景。
+  - 现在只问提交这次运行的那个页面，而且它打开的必须还是同一张工作流，并按节点 id 取供图的那个 3D Stage；不符合时由后台的无界面 Chrome 按提交的内容渲染。接口提交（包括 comfy-cli）一律走无界面 Chrome。
+  - 页面里点“运行”仍由页面渲染。一张图里有多个 3D Stage、经过 Select Case / PassThrough、3D Stage 在子图里时，也不会再认错舞台。
+  - 渲染途中关掉页面，几秒内改走无界面 Chrome，不再最多等 10 分钟。
+  - 设了 `RT_VP_RENDER_BACKEND=browser` 时，接口提交的工作流不再借用打开的页面，会没有画面并在日志里说明；这种情况用 `auto` 或 `headless`。
+  - 更新后要重启 ComfyUI 并刷新页面。回归：`tests/regress/render_page_check.py`；页面开着时跑 `each_camera_check.py --comfy` 也能通过。
+- **修复：🎬Shots out、stage_edit、3D Stage 放进子图后 `stage_in` 断开**（`web/js/rt_3d_vp_studio.js`）：页面只在最外层的图里查连线，查不到就把子图里的连线清掉，镜头列表变空，出来的也不是自己的场景。
+  - 现在按节点所在的图查连线，并能穿过子图的输入、输出（多层嵌套也行）；改场景后，子图里的镜头列表跟着更新。
+  - 3D Stage 或 Shots out 在子图里时，页面里点“运行”也由页面渲染，不再改走更慢的无界面 Chrome。
+  - 页面没有渲染、改走无界面 Chrome 时，ComfyUI 日志里会写明原因。
+  - 已知限制：ComfyUI 前端 1.53.6 把一个子图再打包进另一个子图时，会丢掉里面的连线（只用自带节点也一样）；进到子图里再建子图没有这个问题。
+  - 回归：`tests/regress/subgraph_link_check.mjs`。
+- **工作室照明的开关在所有出片方式里都起作用**（`rt_vp/stage.py`、`rt_vp/shots.py`、`nodes.py`、`web/js/scene_io.js`）：以前无界面 Chrome 和独立版出片时总是去掉这层补光，ComfyUI 页面出片时又总是带着，同一个场景亮度不一样。现在以舞台上的“工作室照明”开关为准：开着就按强度进成片，关掉就没有，几种方式的结果一致，路径追踪也一样。
+  - **画面变化**：开关开着的场景，用独立版、接口提交或无界面 Chrome 出片会比以前亮；不想要就关掉开关。开关关着的场景、以及没存过这个开关的旧场景，画面不变。
+  - stage_edit 去掉灯光时，工作室照明也一起去掉；下游的 3D Stage 用自己的开关。
+  - 导入 three.js 场景（`replace`）时会关掉工作室照明，只留原场景的光。
+  - `rt_lint_stage` 的“没有灯”只在工作室照明也关着时才提示。
+  - 回归：`tests/regress/studio_light_check.py`。
+- **修复：开了抗锯齿（SMAA）或后期效果时，偶尔出一张全黑图**（`web/js/render_fx.js`、`web/js/post_chain.js`）：出片的最后一步以前先画到页面的画布，再从画布取图。NVIDIA 显卡上的 Chrome 大约每秒有一个瞬间会丢掉刚画到画布上的内容，正好撞上时只剩清屏颜色。0.9.1 改过取图方式，没有解决这个原因。现在直接画进自己的缓冲再读取，不经过画布；画面和以前逐像素相同，出片时也不再改动编辑器画布的尺寸。
+  - 验证：同样的时机反复执行，旧写法 2032 次丢了 81 次，新写法 2088 次一次没丢。回归：`tests/regress/fx_check.py` 加一项。
+- **修复：Windows 上智能体的钩子和 MCP 服务乱码或连不上**（`rt_ctl.py`、`mcp_server.py`、`rt_vp/platform_util.py`）：中文、日文、西文 Windows 上 Python 默认用系统代码页收发文字，用 `python mcp_server.py` 直接登记的 MCP 服务返回不了工具列表，没带 `-X utf8` 的旧钩子也传不出监视器消息。现在两个程序自己固定用 UTF-8，旧的安装和手动配置更新插件后就能用，不用重装。macOS 和 Linux 不受影响。回归：`tests/regress/monitor_wake_check.py` 加了编码检查。
+- **修复：Windows 上没用过 RT VP 的 Claude 会话也会被监视器消息唤醒**（`rt_ctl.py`）：钩子在 Windows 上读不到宿主传来的会话信息，分不清是哪个会话；Antigravity 因此会在同一个对话里反复收到同一条消息。现在三个系统用同一种读取方式。macOS 和 Linux 的行为不变。回归：`tests/regress/monitor_wake_check.py` 模拟 Windows 的管道限制。
+- **3D Stage 节点的编辑按钮不再显示“第 N 版”**（`web/js/project_link_client.js`）：只改显示，版本号和持锁逻辑不变。
+
+- **路径追踪出图时，靠顶点颜色上色的模型变黑或变白**（`web/js/render_quality.js`）：内置动物（例如赤狐）没有贴图，颜色存在顶点上，路径追踪出来是黑的，普通渲染正常，和灯光、工作室照明无关。原因在 `three-gpu-pathtracer` 0.0.28 合并模型的代码：场景里同时有不带顶点颜色的物体时，RGB 顶点颜色没有复制过去（黑），用字节存的 RGBA 顶点颜色按 0–255 原值复制（过曝成白）。现在出图前把顶点颜色统一转成浮点 RGBA，出完还原，场景本身不变。没有顶点颜色的场景画面不变（quickstart 两帧逐字节一致）。
+  - 回归：`tests/regress/pathtrace_check.py` 加一项（三种存法的顶点颜色和同色材质对比，旧代码上会失败）。
+
 ## [0.9.3] - 2026-12-24 - 建模可接任何工具、GNM 人物和 Blender 后端、一条命令导入 Blender 场景、动物和特效模块、three.js r188 可选
 
 - **three.js r188 正式版换掉开发版 r188dev（0.9.3）**（`download_vendor.py`、`vendor_modules/three-r188.0/MANIFEST.json`、`web/js/vendor_loader.js`、`web/js/app.js`、`web/ops.schema.json`）：r188 于 2026-12-21 发布，npm 包 `three@0.188.0`（校验 integrity 和每个文件的 sha256），仍按项目启用：`set_render_profile {"three":"r188"}` 或 `?three=r188`，默认还是 r187。

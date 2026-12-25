@@ -37,7 +37,7 @@ def receive_webgl_shots_render_payload(data):
     if not req_id:
         return
     with _PENDING_WEBGL_LOCK:
-        # v0.7.1: several browser tabs may answer the same request; keep every answer (bounded store)
+        # bounded store: an answer nobody waits for any more stays here
         while len(_PENDING_WEBGL_RENDER_RESULTS) > 64:
             _PENDING_WEBGL_RENDER_RESULTS.pop(next(iter(_PENDING_WEBGL_RENDER_RESULTS)))
         _PENDING_WEBGL_RENDER_RESULTS.setdefault(req_id, []).append(data)
@@ -56,33 +56,24 @@ def get_last_shot_specs():
     return dict(_LAST_SHOT_SPECS)
 
 
-def _rt_wait_for_render_result(req_id, timeout, expected_answers=1, should_abort=None):
+def _rt_wait_for_render_result(req_id, timeout, should_abort=None):
     """Wait for /rt_3d_vp/submit_shots_render to deliver `req_id`.
-    Returns the first answer with status "ok"; gives up early once `expected_answers` answers arrived
-    without any "ok" (e.g. every connected tab said it has no stage), or when `should_abort()` returns True
-    (M2: headless renders abort on a missing heartbeat instead of a fixed time limit)."""
+    Returns the answer (status "ok", or "fallback" from a page that does not render it), or None after `timeout` or when
+    `should_abort()` returns True (the page was closed; M2: headless renders abort on a missing heartbeat)."""
     ev = threading.Event()
     deadline = time.time() + float(timeout)
     with _PENDING_WEBGL_LOCK:
         _PENDING_WEBGL_RENDER_EVENTS[req_id] = ev
-    last = None
     try:
         while True:
             with _PENDING_WEBGL_LOCK:
                 answers = list(_PENDING_WEBGL_RENDER_RESULTS.get(req_id) or [])
                 ev.clear()
-            ok = next((a for a in answers if isinstance(a, dict) and a.get("status") == "ok"), None)
-            if ok is not None:
-                return ok
             if answers:
-                last = answers[-1]
-            if len(answers) >= max(1, int(expected_answers)):
-                return last
+                return answers[-1]
             remaining = deadline - time.time()
-            if remaining <= 0:
-                return last
-            if should_abort is not None and should_abort():
-                return last
+            if remaining <= 0 or (should_abort is not None and should_abort()):
+                return None
             ev.wait(timeout=min(remaining, 2.0 if should_abort is not None else 5.0))
     finally:
         with _PENDING_WEBGL_LOCK:
@@ -287,6 +278,58 @@ def _rt_remember_shot_spec(unique_id, camera_data):
 
 # ============================================================================ request builders (both hosts)
 ALL_CAMERAS = "All Cameras (连续合并多机位)"
+EACH_CAMERA = "Each Camera"  # one output per camera instead of one continuous sequence (each_camera_runs)
+
+
+def is_each_camera(name):
+    return str(name or "").strip().lower() == EACH_CAMERA.lower()
+
+
+def camera_pool(scene):
+    """Every camera of a stage output once, in scene order (the All Cameras edit order)."""
+    pool = {}
+    for c in (scene.get("cameras") or []) + [o for o in scene.get("objects") or []
+                                             if isinstance(o, dict) and o.get("type") in ("camera", "camera_ref")]:
+        if isinstance(c, dict) and (c.get("id") or c.get("name")):
+            pool.setdefault(c.get("id") or c.get("name"), c)
+    return list(pool.values())
+
+
+def enabled_shots_of(cam, shots):
+    """The enabled Shot Edit shots of a camera."""
+    cid, cname, cqual = cam.get("id"), cam.get("name"), cam.get("qualifiedName")
+    return [s for s in shots if isinstance(s, dict) and s.get("enabled") is not False and (
+        (cid and s.get("cameraId") == cid) or (cqual and s.get("qualifiedCameraName") == cqual)
+        or (cname and s.get("cameraName") == cname and (not s.get("cameraId") or s.get("cameraId") == cid)))]
+
+
+def camera_names(scene):
+    """The cameras All Cameras plays, in its order, by the name the Camera list shows: those with an enabled Shot Edit
+    shot, or every camera when none has one."""
+    shots = scene.get("all_camera_shots") or scene.get("camera_shots") or []
+    pool = camera_pool(scene)
+    cams = [c for c in pool if enabled_shots_of(c, shots)] or pool
+    return list(dict.fromkeys(c.get("qualifiedName") or c.get("name") or c["id"] for c in cams))
+
+
+def each_camera_runs(groups, scene):
+    """Camera groups -> the group lists to render one after another: [groups], or with an Each Camera group one list per
+    camera, that group set to the camera. The other groups render in the first run only: `skip` tells an open ComfyUI
+    page, which works out the linked outputs again from its own node, to leave them out."""
+    if not any(is_each_camera(g["camera"]) for g in groups):
+        return [groups]
+    return [[{**g, "camera": cam, "shot": cam} if is_each_camera(g["camera"]) else g if i == 0
+             else {**g, "skip": True, "output": False, "frame_linked": False, "pass_linked": [False] * len(g["passes"])}
+             for g in groups] for i, cam in enumerate(camera_names(scene) or [ALL_CAMERAS])]
+
+
+def merge_camera_runs(groups, results):
+    """Output tuples of each_camera_runs -> one list per output slot: an entry per camera for the slots of an Each Camera
+    group (and for shot_prompt / camera_data when that group is the `output` one), one entry for all others."""
+    per_camera = [any(g.get("output") and is_each_camera(g["camera"]) for g in groups)] * 2
+    for g in groups:
+        per_camera += [is_each_camera(g["camera"])] * (1 + sum(_rt_pass_slot_span(p) for p in g["passes"]))
+    return tuple(list(slot) if i < len(per_camera) and per_camera[i] else [slot[0]] for i, slot in enumerate(zip(*results)))
 
 
 def parse_shots_config(cfg, legacy_inputs=None):
@@ -454,6 +497,7 @@ def build_render_request(scene_dict, groups, *, width, height, total_frames, fps
                 for o in all_objs if isinstance(o, dict)
             ],
             "camera_shots": all_shots,
+            **{k: scene_dict[k] for k in ("studio_lighting_enabled", "studio_lighting_intensity") if k in scene_dict},
             "_filteredByStageEdit": bool(scene_dict.get("_filteredByStageEdit", False)),
         },
     }

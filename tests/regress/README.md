@@ -4,7 +4,7 @@
 
 ## 基线代表什么
 
-基线就是 **ComfyUI 里 🎬Shots out 节点的真实输出**。场景先经过 🏛️3D Stage 节点的 `build_stage` 处理（去掉棚灯、按图层开关过滤物体、合并运镜参数），再交给渲染页，和 ComfyUI 里的流程完全一样。`golden/<名称>/` 下有三个文件：
+基线就是 **ComfyUI 里 🎬Shots out 节点的真实输出**。场景先经过 🏛️3D Stage 节点的 `build_stage` 处理（按图层开关过滤物体、合并运镜参数；基线场景不带工作室照明），再交给渲染页，和 ComfyUI 里的流程完全一样。`golden/<名称>/` 下有三个文件：
 
 - `scene.json`：编辑器里的原始场景
 - `stage.json`：实际渲染用的场景，即 `build_stage` 的输出
@@ -40,6 +40,7 @@ venv/bin/python custom_nodes/RT_3D_VP_Studio/tests/regress/regress.py capture --
 venv/bin/python custom_nodes/RT_3D_VP_Studio/tests/regress/regress.py compare baseline after_change
 ```
 
+- 存档的基线是在默认显卡（核显）上渲染的。混合显卡的电脑现在默认用独显，直接比会有细微差别而报“回归”：采集时要在前面加 `RT_VP_CHROME_GL=gpu`。
 - 全部通过时退出码为 0，有回归时为 1，报告写入 `captures/compare_<A>__<B>.json`。git 里只保存 `captures/baseline/`。
 - 判定标准（color_map 有任何变化都算失败）：
   - color、mask、pose 要求像素完全一致；shader、depth、normal 允许缩略图平均差 ≤ 0.5，且存档帧 PSNR ≥ 45dB。

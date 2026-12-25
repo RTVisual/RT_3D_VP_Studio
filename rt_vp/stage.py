@@ -1,7 +1,7 @@
 """RT 3D VP Studio kernel — the 🏛️3D Stage scene pipeline, shared by both hosts.
 
 `StageBuilder.build_stage` turns the editor scene (plus upstream stage_in / Camera Control inputs when running inside
-ComfyUI) into the stage output that 🎬Shots out renders: studio work-lights stripped, Scene Layer visibility applied,
+ComfyUI) into the stage output that 🎬Shots out renders: Scene Layer visibility applied,
 Camera Control packets embedded, all_* lists added. The ComfyUI node `RT3DStageNode` (nodes.py) and the standalone
 renderer (render_request.prepare_stage_output) both call it, so they render the same scene.
 
@@ -920,10 +920,8 @@ class StageBuilder(SceneKeyframeStudioNode):
             if isinstance(scene_dict.get("objects"), list):
                 scene_dict["objects"] = [o for o in scene_dict["objects"] if not (isinstance(o, dict) and o.get("isExternalConnected") and not o.get("isFromSceneIn"))]
 
-        # Strip studio lighting (工作室照明) completely from stage_out
+        # studio_lighting_* stay in: the stage's switch decides whether renders have the studio light (absent = off)
         scene_out = _json_safe_deepcopy(scene_dict) if isinstance(scene_dict, dict) else {}
-        scene_out.pop("studio_lighting_enabled", None)
-        scene_out.pop("studio_lighting_intensity", None)
 
         raw_layers = scene_out.get("scene_layers") or []
         raw_shots = scene_out.get("camera_shots") or []

@@ -6,6 +6,7 @@
   convergence   16 / 64 / 256 spp vs 1024 spp: PSNR rises monotonically (and >= 30 dB at 256)
   unbiased      mean of 64 spp within 1% of 1024 spp (the light-order bias of the library's stableNoise is gone)
   fallback      r186 build -> clear error, no timeout
+  vertex colours  RGB / normalized vertex colours look like the same colour set on the material (they came out black or white)
   gpu           path-traced jobs run on the discrete GPU when an NVIDIA EGL driver is present
 
     venv/bin/python custom_nodes/RT_3D_VP_Studio/tests/regress/pathtrace_check.py
@@ -22,6 +23,28 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.abspath(os.path.join(HERE, "..", ".."))
 RESULTS = []
+
+# Fills the view of a camera at params.eye looking at params.at. Top row: vertex colours as RGB float, RGB bytes, RGBA
+# bytes; bottom row: the same colour as the material colour.
+PATCHES = """import * as THREE from 'three';
+export default { init(ctx) {
+  const eye = new THREE.Vector3(...ctx.params.eye), at = new THREE.Vector3(...ctx.params.at), wall = new THREE.Group();
+  wall.position.copy(eye).lerp(at, 0.5); wall.lookAt(eye);
+  const s = eye.distanceTo(at) * 0.36, kinds = [[Float32Array, 3, 1], [Uint8Array, 3, 255], [Uint8Array, 4, 255]];
+  kinds.forEach(([A, n, one], i) => [1, 0].forEach((row) => {
+    const g = new THREE.PlaneGeometry(s * 0.45, s * 0.45), m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+    const rgb = [0, 1, 2].map((k) => +(k === i));
+    if (row) {
+      const a = new A(g.attributes.position.count * n);
+      for (let v = 0; v < a.length; v++) a[v] = (v % n === 3 ? 1 : rgb[v % n]) * one;
+      g.setAttribute('color', new THREE.BufferAttribute(a, n, one > 1)); m.vertexColors = true;
+    } else m.color.setRGB(...rgb);
+    const p = new THREE.Mesh(g, m); p.position.set((i - 1) * s * 0.5, (row - 0.5) * s * 0.5, 0); wall.add(p);
+  }));
+  const sun = new THREE.DirectionalLight(0xffffff, 1); sun.position.copy(eye); sun.target.position.copy(at);
+  ctx.root.add(wall, sun, sun.target);
+} };
+"""
 
 
 def check(name, ok, detail=""):
@@ -41,9 +64,9 @@ def main():
     sp = os.path.join(tmp, "g5_4f.json")
     json.dump(scene, open(sp, "w"))
 
-    def render(name, quality=None, passes=None, env=None, three=None, size=(320, 180)):
+    def render(name, quality=None, passes=None, env=None, three=None, size=(320, 180), extra=()):
         out = os.path.join(tmp, name)
-        cmd = [sys.executable, os.path.join(PLUGIN, "rtvp.py")] + (["--three", three] if three else []) + [
+        cmd = [sys.executable, os.path.join(PLUGIN, "rtvp.py")] + (["--three", three] if three else []) + list(extra) + [
             "render", sp, "--shot", "GCam", "--width", str(size[0]), "--height", str(size[1]), "--no-video", "--out", out]
         if passes:
             cmd += ["--passes", passes]
@@ -84,6 +107,26 @@ def main():
         _, pr = render("r186", {"pathtrace": {"samples": 8}}, passes="shader", three="r186")
         msg = (pr.stdout + pr.stderr).strip().splitlines()[-1] if (pr.stdout + pr.stderr).strip() else ""
         check("fallback: r186 -> clear error", pr.returncode != 0 and "r187" in msg and "timeout" not in msg, msg[:160])
+
+        data = os.path.join(tmp, "data")
+        mod = os.path.join(data, "input", "3d_assets", "scenes", "vertex_colours")
+        os.makedirs(mod)
+        with open(os.path.join(mod, "scene.js"), "w") as f:
+            f.write(PATCHES)
+        cam = next(o for o in scene["objects"] if o["id"] == "gcam")
+        scene["objects"] = [o for o in scene["objects"] if o["type"] != "light"] + [{
+            "id": "patches", "name": "patches", "type": "scene_module", "src": "vertex_colours/scene.js", "pos": [0, 0, 0],
+            "rot": [0, 0, 0], "scale": [1, 1, 1], "keyframes": {}, "visible": True,
+            "params": {"eye": cam["pos"], "at": cam["targetObjectPos"]}}]
+        json.dump(scene, open(sp, "w"))
+        v, pv = render("vertex", {"pathtrace": {"samples": 32, "denoise": False}, "color": {"mode": "neutral", "exposure": 0}},
+                       passes="shader", extra=["--data-dir", data])
+        X = L(v)[0] if pv.returncode == 0 else np.zeros((180, 320, 3))
+        spot = lambda x, y: X[y - 8:y + 8, x - 8:x + 8].mean(axis=(0, 1))
+        pairs = [(spot(x, 57), spot(x, 123)) for x in (94, 160, 226)]
+        check("vertex colours: RGB float, RGB bytes and RGBA bytes match the material colour",
+              all(np.abs(a - b).max() < 6 and b[i] > 40 for i, (a, b) in enumerate(pairs)),
+              " | ".join(f"{np.round(a).astype(int).tolist()} vs {np.round(b).astype(int).tolist()}" for a, b in pairs))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     fails = RESULTS.count(False)

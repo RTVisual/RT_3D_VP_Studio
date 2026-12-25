@@ -36,7 +36,7 @@ platforms: [linux, macos, windows]
 2. 写 ops → `rt_validate_ops` 预检 → `rt_apply_stage_ops`。一次 ≤ 10 条，看返回的 `applied_ops[]`（`skipped` 表示没找到对象）。
 3. `rt_lint_stage` 体检，把错误和警告告诉用户。
 4. `rt_capture_preview` 看预览（监视器开着时图不回传，自己要看传 `inline=true`）。
-5. 出片：工作室 `rt_render_shot`（`shot='all'` 出全片）；ComfyUI `rt_configure_shots_out_and_queue`。
+5. 出片：工作室 `rt_render_shot`（`shot='all'` 出全片）；ComfyUI `rt_configure_shots_out_and_queue`（`camera`：`All Cameras` 接成一条，`Each Camera` 每台相机各输出一份）。
    - **先单帧，再序列（0.8.7）**：测试、预览、改完要看效果时，不要一上来就渲染整段序列或视频。先只出首帧、中间帧、尾帧：
      工作室 `rt_render_shot(shot=..., frames='first,mid,last')`（也可写帧号 `'0,50,100'`；只出 PNG、按帧号命名、不出视频，
      不能和 `shot='all'` 一起用）；ComfyUI 用 `rt_capture_preview` 按镜头的首、中、尾帧各出一张（`frame` 参数），
@@ -50,7 +50,7 @@ MCP 调用最多等 45 秒：没做完返回 `status: running` + `job_id`。用 
 ## 4. 场景防呆（坐标：Three.js 右手 Y-up，地面 Y=0，前景 +Z）
 1. 不碰辅助线 `grid_default`；实体地面用 Grid（`object_type:"plane"`，默认水平 5×5 米、在原点），不传 `rot`，用 `size:[宽,长]` 调大小。
 2. 内置角色 `character` 原生站立，不传 `rot`（转向只传 `rot:[0,yaw,0]`）。
-3. 强戏剧光强度默认 `1.0`，聚光 / 太阳光用 `look_at` 指方向。
+3. 强戏剧光强度默认 `1.0`，并关掉或调低工作室照明（它开着时会进成片，新舞台默认开）；聚光 / 太阳光用 `look_at` 指方向。
 4. 相机优先 `look_at`，或 `target + aimMode:"look_at"`；环绕曲线 `facePath:false`。
 5. 优先 `upsert_object` / `upsert_camera` / `upsert_curve`（可重复执行），批量添加时每个 id 唯一。
 6. 摆放以 `applied_ops[].world_size`（米）为准；外部模型用 `target_height` / `normalize_scale`；给主体写 `prompt`。
@@ -112,6 +112,7 @@ MCP 调用最多等 45 秒：没做完返回 `status: running` + `job_id`。用 
 - 导入 Blender 场景（0.9.2）：用户给的是 `.blend` 时用 MCP `rt_import_blend`（`path`），不用先从 Blender 导出 GLB。只用于独立工作室；大场景首次导入要几分钟，返回 `status:"running"` 就带 `job_id` 再调。`log` 里提示“文件由更新的 Blender 保存”时，用 `blender` 指定用户装的 Blender 程序再导一次。`.blend` 不会被改写，改过后再导入一次即可：工作室里改过的保留，其余跟 `.blend` 走。把 `log` 里“注意：”开头的几条告诉用户。
 - 项目管理（独立工作室）：`rt_project`（`action`：`status` / `list` / `new` / `open` / `save`）；新建空白场景直接用 `rt_project(action="new")`，不要对当前项目直接 `reset_scene` 以免自动保存覆盖旧文件（当前项目有未保存改动时先问用户，需要时传 `save_first:true`）。
 - 示例项目：`rt_samples`；`open=true` 会替换当前项目，先问用户。
+- 用户拖进监视器的图：事件里 `item.kind` 是 `"drop"`，`file_path` 就是这张图。它是用户给的参考图，不是出片结果，也没有镜头和相机信息。
 - 监视器批注：`rt_get_review_feedback` 的事件带标注图和笔画坐标（`camera_curve` / `select_region` / `motion_arrow`），格式见 AGENT_REFERENCE 第 13 节。
 - 镜头导出到 ComfyUI：`rt_open_in_comfyui`（gen: none/i2i/flf2v/h3；`shot:"all"` = 全部镜头；`minimal:true` = 只要 🏛️3D Stage → 🎬Shots out 两个节点，不带 Save Image），只放进工作流列表，不排队。导出的工作流不带 ⏱️Time Set，舞台用项目自己的时间范围。返回的 `open_url` 在浏览器里打开会让 ComfyUI 新建一个空白工作流页并载入它（等同工作室顶栏的“打开 ComfyUI”）。
 - `baked_items`：从 ComfyUI 节点图烘焙来的内容，回到 ComfyUI 时若上游还连着会被覆盖，改前提醒用户。

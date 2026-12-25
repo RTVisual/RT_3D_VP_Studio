@@ -167,7 +167,7 @@ export class GpuViewportFx {
 
   /** Loads render_quality; rejects with a readable error for a manual LUT file that cannot be read. */
   async prepare(settings) {
-    if (!this.RQ) this.RQ = await import('./render_quality.js?v=0.9.1&r=1');
+    if (!this.RQ) this.RQ = await import('./render_quality.js?v=0.9.1&r=3');
     if (!settings?.follow && settings?.lut && settings.lut !== 'none') {
       const { ensureLut } = await import('./film_luts.js?v=0.8.7&r=1');
       await ensureLut(settings.lut);

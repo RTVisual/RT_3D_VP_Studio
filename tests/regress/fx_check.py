@@ -6,7 +6,8 @@
      pass visibility (shader / mask only with mask:true / never depth); saved with the project
   3. crowd: simulate_crowd bakes keys, nobody walks through obstacles or each other, re-run is identical, clear removes
   4. reflective floor layer: present in the shaded look, hidden in data passes; add_keyframe stores the right frame
-  5. offline: ao / soft_shadows / smaa change the shader pass and nothing else; particles change shader (and mask only
+  5. SMAA and the post chain of an export never draw on the screen (Chrome now and then drops that: a blank picture)
+  6. offline: ao / soft_shadows / smaa change the shader pass and nothing else; particles change shader (and mask only
      with mask:true) but never depth; two renders are byte-identical
 
     venv/bin/python custom_nodes/RT_3D_VP_Studio/tests/regress/fx_check.py
@@ -15,6 +16,7 @@ import asyncio
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -239,6 +241,22 @@ async def main_async(tmp):
                 exported = await ev("(() => { const j = app.exportSceneJSON(); return typeof j === 'string' ? JSON.parse(j) : j; })()")
                 types = [o.get("type") for o in exported.get("objects") or []]
                 check("particles saved with the project", types.count("particles") == 2 and any(o.get("preset") == "rain" for o in exported["objects"]))
+
+                # 5. the screen keeps its colour; a mid grey stays / a linear 0.5 becomes sRGB 188 (encoded once)
+                js = open(os.path.join(PLUGIN, "web", "js", "render_quality.js"), encoding="utf-8").read()
+                fxjs, pcjs = (re.search(rf"{n}\.js\?v=[^']+", js)[0] for n in ("render_fx", "post_chain"))
+                ex = await ev("""(async () => { const base = new URL('js/', w.location.href).href, T = w.THREE, W = 64, H = 32;
+                  const F = await w.eval(`import('${base}FXJS')`), PC = await w.eval(`import('${base}PCJS')`);
+                  const r = new T.WebGLRenderer({ canvas: w.document.createElement('canvas'), preserveDrawingBuffer: true }), gl = r.getContext(); r.setSize(W, H, false);
+                  r.setClearColor(0xff00ff, 1); r.clear();
+                  const c = w.document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true });
+                  const mid = () => [...x.getImageData(W / 2, H / 2, 1, 1).data], screen = () => { const p = new Uint8Array(4); r.setRenderTarget(null); gl.readPixels(9, 9, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); return [...p]; };
+                  const s0 = screen(), cache = {}; x.fillStyle = 'rgb(90,120,150)'; x.fillRect(0, 0, W, H);
+                  await F.applySMAAToCanvas(T, r, x, W, H, cache); const smaa = mid(), s1 = screen();
+                  await PC.applyPostChain(T, r, { tone: 'LINEAR' }, new Float32Array(W * H * 4).fill(0.5).map((v, i) => i % 4 === 3 ? 1 : v), W, H, x); const post = mid(), s2 = screen();
+                  cache.smaa.dispose(); r.dispose(); r.forceContextLoss(); return { s0, s1, s2, smaa, post }; })()""".replace("FXJS", fxjs).replace("PCJS", pcjs))
+                check("SMAA and post chain of an export: right picture, nothing drawn on the screen", isinstance(ex, dict) and ex["s0"] == ex["s1"] == ex["s2"]
+                      and ex["smaa"] == [90, 120, 150, 255] and all(abs(v - 188) <= 1 for v in ex["post"][:3]), json.dumps(ex)[:300])
                 bad = [e for e in cdp.events if e["kind"] == "exception"]
                 check("no page exceptions", not bad, json.dumps(bad[:3], ensure_ascii=False)[:500])
                 task.cancel()

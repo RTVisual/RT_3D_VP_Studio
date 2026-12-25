@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RT 3D VP Studio v0.9.3 — Real-Time 3D Virtual Production</title>
+  <title>RT 3D VP Studio v0.9.4 — Real-Time 3D Virtual Production</title>
   <link rel="stylesheet" href="./css/studio.css?v=0.8.6&r=2">
-  <script src="./js/vendor_loader.js?v=0.9.3&r=1"></script>
+  <script src="./js/vendor_loader.js?v=0.9.4&r=1"></script>
 </head>
 <body>
   <div id="app-container">
@@ -17,7 +17,7 @@
           <span style="color:#00d2ff;font-weight:700;font-size:7.5px !important;">PBR Engine</span>
         </div>
         <span class="brand-title">RT 3D VP Studio</span>
-        <span class="brand-subtitle" style="font-style:italic !important;">v0.9.3</span>
+        <span class="brand-subtitle" style="font-style:italic !important;">v0.9.4</span>
         <button id="btn-about" type="button" class="vp-layout-btn" title="关于 / 许可 (About)" aria-label="关于 RT 3D VP Studio" style="height:22px;min-width:22px;font-size:12px;font-weight:700;">ⓘ</button>
       </div>
 
@@ -74,7 +74,7 @@
           <option value="overcast">环境：阴天</option><option value="night">环境：夜晚</option><option value="custom" disabled>环境：自定义</option>
         </select>
         <div id="studio-lighting-group" style="display:inline-flex;align-items:center;gap:5px;background:#181b24;border:1px solid #334155;border-radius:4px;padding:1px 6px;height:26px;box-sizing:border-box;flex-shrink:0;">
-          <button id="btn-toggle-studio-lighting" class="btn-secondary active" style="height:20px;padding:1px 6px;" title="默认工作室照明系统开关">工作室照明: 开</button>
+          <button id="btn-toggle-studio-lighting" class="btn-secondary active" style="height:20px;padding:1px 6px;" title="工作室照明：舞台自带的补光，开着时也会进成片">工作室照明: 开</button>
           <input type="range" id="studio-lighting-intensity" min="0" max="5" step="0.1" value="0.5" style="width:60px;height:4px;cursor:pointer;accent-color:#38bdf8;" title="调节工作室照明强度倍率 (0.0 ~ 5.0)">
           <input type="number" id="studio-lighting-intensity-num" min="0" max="10" step="0.1" value="0.5" style="width:44px;height:18px;background:#0f172a;border:1px solid #334155;color:#38bdf8;font-size:11px;font-family:monospace;font-weight:600;border-radius:3px;padding:1px 4px;text-align:right;" title="工作室照明强度数值">
         </div>
@@ -495,7 +495,7 @@
   </div>
 
   <script type="module">
-    import { SceneKeyframeApp } from './js/app.js?v=0.9.3&r=1';
+    import { SceneKeyframeApp } from './js/app.js?v=0.9.4&r=1';
     window.addEventListener('DOMContentLoaded', async () => {
       const statusBanner = document.getElementById('engine-status-banner');
       const updateBanner = (msg) => {

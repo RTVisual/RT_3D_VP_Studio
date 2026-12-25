@@ -3,8 +3,8 @@ import { KeyframeEngine } from './keyframe_engine.js?v=0.8.6&r=1';
 import { SceneManager } from './scene_manager.js?v=0.9.1&r=7';
 import { CurveEditorComponent } from './curve_editor.js?v=0.8.6&r=2';
 import { GizmoManager } from './gizmo_manager.js?v=0.8.6&r=1';
-import { applySceneIOMixin } from './scene_io.js?v=0.9.3&r=1';
-import { mergeQuality } from './render_quality.js?v=0.9.1&r=1';
+import { applySceneIOMixin } from './scene_io.js?v=0.9.4&r=1';
+import { mergeQuality } from './render_quality.js?v=0.9.1&r=3';
 import { applyEnvironment, normalizeEnvironment, matchEnvPreset, ENV_PRESETS } from './environment.js?v=0.8.6&r=1';
 import { applyMaterial, normalizeMaterial, MATERIAL_PRESETS, MATERIAL_KEYS, texturesReady } from './materials.js?v=0.9.1&r=1';
 import { applyInspectorUIMixin } from './inspector_ui.js?v=0.8.9&r=1';
@@ -3331,12 +3331,12 @@ export class SceneKeyframeApp {
       let r;
       if (sm.renderer?.isWebGPURenderer) {
         // WebGPU: the render look itself (webgpu_look.js GpuLook) at the pane's size
-        const { GpuViewportFx } = await import('./webgpu_look.js?v=0.9.1&r=5');
+        const { GpuViewportFx } = await import('./webgpu_look.js?v=0.9.1&r=6');
         r = new GpuViewportFx(THREE, sm.renderer);
         r.colorSource = () => this._renderProfile?.quality?.color || null;
         r.modulesSource = () => this.sceneModules?.posts || [];
       } else {
-        const { ViewportFx } = await import('./render_fx.js?v=0.8.7&r=6');
+        const { ViewportFx } = await import('./render_fx.js?v=0.8.7&r=8');
         r = new ViewportFx(THREE);
         r.frameSource = () => [this.engine?.currentFrame || 0, this.engine?.fps || 24];
       }

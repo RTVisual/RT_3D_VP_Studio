@@ -51,6 +51,10 @@
   .cmpLabel { position: absolute; top: 8px; font: 600 11px/1 var(--mono); background: #000b; padding: 4px 6px; border-radius: 4px; pointer-events: none; }
   .badge { position: absolute; left: 8px; top: 8px; z-index: 3; background: #000b; border-radius: 4px; padding: 3px 7px; font-size: 11.5px; pointer-events: none; line-height: 1.3; }
   .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); line-height: 1.8; padding: 16px; }
+  /* an image is being dragged over the window */
+  .dropHint { position: absolute; inset: 0; z-index: 4; display: none; align-items: center; justify-content: center; border: 2px dashed var(--accent);
+    border-radius: 4px; background: #0b1722f5; font-size: 15px; pointer-events: none; }
+  body.dropping .dropHint { display: flex; }
   .empty code { font-family: var(--mono); color: var(--text); }
 
   .tools { grid-area: tools; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -118,7 +122,7 @@
   .thumb .b i { font-style: normal; font-size: 9.5px; background: #000b; border-radius: 3px; padding: 0 3px; }
   .thumb .kind { position: absolute; left: 3px; top: 3px; font-size: 9.5px; background: #000b; border-radius: 3px; padding: 0 3px; color: var(--muted); }
   .thumb.isA::after { content: "A"; position: absolute; left: 50%; top: 45%; transform: translate(-50%,-50%); font: 700 20px/1 var(--mono); color: #fff; text-shadow: 0 0 6px #000; }
-  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d2a38; border: 1px solid #2f4d6d; padding: 7px 12px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1d2a38; border: 1px solid #2f4d6d; padding: 7px 12px; border-radius: 6px; white-space: pre-line; max-width: 90vw; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
   .toast.show { opacity: 1; }
 </style>
 </head>
@@ -145,7 +149,8 @@
   </header>
 
   <div id="screen">
-    <div class="empty" id="empty">还没有可显示的结果。<br>让 Agent（Claude / Codex / Antigravity）出片、生成或预览，结果会自动出现在这里。</div>
+    <div class="empty" id="empty">还没有可显示的结果。<br>让 Agent（Claude / Codex / Antigravity）出片、生成或预览，结果会自动出现在这里。<br>也可以把图片文件或网页里的图片拖进来。</div>
+    <div class="dropHint" id="dropHint">松开鼠标，图片就放进监视器</div>
   </div>
 
   <div class="tools" id="tools">
@@ -194,6 +199,7 @@
     <section class="hint">
       <kbd>←</kbd><kbd>→</kbd> 切换 · <kbd>1</kbd>–<kbd>5</kbd> 评分 · <kbd>K</kbd> 保留 · <kbd>X</kbd> 弃用 · <kbd>V</kbd>/<kbd>B</kbd>/<kbd>Q</kbd>/<kbd>W</kbd>/<kbd>E</kbd> 工具 · <kbd>C</kbd> 对比 · <kbd>F</kbd> 跟随 · <kbd>R</kbd> 复位视图<br>
       画面操作：<b>右键拖动</b> 缩放 · <b>中键拖动</b> 平移 · <b>滚轮</b> 缩放 · <b>双击 / R</b> 复位 100%（标注时同样生效）<br>
+      把图片文件、网页里的图片或图片链接拖进窗口，就能显示、批注和发送<br>
       在最下方输入栏给所选 Agent 发指令（左侧切换 Claude / Codex / Antigravity，＋ 切换是否附带当前画面和批注）；Agent 会自动收到“看反馈”，回复在它自己的对话里，出片结果回到这里。
     </section>
   </aside></div>
@@ -254,7 +260,7 @@
   const isVideo = (it) => VIDEO_EXT.test(it.filename || "");
   const fmtTime = (ms) => (ms ? new Date(ms).toLocaleString("zh-CN", { hour12: false }) : "—");
   let toastT = 0;
-  const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800); };
+  const toast = (msg, ms = 1800) => { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); };
   async function getJSON(url, opts) {
     const r = await fetch(url, Object.assign({ cache: "no-store" }, opts || {}));
     if (!r.ok) throw new Error(`${r.status} ${url}`);
@@ -330,7 +336,7 @@
     if (S.followActive || !S.wf) { if (!wf) { setWorkflow(null); } else if (!S.wf || wf.id !== S.wf.id || wf.name !== S.wf.name) setWorkflow(wf); }
     else if (wf && wf.name && wf.name !== S.wf.name) setWorkflow({ id: S.wf.id, name: wf.name });
     $("empty").innerHTML = S.wf
-      ? "还没有可显示的结果。<br>让 Agent 出片、生成或预览（<code>rt_render_shot</code>、<code>rt_capture_preview</code>），或在 ComfyUI 里运行，结果会自动出现在这里。"
+      ? "还没有可显示的结果。<br>让 Agent 出片、生成或预览（<code>rt_render_shot</code>、<code>rt_capture_preview</code>），或在 ComfyUI 里运行，结果会自动出现在这里。<br>也可以把图片文件或网页里的图片拖进来。"
       : "还不知道当前是哪个项目或工作流。<br>独立工作室：先打开一个项目；ComfyUI：在顶栏点 <code>RT 监视器</code> 按钮打开。";
     if (st.status === "fulfilled") S.states = st.value.items || {};
     S.items = (res.items || []).map(it => Object.assign({}, it, {
@@ -391,7 +397,7 @@
       d.dataset.key = it.key; d.title = `${it.node_title}\n${it.filename}`;
       if (isVideo(it)) { const v = document.createElement("video"); v.src = viewUrl(it) + "#t=0.1"; v.muted = true; v.preload = "metadata"; d.appendChild(v); }
       else { const im = document.createElement("img"); im.loading = "lazy"; im.src = viewUrl(it); d.appendChild(im); }
-      const kind = document.createElement("span"); kind.className = "kind"; kind.textContent = ({ stage_preview: "舞台", take: "出片", film: "成片", gen: "生成" })[it.kind] || (it.type === "temp" ? "临时" : "生成"); d.appendChild(kind);
+      const kind = document.createElement("span"); kind.className = "kind"; kind.textContent = ({ stage_preview: "舞台", take: "出片", film: "成片", gen: "生成", drop: "拖入" })[it.kind] || (it.type === "temp" ? "临时" : "生成"); d.appendChild(kind);
       const b = document.createElement("div"); b.className = "b";
       const badge = (txt, color) => { const i = document.createElement("i"); i.textContent = txt; if (color) i.style.color = color; b.appendChild(i); };
       if (st.rating) badge("★" + st.rating, "var(--star)");
@@ -809,6 +815,69 @@
       canvas: S.strokes.length ? { width: nw || S.proj.w, height: nh || S.proj.h } : undefined });
     if (ev) { $("note").value = ""; fitNote(); S.strokes = []; redraw(); setTool("view"); markSent(); }
   }
+
+  // ================================================================ images dragged in: files, web page images, image links
+  // The page reads what it may (files, data: URLs, same origin, CORS); any other link is fetched by the server
+  // (rt_vp/image_drop.py). The server stores the image as an item of this monitor, so everything else works as usual.
+  let ownDrag = false, dropT = 0;
+  window.addEventListener("dragstart", () => { ownDrag = true; });
+  window.addEventListener("dragend", () => { ownDrag = false; });
+  const takesDrop = (e) => {
+    const has = (t) => e.dataTransfer.types.includes(t);
+    if (ownDrag) return false;
+    if (has("Files") || has("text/uri-list")) return true;
+    return has("text/plain") && !(e.target.closest && e.target.closest("input, textarea"));  // text dropped into a box stays text
+  };
+  function droppedUrl(dt) {
+    const img = new DOMParser().parseFromString(dt.getData("text/html"), "text/html").querySelector("img[src]");
+    const uri = dt.getData("text/uri-list").split(/\r?\n/).find(l => l && !l.startsWith("#"));
+    return [img && img.getAttribute("src"), uri, dt.getData("text/plain").trim()].find(u => /^(https?:|data:image\/)/i.test(u || "")) || "";
+  }
+  async function postDrop(body, name) {
+    const r = await fetch(`/rt_3d_vp/review/drop?${wfQuery()}&name=${encodeURIComponent(name || "")}`, { method: "POST", body,
+      headers: { "Content-Type": body instanceof Blob ? "application/octet-stream" : "application/json" } });
+    const d = await r.json().catch(() => ({}));
+    if (d.status !== "ok") throw new Error(d.message || `HTTP ${r.status}`);
+    return d.key;
+  }
+  async function dropUrl(url) {
+    let blob = null;
+    try { const r = await fetch(url, { signal: AbortSignal.timeout(15000) }); if (r.ok) blob = await r.blob(); } catch (e) {}
+    if (!blob || !blob.type.startsWith("image/")) return postDrop(JSON.stringify({ url }));
+    let name = url.startsWith("data:") ? "" : new URL(url).pathname;
+    try { name = decodeURIComponent(name); } catch (e) {}
+    return postDrop(blob, name);
+  }
+  async function addDropped(dt) {
+    const files = [...dt.files], images = files.filter(f => !f.type || f.type.startsWith("image/"));  // read dt before the first await
+    const url = images.length ? "" : droppedUrl(dt);
+    if (!images.length && !url) { toast("拖进来的不是图片：请拖图片文件、网页里的图片或图片链接", 5000); return; }
+    toast("正在读取图片…", 60000);
+    let key = null, n = 0;
+    const errs = files.filter(f => images.length && !images.includes(f)).map(f => `${f.name}：不是图片`);
+    for (const src of url ? [url] : images) {
+      try { key = await (url ? dropUrl(src) : postDrop(src, src.name)); n++; }
+      catch (e) { errs.push(url ? e.message : `${src.name}：${e instanceof TypeError ? "读不到这个文件" : e.message}`); }
+    }
+    if (key) {
+      await refresh();
+      if (!visibleItems().some(it => it.key === key)) $("tabs").querySelector('[data-f="all"]').click();
+      if (S.byKey.has(key)) select(key);
+    }
+    toast([n && `已放进监视器 ${n} 张图片`, ...errs].filter(Boolean).join("\n"), errs.length ? 7000 : 1800);
+  }
+  window.addEventListener("dragover", (e) => {
+    if (!takesDrop(e)) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = "copy";
+    document.body.classList.add("dropping");
+    clearTimeout(dropT); dropT = setTimeout(() => document.body.classList.remove("dropping"), 500);  // dragover repeats while over the window
+  });
+  window.addEventListener("drop", (e) => {
+    if (!takesDrop(e)) return;
+    e.preventDefault();
+    document.body.classList.remove("dropping");
+    addDropped(e.dataTransfer);
+  });
 
   // ================================================================ agents (0.8.3: Claude / Codex / Antigravity)
   // 0.8.9: no reply cards — sending wakes the agent with "看反馈" and it answers in its own conversation

@@ -15,8 +15,7 @@ Checks (on the editor scene, the same document both hosts save):
   camera_extra_track    a camera has more than one main track (extra tracks come only from Imp Cam)   warn
   camera_no_track       a camera without a Shot Edit track: "All Cameras" skips it; opening Shot Edit
                         in the studio gives it one                                                    info
-  no_lights             no enabled scene light: renders only have the studio work-lights, which
-                        🎬Shots out / rtvp render strip -> dark frames                                warn
+  no_lights             no enabled scene light and the studio light is off -> dark frames              warn
   missing_asset         a model file the stage cannot find (rendered without it)                      warn
   static_camera_prompt  the shot prompt describes camera motion but the camera does not move
                         (no path, no keyframes, no Camera Control packet)                             warn
@@ -104,9 +103,9 @@ def lint(scene, resolve_asset=None, host=None):
     lights = [o for o in objs if o.get("type") == "light" and o.get("enabled", True) is not False and not o.get("hiddenBySceneLayer")]
     env = scene.get("environment") if isinstance(scene.get("environment"), dict) else {}
     env_lit = env.get("background") in ("sky", "image") and float(env.get("lighting", 1) or 0) > 0
-    if not lights and not env_lit:
-        issues.append(_issue("warn", "no_lights", "场景里没有开着的灯：出片时会去掉工作室补光，画面会很暗",
-                             hint="加一盏太阳光或环境光（编辑器里的“工作室补光”不会进成片）"))
+    if not lights and not env_lit and not scene.get("studio_lighting_enabled"):
+        issues.append(_issue("warn", "no_lights", "场景里没有开着的灯，工作室照明也关着：画面会很暗",
+                             hint="加一盏太阳光或环境光，或者打开“工作室照明”（开着时会进成片）"))
 
     # assets
     if resolve_asset:

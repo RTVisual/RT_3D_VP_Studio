@@ -11,7 +11,7 @@ https://github.com/user-attachments/assets/525e879b-edf9-48de-8423-e6c952e1eee3
 **コード映像と AI エージェントをつなぐ 3D バーチャルプロダクションスタジオ。three.js のシーン JSON やシーンコードを読み込み、調整してからエージェントに修正やレンダリングを任せられます。**<br>
 **エージェントがセットを組み、カメラを置き、パスを書き出します。あなたはいつでも引き継いで微調整できます。ComfyUI につないでカメラワークを詰め、パスを動画生成モデルに渡すこともできます。**
 
-[![version](https://img.shields.io/badge/version-0.9.3-2ea44f)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.9.4-2ea44f)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0%20%2B%20commercial-blue)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![three.js](https://img.shields.io/badge/three.js-r187-000000?logo=threedotjs&logoColor=white)](THIRD_PARTY_NOTICES.md)

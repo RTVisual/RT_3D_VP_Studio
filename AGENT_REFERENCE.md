@@ -50,6 +50,9 @@
 
 ### `set_studio_lighting`
 `{"action":"set_studio_lighting","enabled":true,"intensity":0.25}`
+- 工作室照明是舞台自带的补光。开着时按 `intensity` 进成片（ComfyUI 页面、无界面 Chrome、独立版、路径追踪都一样），关掉就没有。场景里没存过这个开关时按关处理。
+- 新建的舞台默认开、强度 0.5。场景有自己的灯光时，出片前先关掉或调低。
+- stage_edit 去掉灯光（`include_lights: false`）时，工作室照明也一起去掉。下游的 3D Stage 用自己的开关，不受上游影响。
 
 ### `set_viewport`
 `{"action":"set_viewport","layout":"quad","pane_views":["top","director","left","front"],"pane_pass_modes":["shaded","shaded","color","depth"],"display_mode":"shaded"}`
@@ -155,6 +158,7 @@
 - 按 `name` 找镜头时只匹配给定 `camera` 的镜头，每台相机都可以有自己的 `Shot1`。
 - 体检相关代码：`shot_track_overlap`（同一轨道重叠，错误）、`shot_mix_rule`、`camera_extra_track`、`camera_no_track`。
 - “All Cameras”出片顺序不变：按场景里的相机顺序，每台相机从它最早的片段开始，到最晚的片段结束。
+- 🎬Shots out 的 `camera` 写 `Each Camera` 时每台相机各输出一份，后面接的节点对每台相机各跑一次。
 - 编辑器视口（0.8.5）：只有一个 camera 视图时它按剪辑播放——当前帧被哪台相机的片段覆盖就显示哪台；几台重叠时选中的轨道优先，否则取面板上面的轨道（场景相机顺序）；没有片段覆盖时显示视图原来的相机。多个 camera 视图各播自己的相机。prev 选 1 / 2 / 3 / 4 个轨道条分别是单视图 / 双视图 / 三视图 / 四视图，视图标签只显示相机名。
 - 缓入缓出（`easeIn` / `easeOut`）是时间重映射；不需要时**不要传**，两个都传 `false` 会去掉它（0.8.5 起不再留下 1.00x 的 Scale）。
 
@@ -239,12 +243,13 @@ Shots out 渲染时，舞台会把**实际渲染用的**逐帧相机矩阵和场
   - 0.8.9：点云写成标准 3DGS PLY（f_dc、opacity、scale、rot 字段，带 `comment rt_vp_world_aligned`），SuperSplat、Spark 等别的泼溅工具读出来效果一致。泼溅大小取每个点在自身深度下的像素尺寸。旧的只含 RGB 的点云照样能读。
 
 ## 12. 渲染后端（0.7.1）
-有 ComfyUI 浏览器页面连接时优先用浏览器渲染；没有页面连接（API 排队、远程调用、Agent 无人值守）时，后端会自动启动无头 Chrome，用同一套 Three.js 代码渲染。环境变量：
+在 ComfyUI 页面里排队的工作流，由提交它的那个页面渲染（它打开的还得是同一张工作流）；其他情况（API 排队、远程调用、Agent 无人值守、页面已切走或关掉）后端会自动启动无头 Chrome，用同一套 Three.js 代码渲染。环境变量：
 - `RT_VP_RENDER_BACKEND`：`auto` / `browser` / `headless`
 - `RT_VP_CHROME`：浏览器路径
 - `RT_VP_CHROME_GL`：`discrete`（默认，有独显时用独显；没有可用显卡会自动降级）/ `gpu`（系统默认显卡，混合显卡的机器上是核显，把独显显存留给 ComfyUI；Linux 上只影响 WebGL 项目）/ `swiftshader`（软件渲染）
 
 ## 13. RT 监视器的批注笔画
+用户也可以把图片拖进监视器（列表里的 `kind:"drop"`），批注和发送与出片结果一样，`file_path` 就是这张图。
 用户在 RT 监视器里画的批注随 `rt_get_review_feedback` 的事件返回：
 - `annotation_path`：带批注的 PNG 路径，可以直接看图。
 - `strokes[]`：每一笔包含
@@ -379,7 +384,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 
 <!-- BEGIN GENERATED: ops.schema.json (tools/gen_agent_reference.py) -->
 
-## 附录 A：全部指令参数速查（自动生成，schema 0.9.3）
+## 附录 A：全部指令参数速查（自动生成，schema 0.9.4）
 
 | 指令 | 别名 | 作用域 | 说明 |
 |---|---|---|---|
@@ -388,7 +393,7 @@ kit.part('code:<名字>' | 库 id)          （0.9.1）库里的模型当零件�
 | `undo` | — | stage | Undo the last N stage edits (each agent batch is one step). Restores the scene only: viewport layout, pane views / cameras, orbit view and playhead stay as they are. |
 | `redo` | — | stage | Redo N undone stage edits (scene only, like undo). |
 | `assign_scene_layer` | `upsert_scene_layer` | stage | Create/find a Scene Layer and set its members (ids, names or globs like Dune_*; globs match top-level objects only, except scene module part ids: "shiomi_pier/world/*"). exclusive (default true) removes them from other layers; mode replace|add. The nearest layered record wins: a module part in Layer2 below a module in Layer1 is Layer2 (visibility and mask colour). |
-| `set_studio_lighting` | — | stage | Studio fill lighting. |
+| `set_studio_lighting` | — | stage | The stage's built-in fill light. While enabled it is in every render too (page, headless, standalone); turn it off when the scene has its own lights. |
 | `set_viewport` | — | stage | Viewport layout and per-pane view / pass. |
 | `add_object` | `update_object`, `upsert_object` | stage | add_object always creates; update_object only modifies (skips if not found); upsert_object modifies or creates. |
 | `normalize_scale` | — | stage | Bring an object to real-world metres (v0.7.1). |

@@ -68,9 +68,9 @@ export function attachProjectLink(node, host) {
   function refreshWidgets() {
     wProject.value = L.file || NONE;
     wEdit.label = !L.file ? '（未关联项目）'
-      : L.holding ? `✎ 正在这里编辑 · ${L.file} · 第 ${L.revision} 版`
+      : L.holding ? `✎ 正在这里编辑 · ${L.file}`
       : (L.lock && L.lock.alive) ? `只读：${L.lock.label || L.lock.host} 正在编辑 · 点此接管`
-      : `✎ 在这里编辑（第 ${L.revision} 版）`;
+      : '✎ 在这里编辑';
     wEdit.name = wEdit.label;
     wStudio.disabled = !L.file;
     node.setDirtyCanvas?.(true, true);

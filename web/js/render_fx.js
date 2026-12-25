@@ -151,12 +151,25 @@ async function pp() {
   return PP;
 }
 
-/** What was just drawn to the WebGL canvas -> `capCtx`. Not drawImage(canvas): on NVIDIA EGL it now and then returns an
- *  older or black picture. */
-export function copyFramebuffer(renderer, capCtx, W, H) {
-  const gl = renderer.getContext();
+/** An export's composer (all passes added) draws its last pass into a W×H target of its own, returned, not on the screen:
+ *  about once a second Chrome on NVIDIA drops what was just drawn to the WebGL canvas, and the picture was the bare clear
+ *  colour. `isXRRenderTarget`: three encodes for display exactly as it does for the screen. */
+export function drawOffscreen(THREE, composer, W, H, colorSpace) {
+  composer.inputBuffer.setSize(W, H);  // composer.setSize() would resize the canvas too
+  composer.outputBuffer.setSize(W, H);
+  for (const pass of composer.passes) pass.setSize(W, H);
+  const out = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, colorSpace, internalFormat: 'RGBA8' });  // not SRGB8: that encodes again
+  out.isXRRenderTarget = true;
+  const last = composer.passes[composer.passes.length - 1], render = last.render;
+  last.renderToScreen = false;
+  last.render = (renderer, input, _output, ...rest) => render.call(last, renderer, input, out, ...rest);
+  return out;
+}
+
+/** The target of drawOffscreen -> `capCtx`. */
+export function copyTarget(renderer, out, capCtx, W, H) {
   const img = capCtx.createImageData(W, H), row = W * 4, px = new Uint8Array(row * H);
-  gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);  // bottom row first
+  renderer.readRenderTargetPixels(out, 0, 0, W, H, px);  // bottom row first
   for (let y = 0; y < H; y++) img.data.set(px.subarray((H - 1 - y) * row, (H - y) * row), y * row);
   capCtx.putImageData(img, 0, 0);
 }
@@ -183,36 +196,29 @@ export async function applySMAAToCanvas(THREE, renderer, capCtx, W, H, cache) {
     const fx = new P.SMAAEffect({ preset: P.SMAAPreset.ULTRA });
     composer.addPass(new P.RenderPass(quad, cam));
     composer.addPass(new P.EffectPass(cam, fx));
-    composer.setSize(W, H, false);
+    // the bytes already are display values: pass them through
+    const out = drawOffscreen(THREE, composer, W, H, THREE.LinearSRGBColorSpace);
     // the search / area textures come from data URLs through a LoadingManager
     const t0 = performance.now();
     while (!(fx.weightsMaterial?.uniforms?.searchTexture?.value && fx.weightsMaterial?.uniforms?.areaTexture?.value)
            && performance.now() - t0 < 5000) {
       await new Promise(r => setTimeout(r, 10));
     }
-    cache.smaa = { W, H, composer, tex, mat, dispose() { composer.dispose(); tex.dispose(); mat.dispose(); } };
+    cache.smaa = { W, H, composer, tex, out, dispose() { composer.dispose(); tex.dispose(); mat.dispose(); out.dispose(); } };
   }
-  const { composer, tex } = cache.smaa;
+  const { composer, tex, out } = cache.smaa;
   const img = capCtx.getImageData(0, 0, W, H);
   // canvas rows are top-down; GL textures bottom-up: flip while copying
   const src = img.data, dst = tex.image.data, row = W * 4;
   for (let y = 0; y < H; y++) dst.set(src.subarray((H - 1 - y) * row, (H - y) * row), y * row);
   tex.needsUpdate = true;
-  const saved = { cs: renderer.outputColorSpace, tm: renderer.toneMapping, pr: renderer.getPixelRatio(),
-                  size: renderer.getSize(new THREE.Vector2()), rt: renderer.getRenderTarget() };
+  const saved = { tm: renderer.toneMapping, rt: renderer.getRenderTarget() };
   try {
-    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;  // the bytes already are display values: pass through
     renderer.toneMapping = THREE.NoToneMapping;
-    renderer.setPixelRatio(1);
-    renderer.setRenderTarget(null);
-    composer.setSize(W, H, false);
     composer.render(0);
-    copyFramebuffer(renderer, capCtx, W, H);
+    copyTarget(renderer, out, capCtx, W, H);
   } finally {
-    renderer.outputColorSpace = saved.cs;
     renderer.toneMapping = saved.tm;
-    renderer.setPixelRatio(saved.pr);
-    renderer.setSize(saved.size.x, saved.size.y, false);
     renderer.setRenderTarget(saved.rt);
   }
 }
@@ -251,7 +257,7 @@ export class ViewportFx {
 
   /** Loads what the settings need (N8AO, render_quality, a LUT file); rejects with a readable error for a bad LUT file. */
   async prepare(settings) {
-    if (!this.RQ) this.RQ = await import('./render_quality.js?v=0.9.1&r=1');
+    if (!this.RQ) this.RQ = await import('./render_quality.js?v=0.9.1&r=3');
     this._effKey = null;
     const eff = this.effective(settings);
     if (eff.ao) await n8ao();
@@ -303,7 +309,7 @@ export class ViewportFx {
     const entry = { chain: null };
     this.chains.set(key, entry);
     keep(this.chains, 4, (e) => e.chain?.dispose());
-    import('./post_chain.js?v=0.9.0&r=3')
+    import('./post_chain.js?v=0.9.0&r=5')
       .then((m) => { this._postMod = m; return m.buildViewportChain(this.THREE, renderer, eff.post, w, h, eff.seed, rt.texture); })
       .then((chain) => {
         if (this.chains.get(key) === entry) { entry.chain = chain; this.status.skipped = chain.skipped; } else chain.dispose();

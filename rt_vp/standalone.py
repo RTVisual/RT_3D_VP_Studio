@@ -580,13 +580,19 @@ class StandaloneServer:
                 from . import headless
                 headless.reset_cancel()
                 try:
-                    if data.get("shot") in ("__all__", "all") and data.get("frames") not in (None, "", []):
+                    many = data.get("shot") in ("__all__", "all", "__each__")
+                    if many and data.get("frames") not in (None, "", []):
                         raise ValueError("单帧只能用于单个镜头：先选一个镜头")
-                    if data.get("shot") in ("__all__", "all"):  # 0.8.2: the whole edit + every camera (rt_vp/batch.py)
+                    if many:  # 0.8.2: the whole edit + every camera (rt_vp/batch.py); each=False / __each__: only one of the two
                         from . import batch
                         res = batch.render_all(server, scene, name=name, passes=data.get("passes"), width=data.get("width"),
-                                               quality=data.get("quality"), each=data.get("each", True) is not False)
-                        job["result"] = {**res["edit"], "batch": {
+                                               quality=data.get("quality"), each=data.get("each", True) is not False,
+                                               whole=data["shot"] != "__each__")
+                        ms = res["shots"]
+                        job["result"] = {**(res["edit"] or {
+                            **ms[0], "render_seconds": round(sum(m["render_seconds"] for m in ms), 2),
+                            "missing_assets": sorted({a for m in ms for a in m.get("missing_assets") or []}),
+                            "camera_warnings": [w for m in ms for w in m.get("camera_warnings") or []]}), "batch": {
                             "cuts": res["cuts"], "shots": [{"camera": m.get("shot"), "out_dir": m.get("out_dir"),
                                                             "compare_url": (m.get("archive") or {}).get("compare_url")}
                                                            for m in res["shots"]]}}
@@ -1094,7 +1100,7 @@ def _cmd_render(a):
     try:
         name = src.get("name") or os.path.splitext(os.path.basename(a.scene))[0].replace(".rtvp", "")
         print(f"[rtvp] rendering {name} shot={a.shot or '(first)'} ...", flush=True)
-        # Shots out view by default: same scene ComfyUI hands to 🎬Shots out (no studio work-lights, layers applied)
+        # Shots out view by default: same scene ComfyUI hands to 🎬Shots out (layers applied)
         from .render_request import resolve_quality
         quality = resolve_quality(a.quality, ssaa=a.ssaa, motion_blur=a.motion_blur, shutter=a.shutter, dof=a.dof,
                                   fstop=a.fstop, focus=a.focus, dof_samples=a.dof_samples, sky=a.sky,
@@ -1583,7 +1589,7 @@ def main(argv=None):
     r.add_argument("--all", action="store_true", help="batch: the whole edit (All Cameras, with edit.json / edit.edl cut "
                                                       "list) and then every camera on its own, each into its shot folder")
     r.add_argument("--editor-view", action="store_true",
-                   help="render the raw editor scene (keeps studio work-lights and hidden layers) instead of the "
+                   help="render the raw editor scene (keeps hidden layers) instead of the "
                         "Shots out view ComfyUI renders")
     r.add_argument("--timeout", type=float, default=None,
                    help="hard cap in seconds (default: RT_VP_HEADLESS_TIMEOUT or 6 h; a stuck page is detected by heartbeat)")

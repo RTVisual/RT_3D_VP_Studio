@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RT 3D VP Studio (v0.9.3) - Live Bridge CLI Controller for Claude Code / Codex
+RT 3D VP Studio (v0.9.4) - Live Bridge CLI Controller for Claude Code / Codex
 Zero third-party dependencies (uses Python standard library urllib.request).
 Communicates with ComfyUI Live Bridge at http://127.0.0.1:8188/rt_3d_vp/*
 """
@@ -166,17 +166,27 @@ def _hook_emit(text, fmt):
 
 
 def _read_hook_stdin():
-    """Hosts pipe a JSON payload to hooks: drain what is there, never wait on an open stdin."""
-    raw = b""
+    """Hosts pipe a JSON payload to hooks: drain what is there, never wait on an open stdin. In a thread, because select()
+    takes only sockets on Windows; with os.read, because a thread waiting in sys.stdin.buffer aborts Python at exit."""
+    import queue
+    import threading
+    raw, chunks = b"", queue.Queue()
+
+    def pump(fd):
+        chunk = b"-"
+        while chunk:
+            try:
+                chunk = os.read(fd, 1 << 16)
+            except OSError:
+                chunk = b""
+            chunks.put(chunk)
     try:
-        import select as _sel
-        while not sys.stdin.isatty() and _sel.select([sys.stdin], [], [], 0.2)[0]:
-            chunk = sys.stdin.buffer.read1(1 << 16)
-            if not chunk:
-                break
-            if len(raw) < (1 << 20):
-                raw += chunk
-    except Exception:
+        if not sys.stdin.isatty():
+            threading.Thread(target=pump, args=(sys.stdin.fileno(),), daemon=True).start()
+            while chunk := chunks.get(timeout=0.2):
+                if len(raw) < (1 << 20):
+                    raw += chunk
+    except Exception:  # queue.Empty: nothing more came
         pass
     return raw
 
@@ -596,4 +606,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from rt_vp.platform_util import utf8_stdio
+    utf8_stdio()
     main()

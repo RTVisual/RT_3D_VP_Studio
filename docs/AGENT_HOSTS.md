@@ -127,7 +127,7 @@ systemctl --user daemon-reload && systemctl --user enable --now rtvp-studio
 
   ```json
   "Stop": [{"hooks": [{"type": "command", "async": true, "asyncRewake": true, "timeout": 86400,
-    "command": "\"/path/to/ComfyUI/venv/bin/python\" \"/path/to/ComfyUI/custom_nodes/RT_3D_VP_Studio/rt_ctl.py\" wake"}]}]
+    "command": "\"/path/to/ComfyUI/venv/bin/python\" -X utf8 \"/path/to/ComfyUI/custom_nodes/RT_3D_VP_Studio/rt_ctl.py\" wake"}]}]
   ```
   Codex / Antigravity 没有文档化的“后台钩子唤醒”机制，仍按上表挂着等。
 

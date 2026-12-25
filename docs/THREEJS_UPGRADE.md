@@ -239,7 +239,7 @@ npm 上的最新版是 r187（2026-10-30）。r186.1（2026-09-24）是一个补
 
 **删除 r128**：
 - 删除 `web/vendor/`（r128 的 `three.min.js`、fflate 和 5 个 `examples/js` 脚本，共 924KB），以及 `vendor_loader.js` 里的 CDN 竞速下载、跨 iframe 脚本缓存和 r128 加载分支。
-- 删除 `POST /rt_3d_vp/cache_vendor` 路由：它只用来把 CDN 下载的 r128 脚本存进 `web/vendor/`（`OPTIMIZATION_REPORT_0.6.9.md` 也把它列为供应链风险点）。
+- 删除 `POST /rt_3d_vp/cache_vendor` 路由：它只用来把 CDN 下载的 r128 脚本存进 `web/vendor/`（0.6.9 的分析也把它列为供应链风险点）。
 - 插件启动时不再从 CDN 补下载 r128，改为静默校验 `vendor_modules/` 下各版本的 sha256，缺失或被改动的文件从固定版本的 npm tarball 校验后补回，并重新生成补丁文件。已实测：删掉 r187 的 FBXLoader 原文件和补丁文件后启动，两者都恢复，且和原来逐字节相同。
 - 删除 `tests/regress/captures/baseline_r128`。
 - 仍然请求 `?three=r128`（比如旧书签、`localStorage` 里存的值）时，会打印一条警告并加载默认版本，不会报错。

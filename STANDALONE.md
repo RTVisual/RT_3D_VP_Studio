@@ -86,9 +86,9 @@ venv/bin/python custom_nodes/RT_3D_VP_Studio/rtvp.py serve user/default/workflow
 - **项目文件**：保存在 `<数据目录>/user/rtvp_projects/<名称>.rtvp.json`，格式为 `rtvp-project/1`，里面是完整的场景文档。素材留在原位（`input/3d_assets` 等），不会复制。开启自动保存后，编辑器里的改动和 Agent 的操作都会在约 1 秒内写入文件。
 - **渲染镜头**：选择镜头、宽度和通道（0.8.5 起默认只勾 shader）；镜头旁的“整段 / 单帧”（0.8.7）选单帧时只出“帧号”里写的帧（如 `0,50,100`，或 `first,mid,last`），PNG 按帧号命名、不出视频，命令行 `--frames`，结果是这个镜头的一个版本（见下面“按镜头归档”），输出内容和 `rtvp.py render` 相同。渲染完成后结果自动发送到 RT 监视器（0.8.9；ComfyUI 的 🎬Shots out 也一样）。面板里会显示一行体检结果。
 - **生成**（0.8.2）：选镜头、选它的一次出片、选模型（图生图 / 首尾帧视频 / 图生视频），填提示词就能生成。托管模型要上传图片、付费模型要花钱时，页面会先弹窗问你，同意后才提交。生成结果显示在面板里，也会列进这个镜头的对比页。本地模型需要 ComfyUI 在运行（顶栏可以一键启动）。
-- **体检**（0.8.2，`rt_vp/scene_lint.py`）：检查物体 id 重复、路径 / 相机 / 模型文件缺失、没有灯（出片会去掉工作室补光，画面会很暗）、镜头超出时间线、镜头重名、提示词写了运镜但相机不动、没绑定的曲线、来自 ComfyUI Camera Control 的运镜包。MCP `rt_lint_stage`、`rt_ctl.py lint`、`/rt_3d_vp/scene/lint` 两个宿主都能用。
+- **体检**（0.8.2，`rt_vp/scene_lint.py`）：检查物体 id 重复、路径 / 相机 / 模型文件缺失、没有灯（工作室照明也关着，画面会很暗）、镜头超出时间线、镜头重名、提示词写了运镜但相机不动、没绑定的曲线、来自 ComfyUI Camera Control 的运镜包。MCP `rt_lint_stage`、`rt_ctl.py lint`、`/rt_3d_vp/scene/lint` 两个宿主都能用。
 - **全部镜头和拼接成片**（0.8.2，`rt_vp/batch.py`）：
-  - “渲染镜头”的镜头下拉框里选“全部镜头”（命令行 `rtvp.py render <文件> --all`，MCP `rt_render_shot shot='all'`）：先按 Shot Edit 的顺序出一条全片（就是 Shots out 的 All Cameras），放在 `output/rtvp/<项目>/_edit/` 下，并附上切点清单 `edit.json` 和剪辑软件能导入的 `edit.edl`；然后每个镜头再单独出一版，放进各自的镜头文件夹，方便逐个拿去生成。
+  - “渲染镜头”的镜头下拉框里有两项：“时间线 all camera”按时间线顺序把所有镜头接成一条全片（就是 Shots out 的 All Cameras），放在 `output/rtvp/<项目>/_edit/` 下，并附上切点清单 `edit.json` 和剪辑软件能导入的 `edit.edl`；“每个镜头 each camera”给每个镜头单独出一版，放进各自的镜头文件夹，方便逐个拿去生成。命令行 `rtvp.py render <文件> --all` 和 MCP `rt_render_shot shot='all'` 两样都出。
   - “生成”面板的“拼接成片”（命令行 `rtvp.py stitch <项目>`，MCP `rt_stitch_film`）：按全片的镜头顺序，取每个镜头最新的生成视频，统一尺寸、帧率和音轨（没声音的补静音）后接成 `film.mp4`，放在 `_edit/gen/` 下，也会列进全片的对比页。还没有生成视频的镜头会被跳过，并写明缺哪些。`--source standalone` 改为拼渲染预览。
 - **环境：天空、背景和雾**（0.8.2，`web/js/environment.js`）：编辑器工具栏的“环境”下拉框有工作室（默认，和以前一样）、白天、黄昏、阴天、夜晚。天空是程序生成的，可以跟随场景里的平行光确定太阳方向；它同时用作可见背景和 PBR 环境光，路径追踪也会用它。雾的颜色自动取地平线的颜色。环境存在场景里（`environment` 字段），两边共用；只影响成片，color / depth / normal / mask 数据通道不变。智能体用 `set_environment`（预设或单项，比如只关掉雾）。`image` 背景可以用 `input/3d_assets` 里的等距柱状 JPG / PNG。
 - **材质预设**（0.8.2，`web/js/materials.js`）：检视面板的“材质”有沙、岩石、混凝土、木头、布料、塑料、橡胶、喷漆金属、拉丝金属、镜面金属、玻璃、发光体。颜色仍然用物体自己的颜色，材质只改粗糙度、金属度、透明度和自发光；选“默认”会逐像素恢复原样。智能体用 `set_material`（`ids` 或 `match` 按名字批量设置，比如所有 `Rock_*` 设成岩石），或者在 `add_object` 时带上 `material`。
@@ -129,7 +129,7 @@ venv/bin/python custom_nodes/RT_3D_VP_Studio/rtvp.py render user/default/workflo
 - 输入可以是项目文件（`.rtvp.json`）、ComfyUI 工作流 JSON（默认用第一个 3D Stage，或用 `--node` 指定），也可以是场景 JSON（普通格式或 `$rtpack` 格式）。
 - `rtvp.py shots <文件>`：列出场景里的镜头。
 - `--passes shader,depth,...`：选择要渲染的通道，默认全部 6 个（shader、color、depth、normal、mask、pose）。
-- `--editor-view`：渲染编辑器里看到的原始场景，保留棚灯和隐藏图层。默认渲染 Shots out 视角。
+- `--editor-view`：渲染编辑器里看到的原始场景，保留隐藏图层。默认渲染 Shots out 视角。
 - `--out`：输出目录。默认（0.8.2 起）是镜头文件夹里的一个版本：`<数据目录>/output/rtvp/<项目>/<相机>/standalone/<时间>_<画质>/`，同一个镜头的所有版本可以在旁边的 `compare.html` 里对比。
 - `--data-dir`：数据目录。插件放在 `ComfyUI/custom_nodes` 里时，默认直接用 ComfyUI 的 `input/`、`output/`、`user/`，否则用 `./rtvp_data`。也可以用环境变量 `RT_VP_DATA_DIR` 设置。
 
@@ -188,7 +188,7 @@ venv/bin/python custom_nodes/RT_3D_VP_Studio/rtvp.py render user/default/workflo
 | 部分 | 文件 | 谁在用 |
 |---|---|---|
 | 3D 编辑器（舞台、时间线、检视器、出片渲染、画质） | `web/index.html` + `web/js/app.js`、`scene_manager.js`、`scene_io.js`、`render_quality.js`、`render_settings.js` 等 | 两边：ComfyUI 的 3D Stage 节点和独立工作室打开的是同一个页面 |
-| 舞台场景管线：去棚灯、图层过滤、Camera Control 控制包、素材导入 | `rt_vp/stage.py`（`StageBuilder.build_stage`） | 两边：ComfyUI 的 🏛️3D Stage 节点直接继承它；独立版出片前调用它 |
+| 舞台场景管线：图层过滤、Camera Control 控制包、素材导入 | `rt_vp/stage.py`（`StageBuilder.build_stage`） | 两边：ComfyUI 的 🏛️3D Stage 节点直接继承它；独立版出片前调用它 |
 | Shots out 渲染协议：解析镜头组配置、标记已连接端口、拼渲染请求、收结果、解码帧 | `rt_vp/shots.py`（`parse_shots_config`、`apply_linked_slots`、`build_render_request`） | 两边：🎬Shots out 节点和 `rtvp.py render` / 工作室“渲染镜头”调用同一组函数 |
 | `/rt_3d_vp/*` 接口、无头 Chrome、生成、导出、项目文件 | `rt_vp/server_core.py`、`headless.py`、`gen/`、`comfy_export.py`、`project.py` | 两边 |
 | 智能体实时通道的状态和结果上报 | `web/js/host_bridge.js` | 两边的宿主页面 |

@@ -227,7 +227,8 @@ ALL_CAMERAS = "All Cameras"  # Shots out's "whole edit" option (every camera in 
 
 
 def _shot_info(scene, shot, allow_none=False):
-    from .render_request import list_shots, prepare_stage_output
+    from .render_request import list_shots, prepare_stage_output, shot_range
+    from .shots import EACH_CAMERA, is_each_camera
     stage = prepare_stage_output(scene)
     shots = [s for s in list_shots(stage) if s.get("enabled", True) and s.get("camera")]
     meta = scene.get("meta") or {}
@@ -235,12 +236,17 @@ def _shot_info(scene, shot, allow_none=False):
         if allow_none:  # no camera yet: the stage alone (scene + project link), Shots out added once there is a camera
             return None, [], 1, int(meta.get("width") or 1280), int(meta.get("height") or 720), int(meta.get("fps") or 24)
         raise ExportError("the scene has no Shot Edit shots")
-    if shot in ("__all__", "all", ALL_CAMERAS):  # 0.8.5: the whole edit, as the studio's "全部镜头"
+    if shot in ("__all__", "all", ALL_CAMERAS):  # 0.8.5: the whole edit, as the studio's "时间线"
         st = min(int(s.get("start") or 0) for s in shots)
         ed = max(int(s.get("end") or 0) for s in shots)
         sel = {"camera": ALL_CAMERAS, "shot_name": ALL_CAMERAS, "start": st, "end": ed}
         return sel, [s["camera"] for s in shots], max(1, sum(max(1, int(s.get("end") or 0) - int(s.get("start") or 0)) for s in shots)), \
             int(meta.get("width") or 1280), int(meta.get("height") or 720), int(meta.get("fps") or 24)
+    if shot == "__each__" or is_each_camera(shot):  # the studio's "每个镜头"; `frames`: the longest camera
+        rng = [shot_range(stage, s["camera"]) for s in shots]
+        st, ed = min(a for a, _ in rng), max(b for _, b in rng) + 1
+        return {"camera": EACH_CAMERA, "shot_name": EACH_CAMERA, "start": st, "end": ed}, [s["camera"] for s in shots], \
+            max(b - a + 1 for a, b in rng), int(meta.get("width") or 1280), int(meta.get("height") or 720), int(meta.get("fps") or 24)
     sel = next((s for s in shots if shot in (s["camera"], s.get("shot_name"))), None) if shot else shots[0]
     if not sel:
         raise ExportError(f"no shot {shot!r}; shots: {', '.join(s['camera'] for s in shots)}")

@@ -451,6 +451,7 @@ def convert(source, input_dir, name=None, mode="add", legacy_lights=False, sourc
     ops = []
     if mode == "replace":
         ops.append({"action": "clear_scene", "keep_cameras": False})
+        ops.append({"action": "set_studio_lighting", "enabled": False})  # the imported scene's own light only
     if physical and profile:
         # three.js' own defaults: physical lights, sRGB output, no tone mapping (the renderer is not in the JSON)
         ops.append({"action": "set_render_profile", "lighting": "physical",

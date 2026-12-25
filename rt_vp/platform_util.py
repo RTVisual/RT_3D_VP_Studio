@@ -5,6 +5,7 @@
   gl_flags / gl_env            ANGLE backend per OS (Linux EGL, Windows D3D11, macOS Metal); on Linux `discrete` pins
                                libglvnd's EGL to the NVIDIA driver; Windows / macOS pick the high-performance GPU
                                through Chrome's own switches
+  utf8_stdio                   stdin / stdout / stderr in UTF-8, for programs an agent host talks to over pipes
   popen_detached / kill_tree   start a process in its own group / session and stop the whole tree
   comfy_launch_scripts         run scripts of a ComfyUI folder (run_gpu.sh, run_nvidia_gpu.bat, portable layout ...)
   user_data_default            ~/rtvp_data (Windows: %USERPROFILE%\\rtvp_data) when not inside ComfyUI
@@ -34,6 +35,13 @@ def path_in(path, root):
 
 def os_name():
     return "windows" if IS_WIN else "macos" if IS_MAC else "linux" if IS_LINUX else sys.platform
+
+
+def utf8_stdio():
+    """Agent hosts pipe UTF-8 to hooks and MCP servers; on Windows Python would use the system code page (cp936, cp932 ...)."""
+    for s in (sys.stdin, sys.stdout, sys.stderr):
+        if s is not None:
+            s.reconfigure(encoding="utf-8", errors="replace")
 
 
 # ---------------------------------------------------------------------------------------------------------- ffmpeg

@@ -10,6 +10,7 @@ Every ComfyUI workflow (identified by its graph id, the `id` saved in the workfl
         previews/       3D Stage previews rendered for this workflow (rt_capture_preview)
         selects/        files the user kept in the monitor
         annotations/    annotated images sent from the monitor
+        dropped/        images the user dragged into the monitor
         review.jsonl    every review action (rate / tag / keep / reject / note / annotate ...)
         outputs.json    index of this workflow's ComfyUI outputs (kept across restarts)
     output/rt_review/workflows.json   id -> {name, folder}
@@ -650,6 +651,20 @@ def push_frames(frames, fps, title, camera=None, workflow=None, host="comfy"):
     return push_result([path], title, camera=camera, host=host, workflow={"id": wid})
 
 
+def add_image(data, name, wf_id):
+    """An image the user dragged into the monitor -> rt_review/<workflow>/dropped/ -> an item like any pushed result
+    (annotate, rate, send). Returns its key."""
+    from . import image_drop
+    data, ext = image_drop.check(data)
+    name = os.path.basename(str(name or "").replace("\\", "/"))[:120]
+    p = _unique_dest(workflow_dir(wf_id, "dropped"), _safe_name(os.path.splitext(name)[0], "image") + ext)
+    with open(p, "wb") as f:
+        f.write(data)
+    push_result([p], name or os.path.basename(p), kind="drop", workflow={"id": wf_id})
+    sub, fn = os.path.split(os.path.relpath(p, _dirs()["output"]))
+    return item_key({"filename": fn, "subfolder": sub.replace("\\", "/")})
+
+
 def list_items(wf_id, limit=200):
     if not _valid_id(wf_id):
         return []
@@ -774,6 +789,28 @@ def routes_table(web_path):
         except Exception as e:
             return web.json_response({"status": "error", "message": str(e)}, status=400)
 
+    async def _drop(request):
+        """An image dragged into the monitor: the file as the body (?name=), or JSON {url} for a link the page may not
+        read itself (rt_vp/image_drop.py)."""
+        import asyncio
+        import urllib.parse
+        from . import image_drop
+        try:
+            wid, _ = resolve_workflow(_wf_param(request))
+            if not wid:
+                raise ValueError("还不知道当前是哪个项目或工作流：先打开一个项目，或在 ComfyUI 顶栏点“RT 监视器”。")
+            name = request.query.get("name")
+            if request.content_type == "application/json":
+                url = str((await request.json()).get("url") or "")
+                data = await image_drop.fetch(url)
+                name = name or urllib.parse.unquote(urllib.parse.urlsplit(url).path)
+            else:
+                data = await image_drop.read(request.content)
+            key = await asyncio.get_running_loop().run_in_executor(None, add_image, data, name, wid)
+            return web.json_response({"status": "ok", "key": key})
+        except ValueError as e:
+            return web.json_response({"status": "error", "message": str(e)}, status=400)
+
     async def _feedback(request):
         q = request.query
         unread = str(q.get("unread", "1")).lower() not in ("0", "false", "no")
@@ -838,6 +875,7 @@ def routes_table(web_path):
         ("GET", "/rt_3d_vp/review/items", _items),
         ("GET", "/rt_3d_vp/review/state", _state),
         ("POST", "/rt_3d_vp/review/submit", _submit),
+        ("POST", "/rt_3d_vp/review/drop", _drop),
         ("GET", "/rt_3d_vp/review/feedback", _feedback),
         ("POST", "/rt_3d_vp/review/ack", _ack),
     ]

@@ -390,7 +390,7 @@ export function startStandaloneStudio(iframe) {
       if (r.sent && r.sent.path) {
         target = `${base}/?rtvp_workflow=${encodeURIComponent(r.sent.path)}`;
         toast(r.nodes === 1 ? '已在 ComfyUI 新建工作流：只有 3D Stage（场景里还没有相机；加相机后再发送会带上 Shots out）'
-          : `已在 ComfyUI 新建工作流：3D Stage → Shots out（${r.shot === 'All Cameras' ? '全部镜头' : r.shot}）`, false, 6000);
+          : `已在 ComfyUI 新建工作流：3D Stage → Shots out（${{ 'All Cameras': '时间线 all camera', 'Each Camera': '每个镜头 each camera' }[r.shot] || r.shot}）`, false, 6000);
       } else {
         toast('场景没能送进 ComfyUI：' + (r.send_error || '未知原因') + '，只打开了 ComfyUI', true, 7000);
       }
@@ -528,6 +528,7 @@ export function startStandaloneStudio(iframe) {
   }
 
   // ------------------------------------------------------------------ render
+  const MANY = ['__all__', '__each__'];  // "时间线" (one output for the whole edit) / "每个镜头" (one per camera)
   async function openRender() {
     const pop = $('popRender');
     if (pop.classList.contains('show')) { pop.classList.remove('show'); return; }
@@ -545,7 +546,12 @@ export function startStandaloneStudio(iframe) {
       sel.appendChild(o);
     }
     if (!sel.options.length) { const o = document.createElement('option'); o.textContent = '场景里还没有 Shot Edit 镜头'; o.value = ''; sel.appendChild(o); }
-    else { const o = document.createElement('option'); o.value = '__all__'; o.textContent = '全部镜头：全片（按 Shot Edit 接好）+ 每个镜头各一版'; sel.appendChild(o); }
+    else {
+      for (const [value, text, title] of [
+        ['__all__', '时间线 all camera', '按时间线上的镜头排列，全部接成一个输出'],
+        ['__each__', '每个镜头 each camera', '每个镜头各自输出一个，不接成整片'],
+      ]) { const o = document.createElement('option'); o.value = value; o.textContent = text; o.title = title; sel.appendChild(o); }
+    }
     if (prevShot && [...sel.options].some(o => o.value === prevShot)) sel.value = prevShot;
     if (!st.rendering) $('rGo').disabled = !sel.value;  // while rendering it is the stop button
     syncFrameMode(true);
@@ -557,8 +563,8 @@ export function startStandaloneStudio(iframe) {
   // 0.8.7 single frames: "整段 / 单帧" next to the shot; 单帧 renders only the listed timeline frames (stills, no MP4)
   function syncFrameMode(prefill) {
     const opt = $('rShot').selectedOptions[0];
-    const all = $('rShot').value === '__all__';
-    $('rFrameMode').querySelector('option[value="frames"]').disabled = all;  // the whole edit is a sequence
+    const all = MANY.includes($('rShot').value);
+    $('rFrameMode').querySelector('option[value="frames"]').disabled = all;  // these are whole sequences
     if (all) $('rFrameMode').value = 'seq';
     const single = $('rFrameMode').value === 'frames';
     $('rFramesRow').style.display = single ? '' : 'none';
@@ -606,14 +612,15 @@ export function startStandaloneStudio(iframe) {
       const opt = $('rShot').selectedOptions[0];
       const a = parseInt(opt?.dataset.start, 10), b = parseInt(opt?.dataset.end, 10) - 1;  // shot end is exclusive
       const range = frames ? `（单帧 ${frames}）` : (Number.isFinite(a) && Number.isFinite(b) ? `（${a}–${b}）` : '');
-      const r = await renderJob({ shot, passes, width, ...(quality ? { quality } : {}), ...(frames ? { frames } : {}) }, range);
+      const r = await renderJob({ shot, ...(shot === '__all__' ? { each: false } : {}), passes, width, ...(quality ? { quality } : {}), ...(frames ? { frames } : {}) }, range);
       const miss = (r.missing_assets?.length ? `\n⚠ 缺失素材：${r.missing_assets.join(', ')}` : '')
         + (r.camera_warnings?.length ? `\n⚠ 相机：${r.camera_warnings.map(w => w.message).join('；')}` : '');
       $('renderResult').textContent = `完成：${r.width}×${r.height}，${Object.keys(r.passes || {}).length} 个通道${r.frames ? `，单帧 ${r.frames.join(', ')}` : ''}，${r.render_seconds}s\n${r.out_dir}${r.prompt_zh ? '\n' + r.prompt_zh : ''}${miss}`;
       $('renderResult').style.whiteSpace = 'pre-wrap';
-      if (r.batch) {
-        $('renderResult').textContent += `\n全片 ${r.batch.cuts.length} 个镜头（edit.json / edit.edl），另外每个镜头各出了一版：` +
-          r.batch.shots.map(x => x.camera).join('、');
+      if (shot === '__all__') $('renderResult').textContent += `\n时间线上 ${r.batch.cuts.length} 个镜头接成了一个（edit.json / edit.edl）`;
+      if (shot === '__each__') {
+        $('renderResult').textContent = `完成：${r.width}×${r.height}，每个镜头各输出了一个（共 ${r.batch.shots.length} 个），${r.render_seconds}s\n`
+          + r.batch.shots.map(x => `${x.camera} → ${x.out_dir}`).join('\n') + miss;
       }
       $('renderResult').textContent += '\n结果已发送到 RT 监视器';
       toast('渲染完成，结果已发送到 RT 监视器', false, 6000);

@@ -14,7 +14,7 @@
  * 0.8.7: buildViewportChain() / runViewportChain() run the same chain on a GPU texture for the viewport "成片预览".
  */
 
-import { copyFramebuffer } from './render_fx.js?v=0.8.7&r=6';
+import { copyTarget, drawOffscreen } from './render_fx.js?v=0.8.7&r=8';
 
 let PP = null;
 const CHAINS = new Map();
@@ -117,13 +117,14 @@ async function buildChain(THREE, renderer, p, W, H, seed, inputTex = null) {
   if (p.grain) { const g = new FilmGrainEffect({ seed, ...p.grain }); grains.push(g); add(g); }
   if (!passes.length && !group.length) add(new P.ToneMappingEffect({ mode: P.ToneMappingMode.LINEAR })); // a pass to output
   flush();
+  let out = null;  // an export's result
   if (inputTex) {  // composer.setSize() would resize the editor's canvas: size only the buffers and passes
     composer.inputBuffer.setSize(W, H);
     composer.outputBuffer.setSize(W, H);
     for (const pass of composer.passes) pass.setSize(W, H);
-  } else composer.setSize(W, H, false);
-  return { composer, tex, mat, passes, grains, skipped, W, H,
-           dispose() { try { composer.dispose(); if (!inputTex) tex.dispose(); mat.dispose(); } catch (e) {} } };
+  } else out = drawOffscreen(THREE, composer, W, H, THREE.SRGBColorSpace);  // the last pass encodes for display
+  return { composer, tex, mat, out, passes, grains, skipped, W, H,
+           dispose() { try { composer.dispose(); if (!inputTex) tex.dispose(); mat.dispose(); out?.dispose(); } catch (e) {} } };
 }
 
 /** 0.8.7 viewport: the chain for `post` reading `inputTex` (a linear HDR render target texture), W×H. */
@@ -160,25 +161,15 @@ export async function applyPostChain(THREE, renderer, post, linearRGBA, W, H, ca
   for (const ep of chain.passes) ep.fullscreenMaterial.time = t;
   for (const g of chain.grains) g.uniforms.get('frame').value = frame;
 
-  const saved = { cs: renderer.outputColorSpace, tm: renderer.toneMapping, te: renderer.toneMappingExposure,
-                  pr: renderer.getPixelRatio(), size: renderer.getSize(new THREE.Vector2()), rt: renderer.getRenderTarget(),
-                  autoClear: renderer.autoClear };
+  const saved = { tm: renderer.toneMapping, te: renderer.toneMappingExposure, rt: renderer.getRenderTarget(), autoClear: renderer.autoClear };
   try {
-    // the stage keeps a linear canvas (three_compat); the final pass encodes for display (sRGB)
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.toneMappingExposure = 1;
-    renderer.setPixelRatio(1);
-    renderer.setRenderTarget(null);
-    chain.composer.setSize(W, H, false);
     chain.composer.render(0);
-    copyFramebuffer(renderer, capCtx, W, H);
+    copyTarget(renderer, chain.out, capCtx, W, H);
   } finally {
-    renderer.outputColorSpace = saved.cs;
     renderer.toneMapping = saved.tm;
     renderer.toneMappingExposure = saved.te;
-    renderer.setPixelRatio(saved.pr);
-    renderer.setSize(saved.size.x, saved.size.y, false);
     renderer.setRenderTarget(saved.rt);
     renderer.autoClear = saved.autoClear;
   }

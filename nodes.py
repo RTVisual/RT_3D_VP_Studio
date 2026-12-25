@@ -30,6 +30,7 @@ from .rt_vp.shots import (  # noqa: E402,F401  (re-exported)
     _rt_pass_slot_span, _rt_scene_layers, _rt_resolve_layer, _rt_layer_mask, _rt_resolve_quality,
     _rt_request_pathtraces, _rt_decode_render_item, _rt_augment_camera_data, _rt_remember_shot_spec,
     parse_shots_config, stage_frame_info, apply_linked_slots, build_render_request,
+    camera_pool, enabled_shots_of, each_camera_runs, merge_camera_runs,
 )
 
 
@@ -49,8 +50,11 @@ def _rt_linked_output_slots(prompt, unique_id):
 
 
 def _rt_render_shots(render_req, scene_dict):
-    """Browser tab first (if one is connected), headless Chrome otherwise. Returns (result|None, errors).
+    """The ComfyUI page that queued this workflow first, headless Chrome otherwise. Returns (result|None, errors).
 
+    A page renders the scene it has open, so only the one that queued the prompt is asked, and it answers "fallback"
+    when it shows another workflow by now (web/js/rt_3d_vp_studio.js). A prompt without its workflow came from the
+    API: no page is asked, even when it carries a page's client_id (comfy-cli borrows one).
     Path-traced requests go straight to headless Chrome: there they run on the discrete GPU (rt_vp/headless.py), and
     minutes of path tracing would otherwise freeze the editor tab. RT_VP_RENDER_BACKEND=browser still forces the tab."""
     backend = os.environ.get("RT_VP_RENDER_BACKEND", "auto").strip().lower()
@@ -63,20 +67,22 @@ def _rt_render_shots(render_req, scene_dict):
         inst = PromptServer.instance
     except Exception:
         inst = None
-    # v0.7.4: RT Monitor windows connect to /ws as "rt-monitor-*" viewers — they never render, so don't wait on them
-    n_clients = sum(1 for sid in (getattr(inst, "sockets", {}) or {}) if not str(sid).startswith("rt-monitor-")) if inst is not None else 0
-    if backend in ("auto", "browser") and inst is not None and n_clients > 0:
+    page = getattr(inst, "client_id", None) if render_req.get("workflow_id") else None
+    if backend in ("auto", "browser") and page in (getattr(inst, "sockets", None) or {}):
         try:
-            inst.send_sync("RT_SHOTS_OUT_RENDER_REQUEST", render_req)
-            res = _rt_wait_for_render_result(render_req["request_id"], float(os.environ.get("RT_VP_BROWSER_TIMEOUT", 600)), expected_answers=n_clients)
+            inst.send_sync("RT_SHOTS_OUT_RENDER_REQUEST", render_req, page)
+            res = _rt_wait_for_render_result(render_req["request_id"], float(os.environ.get("RT_VP_BROWSER_TIMEOUT", 600)),
+                                             should_abort=lambda: page not in inst.sockets)  # closed meanwhile
         except Exception as e:
             errors.append(f"browser: {e}")
             res = None
         if not (isinstance(res, dict) and res.get("status") == "ok"):
-            errors.append("browser: no stage rendered the request")
+            errors.append("browser: the page shows another workflow, has not loaded this 3D Stage, or was closed")
             res = None
+            if backend == "auto":
+                print(f"[RT 3D VP Studio] {errors[-1]} -> headless Chrome renders (slower: it loads the scene first)")
     elif backend == "browser":
-        errors.append("browser: no ComfyUI tab connected")
+        errors.append("browser: not queued from an open ComfyUI page")
     if res is None and backend in ("auto", "headless") and inst is not None:
         try:
             from .rt_vp import headless as _headless
@@ -819,6 +825,8 @@ class RT3DStageNode(StageBuilder):
             _rt_bake.remember(unique_id, stage_out)
         except Exception as _bake_err:
             print(f"[RT 3D VP Studio] 3D Stage: could not keep the stage for baking: {_bake_err}")
+        if unique_id is not None:
+            stage_out["stage_node_id"] = str(unique_id)  # whose viewport Shots out may ask to render (_rt_render_shots)
         # 0.8.7: audio_out = the stage's audio_tracks over its frame range (rt_vp/stage.py stage_audio)
         from .rt_vp.stage import stage_audio
         return (time_data, stage_out, stage_audio(stage_out))
@@ -876,8 +884,8 @@ class RTStageEditNode:
 
         src = stage_in if isinstance(stage_in, dict) else {}
         out_scene = _json_safe_deepcopy(src)
-        out_scene.pop("studio_lighting_enabled", None)
-        out_scene.pop("studio_lighting_intensity", None)
+        if not inc_lights:
+            out_scene["studio_lighting_enabled"] = False
 
         all_layers = [dict(l) for l in (out_scene.get("all_scene_layers") or out_scene.get("scene_layers") or []) if isinstance(l, dict)]
         all_shots = [dict(s) for s in (out_scene.get("all_camera_shots") or out_scene.get("camera_shots") or []) if isinstance(s, dict)]
@@ -1569,7 +1577,8 @@ class RTShotsOutNode:
     Connects to `stage_out` via `stage_in` (sole input port):
     - Top `+` / `-` buttons: Add or remove `Shots` groups (minimum 1 group).
     - Each `Shots` group has:
-      1. Upper dropdown: `All Shots (连续合并多镜头)` + all `Camera Shots` track names from `stage_in`.
+      1. Upper dropdown: `All Cameras` (one continuous sequence), `Each Camera` (one output per camera) + all
+         `Camera Shots` track names from `stage_in`.
       2. Lower pass dropdown row(s): `shader`, `color`, `depth`, `normal`, `pose` with right-side `+` / `-` buttons
          to add/remove pass rows for that shot, and rightmost `image` output port per pass row.
     - `model` dropdown: Selects target video model (`wan2.1`, `minmax_h3`, `seedance_kling`, `ltx_hunyuan`, `universal`)
@@ -1597,6 +1606,9 @@ class RTShotsOutNode:
     # (the frontend sets each port's concrete type; backend validation accepts the overlap).
     RETURN_TYPES = ("STRING", "CAMERA_DATA") + ("IMAGE,MASK",) * MAX_IMAGE_OUTPUTS
     RETURN_NAMES = ("shot_prompt", "camera_data", "image") + tuple(f"image_{i}" for i in range(2, MAX_IMAGE_OUTPUTS + 1))
+    # Every output is a list: one entry, or with `Each Camera` one per camera — ComfyUI then runs the nodes behind it
+    # once per camera. A list of one entry is what a plain output is to them.
+    OUTPUT_IS_LIST = (True,) * (2 + MAX_IMAGE_OUTPUTS)
     FUNCTION = "export_shot"
     CATEGORY = "RT 3D VP Studio"
 
@@ -2068,12 +2080,18 @@ class RTShotsOutNode:
             except Exception:
                 pass
 
-        target_model = cfg.get("target_model") or "wan2.1"
-        high_quality = bool(cfg.get("high_quality", False))
         # Camera groups (`groups`: [{"camera": "Camera1", "frame": 0, "passes": ["shader", ...], "quality": ...}, ...])
         groups = parse_shots_config(cfg, kwargs)
-
+        # Which outputs are actually connected (computed from the prompt -> works headless / via API too)
+        apply_linked_slots(groups, _rt_linked_output_slots(kwargs.get("prompt"), kwargs.get("unique_id")))
         scene_dict = stage_in if isinstance(stage_in, dict) else {}
+        runs = each_camera_runs(groups, scene_dict)
+        return merge_camera_runs(groups, [self._export_groups(scene_dict, cfg, run, per_camera=len(runs) > 1, **kwargs)
+                                          for run in runs])
+
+    def _export_groups(self, scene_dict, cfg, groups, per_camera=False, **kwargs):
+        target_model = cfg.get("target_model") or "wan2.1"
+        high_quality = bool(cfg.get("high_quality", False))
         meta = scene_dict.get("meta") or scene_dict.get("time_data") or {}
         total_frames, fps, width, height = stage_frame_info(scene_dict)
 
@@ -2118,27 +2136,10 @@ class RTShotsOutNode:
                 return scene_dict["camera"]
             return cam_pool[0] if cam_pool else None
 
-        cam_pool_all = []
-        seen_cam_keys = set()
-        for c_item in ([c for c in all_cams if isinstance(c, dict)] + [o for o in all_objs if isinstance(o, dict) and o.get("type") in ("camera", "camera_ref")]):
-            c_key = c_item.get("id") or c_item.get("name")
-            if c_key and c_key not in seen_cam_keys:
-                seen_cam_keys.add(c_key)
-                cam_pool_all.append(c_item)
+        cam_pool_all = camera_pool(scene_dict)
 
         def _get_enabled_shots_for_cam(cam_d):
-            if not isinstance(cam_d, dict):
-                return []
-            cid = cam_d.get("id")
-            cname = cam_d.get("name")
-            cqual = cam_d.get("qualifiedName")
-            matched = []
-            for s in all_shots:
-                if not isinstance(s, dict) or s.get("enabled") is False:
-                    continue
-                if (cid and s.get("cameraId") == cid) or (cqual and s.get("qualifiedCameraName") == cqual) or (cname and s.get("cameraName") == cname and (not s.get("cameraId") or s.get("cameraId") == cid)):
-                    matched.append(s)
-            return matched
+            return enabled_shots_of(cam_d, all_shots) if isinstance(cam_d, dict) else []
 
         def _build_cam_plan(cam_d, custom_shots=None, label_override=None):
             c_shots = list(custom_shots) if isinstance(custom_shots, list) else _get_enabled_shots_for_cam(cam_d)
@@ -2417,15 +2418,16 @@ class RTShotsOutNode:
             for g in groups
         )
 
-        # v0.7.1 render + probe. Which outputs are actually connected (computed from the prompt -> works headless /
-        # via API too). Request building is shared with the standalone renderer (rt_vp/shots.py).
-        apply_linked_slots(groups, _rt_linked_output_slots(kwargs.get("prompt"), kwargs.get("unique_id")))
+        # v0.7.1 render + probe. Request building is shared with the standalone renderer (rt_vp/shots.py).
         render_req, _rinfo = build_render_request(
             scene_dict, groups, width=width, height=height, total_frames=total_frames, fps=fps,
             high_quality=high_quality, quality=cfg.get("quality"))
         seq_pass_names = _rinfo["seq_pass_names"]
         out_group_idx = _rinfo["out_group_idx"]
         needs_layer_masks = _rinfo["needs_layer_masks"]
+        _png = kwargs.get("extra_pnginfo")
+        _wf = (_png.get("workflow") if isinstance(_png, dict) else None) or {}
+        render_req.update(workflow_id=_wf.get("id"), node_id=str(kwargs.get("unique_id")), stage_node_id=scene_dict.get("stage_node_id"))
         w_res, render_errors = _rt_render_shots(render_req, scene_dict)
         if w_res is None and render_errors:
             print("[RT 3D VP Studio] Shots out render fallback:", "; ".join(render_errors))
@@ -2475,7 +2477,6 @@ class RTShotsOutNode:
                 # 0.8.9: each camera group's first pass goes to this workflow's RT Monitor (MP4, or a PNG for one frame)
                 try:
                     from .rt_vp import review as _review
-                    _wf = ((kwargs.get("extra_pnginfo") or {}).get("workflow") or {}) if isinstance(kwargs.get("extra_pnginfo"), dict) else {}
                     _cur = 0
                     for _g in render_req.get("groups") or []:
                         _np = len(_g.get("passes") or ["shader"])
@@ -2541,7 +2542,8 @@ class RTShotsOutNode:
                 shot_label=primary_shot_label,
                 target_id=(primary_cam_obj or {}).get("targetObjectId") if isinstance(primary_cam_obj, dict) else None,
             )
-            _rt_remember_shot_spec(kwargs.get("unique_id"), camera_data)
+            _uid = kwargs.get("unique_id")
+            _rt_remember_shot_spec(f"{_uid}:{primary_shot_label}" if per_camera else _uid, camera_data)
         else:
             shot_prompt, camera_data = "", {}
 

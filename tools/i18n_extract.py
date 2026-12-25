@@ -25,7 +25,7 @@ WEB = ["web/studio.html", "web/index.html", "web/monitor.html"] + [
     p for p in sorted(glob.glob("web/js/*.js"))
     if os.path.basename(p) not in ("rt_3d_vp_studio.js", "rt_monitor_launcher.js", "headless_runner.js", "i18n.js")]
 PY = ["rt_vp/" + f for f in ("standalone.py", "scene_lint.py", "render_request.py", "project_dir.py", "project.py",
-                             "review.py", "bake.py", "batch.py", "platform_util.py", "headless.py", "project_link.py")]
+                             "review.py", "image_drop.py", "bake.py", "batch.py", "platform_util.py", "headless.py", "project_link.py")]
 ATTRS = ("title", "placeholder", "aria-label", "alt", "label", "value", "data-tip")
 
 

@@ -1,6 +1,6 @@
 {
   "schema": "rt-ops/1",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "description": "Single source of truth for RT 3D VP Studio agent ops. Used by mcp_server.py (tool schema), the studio front-end (validation) and tools/gen_agent_reference.py (AGENT_REFERENCE.md tables).",
   "common_params": {
     "action": {"type": "string", "desc": "op name (aliases: op, type)"},
@@ -36,7 +36,7 @@
                  "create": {"type": "boolean", "default": true}, "color": {"type": "string"}, "enabled": {"type": "boolean"}}
     },
     "set_studio_lighting": {
-      "target": "stage", "desc": "Studio fill lighting.",
+      "target": "stage", "desc": "The stage's built-in fill light. While enabled it is in every render too (page, headless, standalone); turn it off when the scene has its own lights.",
       "params": {"enabled": {"type": "boolean", "default": true}, "intensity": {"type": "number"}}
     },
     "set_viewport": {

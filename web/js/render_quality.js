@@ -39,7 +39,7 @@
  */
 
 import { normalizeLutKey, ensureLut, getFilmLut, sampleLut, linearToFilmLog, srgbToLinear, applyLutToImageData } from './film_luts.js?v=0.8.7&r=1';
-import { normalizeAO, normalizeSoftShadows, getAOPass, renderWithAO, jitterShadowLights, lightSample, applySMAAToCanvas } from './render_fx.js?v=0.8.7&r=6';
+import { normalizeAO, normalizeSoftShadows, getAOPass, renderWithAO, jitterShadowLights, lightSample, applySMAAToCanvas } from './render_fx.js?v=0.8.7&r=8';
 
 /** 0.8.7: the project's default quality (render_profile.quality) under a request / host quality, key by key — the one
  *  merge every render path uses (viewport app.finalQuality, renderShotsOutPassesOffscreen in-page and headless).
@@ -540,7 +540,7 @@ async function writePost(ctx, Q, cache, capCtx, accum, rW, rH, k, nSamples, fram
       out[o] = r === r ? r * gain : 0; out[o + 1] = g === g ? g * gain : 0; out[o + 2] = b === b ? b * gain : 0; out[o + 3] = 1;
     }
   }
-  const { applyPostChain } = await import('./post_chain.js?v=0.9.0&r=3');
+  const { applyPostChain } = await import('./post_chain.js?v=0.9.0&r=5');
   const fps = ctx.fps || 24;
   const res = await applyPostChain(THREE, renderer, Q.post, out, W, H, capCtx, { frame: Math.floor(frameIdx), t: frameIdx / fps, seed: Q.post_seed });
   cache.postSkipped = res.skipped;
@@ -681,6 +681,22 @@ function prepareSceneForPathTracing(THREE, scene, Q, cache) {
   };
   assign(meshes, 'm');
   assign(lightsList, 'l');
+  // The path tracer's merge (0.0.28) only copies float RGBA vertex colours correctly: next to a mesh without vertex
+  // colours, RGB ones come out black and normalized bytes white. Kept per attribute, so an unchanged mesh is not rebuilt every frame.
+  if (!cache.ptColors) cache.ptColors = new WeakMap();
+  meshes.forEach(({ geometry }) => {
+    const c = geometry && geometry.attributes.color;
+    if (!c || (c.itemSize === 4 && !c.normalized && c.array instanceof Float32Array)) return;
+    const version = c.data ? c.data.version : c.version;
+    let hit = cache.ptColors.get(c);
+    if (!hit || hit.version !== version) {
+      const rgba = new THREE.BufferAttribute(new Float32Array(c.count * 4), 4);
+      for (let i = 0; i < c.count; i++) rgba.setXYZW(i, c.getX(i), c.getY(i), c.getZ(i), c.itemSize === 4 ? c.getW(i) : 1);
+      cache.ptColors.set(c, hit = { version, rgba });
+    }
+    geometry.setAttribute('color', hit.rgba);
+    undo.push(() => { geometry.setAttribute('color', c); });
+  });
   const texKeys = new Map();
   meshes.forEach((o) => {
     const mats = Array.isArray(o.material) ? o.material : [o.material];

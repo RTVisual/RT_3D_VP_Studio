@@ -161,8 +161,8 @@ def load_scene(path, node_id=None):
 
 
 def prepare_stage_output(scene):
-    """Run the scene through 🏛️3D Stage's own `build_stage` (as ComfyUI does before 🎬Shots out): strips the
-    studio work-lights, applies Scene Layer visibility and Camera Control packets, adds all_* lists.
+    """Run the scene through 🏛️3D Stage's own `build_stage` (as ComfyUI does before 🎬Shots out): applies
+    Scene Layer visibility and Camera Control packets, adds all_* lists.
     Rendering the raw editor scene instead gives a different image than ComfyUI's Shots out."""
     from .stage import build_stage
     _time_data, stage_out = build_stage(scene)

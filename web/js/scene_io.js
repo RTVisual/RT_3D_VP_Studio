@@ -1,7 +1,7 @@
 /* RT 3D VP Studio v0.5.8.8 */
 import { createFrameEncoder } from './frame_encoder.js?v=0.9.1&r=1';
 import { cleanControlChannels, mergeObjectCameras } from './scene_codec.js?v=0.9.1&r=1';
-import { normalizeQuality, mergeQuality, qualitySignature, renderBeautyQuality, buildSkyEnvironment } from './render_quality.js?v=0.9.1&r=1';
+import { normalizeQuality, mergeQuality, qualitySignature, renderBeautyQuality, buildSkyEnvironment } from './render_quality.js?v=0.9.1&r=3';
 
 class SceneIOModule {
   _sanitizeControlPacketForExport(cc, portName = null, shotStart = undefined, shotEnd = undefined) {
@@ -2354,7 +2354,7 @@ class SceneIOModule {
 
     const sceneExport = {
       schema: 'rt-scene/1',
-      plugin_version: '0.9.3',
+      plugin_version: '0.9.4',
       meta: {
         start: this.engine.startFrame || 0,
         end: this.engine.totalFrames,
@@ -2763,6 +2763,8 @@ class SceneIOModule {
     const savedShadowPlaneVis = this.sceneManager.shadowPlane ? this.sceneManager.shadowPlane.visible : false;
     const savedGizmoVis = this.gizmoManager?.gizmoGroup ? this.gizmoManager.gizmoGroup.visible : false;
     const savedFog = this.sceneManager.scene.fog;
+    const savedStudioLight = [this.sceneManager.studioLightingEnabled, this.sceneManager.studioLightingIntensity];
+    const setStudioLight = (on, intensity) => Object.assign(this.sceneManager, { studioLightingEnabled: on, studioLightingIntensity: intensity }).applyStudioLightingToScene();
     const savedShadowEnabled = this.sceneManager.renderer.shadowMap ? this.sceneManager.renderer.shadowMap.enabled : false;
     const savedObjVis = new Map();
     const savedWireVis = [];
@@ -2920,6 +2922,8 @@ class SceneIOModule {
 
       // 2. Apply stage_in / stage_edit object & light visibility filtering if provided
       const sd = req.scene_dict || {};
+      // the studio light as the workflow was queued: a stage_edit without lights turns it off for its own Shots out only
+      if (sd.studio_lighting_enabled !== undefined) setStudioLight(!!sd.studio_lighting_enabled, sd.studio_lighting_intensity ?? savedStudioLight[1]);
       if (Array.isArray(sd.objects) && (sd._filteredByStageEdit || sd.objects.length > 0)) {
         const allowedTopIds = new Set();
         const hiddenLayerIds = new Set();
@@ -3214,7 +3218,8 @@ class SceneIOModule {
           : 'nocam';
         // WebGPU pages carry the quality in gpuQ (Q is null there): without it a re-render of the same frame with other
         // render settings returned the cached picture
-        const qTag = (isHighQuality ? "hq_ssaa" : "fast") + qualitySignature(Q || gpuQ);
+        const qTag = (isHighQuality ? "hq_ssaa" : "fast") + qualitySignature(Q || gpuQ)
+          + (this.sceneManager.studioLightingEnabled ? `|studio${this.sceneManager.studioLightingIntensity}` : "");
         const sceneSig = hasAnimatedSceneObjects
           ? `${W}x${H}|${qTag}|${this._sceneRevisionCounter || 1}|${frameIdx}|${camSig}`
           : `${W}x${H}|${qTag}|${this._sceneRevisionCounter || 1}|${camSig}`;
@@ -3381,7 +3386,7 @@ class SceneIOModule {
             let look = null;
             const modPosts = modeKey === "shader" ? (this.sceneModules?.posts || []) : [];
             if ((gpuQ || modPosts.length) && modeKey === "shader") {
-              if (!this._gpuLook) { const { GpuLook } = await import('./webgpu_look.js?v=0.9.1&r=5'); this._gpuLook = new GpuLook(THREE, R); }
+              if (!this._gpuLook) { const { GpuLook } = await import('./webgpu_look.js?v=0.9.1&r=6'); this._gpuLook = new GpuLook(THREE, R); }
               look = this._gpuLook;
               await look.ensure(gpuQ, this.sceneManager.scene, camMesh, modPosts);
               if (qualityInfo) { qualityInfo.frames += 1; if (look.skipped.length) qualityInfo.webgpu_skipped = look.skipped; }
@@ -3612,6 +3617,7 @@ class SceneIOModule {
     } finally {
       frameEncoder.close();
       this._isRenderingShotsOutOffscreen = false;
+      setStudioLight(...savedStudioLight);
       this.sceneManager._lockedDepthRange = null;
       if (depthU && savedDepthUniforms) {
         depthU.uDepthNear.value = savedDepthUniforms.near;

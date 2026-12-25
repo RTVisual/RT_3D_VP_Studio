@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RT 3D VP Studio (v0.9.3) - Standard MCP (Model Context Protocol) Server (stdio JSON-RPC 2.0)
+RT 3D VP Studio (v0.9.4) - Standard MCP (Model Context Protocol) Server (stdio JSON-RPC 2.0)
 Zero external dependencies required (runs with standard Python 3).
 Register in Claude Code via:
   claude mcp add rt-3d-vp -- python3 /path/to/ComfyUI/custom_nodes/RT_3D_VP_Studio/mcp_server.py
@@ -388,7 +388,7 @@ TOOLS = [
         "name": "rt_lint_stage",
         "description": ("Scene check-up of the live stage (rt_vp/scene_lint.py): duplicate object ids, missing path "
                         "curves / shot cameras / model files, shots outside the timeline or with duplicate names, no "
-                        "scene lights (renders strip the studio work-lights -> dark), a shot prompt that describes camera "
+                        "scene lights while the studio light is off (-> dark), a shot prompt that describes camera "
                         "motion while the camera does not move, unbound curves, ComfyUI Camera Control packets. Returns "
                         "issues {level error|warn|info, code, message (Chinese), ids, hint} and counts. Run it before "
                         "rendering or generating, and after larger agent edits."),
@@ -427,7 +427,8 @@ TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "camera": {"type": "string", "default": "All Cameras (连续合并多机位)"},
+                "camera": {"type": "string", "default": "All Cameras (连续合并多机位)",
+                           "description": "A camera name, 'All Cameras' (one continuous sequence) or 'Each Camera' (one output per camera; the nodes behind run once per camera)"},
                 "frame": {"type": "integer", "default": 0},
                 "passes": {
                     "type": "array",
@@ -455,7 +456,7 @@ TOOLS = [
             "Standalone studio only (`rtvp.py serve`): render one Shot Edit shot of the open project to files — per-pass "
             "PNG sequences (shader/color/depth 16-bit/normal/mask/pose), MP4 previews, cameras.json (OpenCV/GL extrinsics + K) "
             "and shot_spec.json with zh/en shot prompts. Pixel-identical to ComfyUI's 🎬Shots out (same headless renderer, "
-            "same 3D Stage output: no studio work-lights, Scene Layer visibility applied). Returns out_dir, files, prompts and "
+            "same 3D Stage output: Scene Layer visibility applied, studio light as set_studio_lighting has it). Returns out_dir, files, prompts and "
             "missing_assets. Long renders (path tracing, many frames) return {status: running, job_id} after `wait` "
             "seconds; call rt_render_shot again with only job_id to poll until status is ok. In ComfyUI use "
             "rt_configure_shots_out_and_queue instead. When testing or previewing, do NOT render the whole sequence first: "
@@ -607,7 +608,7 @@ TOOLS = [
     },
     {
         "name": "rt_get_review_feedback",
-        "description": "Read what the user did in the RT Monitor window (http://127.0.0.1:8188/rt_3d_vp/monitor; only messages addressed to this agent plus silent ratings/tags, read marks are per agent): ratings, tags, keep/reject, written notes and drawn annotations on generated images/videos and 3D Stage previews. Each event has the source file path, ComfyUI node/prompt id, and (for annotations) annotation_path plus strokes (mode pen | camera_curve (smoothed camera path, dot = start) | select_region (circled object/area, see bbox_norm/center_norm) | motion_arrow (start_norm/end_norm/direction_2d)); points are normalised 0-1 over the image. Annotated/commented images are attached. By default returns unread events and marks them read.",
+        "description": "Read what the user did in the RT Monitor window (http://127.0.0.1:8188/rt_3d_vp/monitor; only messages addressed to this agent plus silent ratings/tags, read marks are per agent): ratings, tags, keep/reject, written notes and drawn annotations on generated images/videos and 3D Stage previews. Each event has the source file path, ComfyUI node/prompt id, and (for annotations) annotation_path plus strokes (mode pen | camera_curve (smoothed camera path, dot = start) | select_region (circled object/area, see bbox_norm/center_norm) | motion_arrow (start_norm/end_norm/direction_2d)); points are normalised 0-1 over the image. Annotated/commented images are attached. By default returns unread events and marks them read. An item with kind 'drop' is an image the user dragged into the monitor (reference material, not a render).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -652,7 +653,7 @@ def handle_request(msg):
             "result": {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "rt-3d-vp-studio", "version": "0.9.3"},
+                "serverInfo": {"name": "rt-3d-vp-studio", "version": "0.9.4"},
             },
         }
     if method == "notifications/initialized":
@@ -958,4 +959,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from rt_vp.platform_util import utf8_stdio
+    utf8_stdio()
     main()

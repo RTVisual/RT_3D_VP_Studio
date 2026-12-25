@@ -5,6 +5,8 @@
                  one cut per Shot Edit shot in order; every camera also gets its own take in its own shot folder
   stitch         mock first/last-frame videos per camera -> `rtvp stitch` -> film.mp4 with every clip, AAC audio,
                  duration = sum of the clips; listed on the _edit compare page; source=standalone stitches the previews
+  studio panel   时间线 all camera = the edit alone, 每个镜头 each camera = one take per camera alone; the cut list is the
+                 same either way and stitching works after either
 
     venv/bin/python custom_nodes/RT_3D_VP_Studio/tests/regress/batch_check.py
 """
@@ -14,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PLUGIN = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -29,6 +32,34 @@ def check(name, ok, detail=""):
 def rtvp(data, *args, timeout=900):
     return subprocess.run([sys.executable, os.path.join(PLUGIN, "rtvp.py"), "--data-dir", data, *args],
                           capture_output=True, text=True, timeout=timeout)
+
+
+def panel(data, scene, cuts, cams):
+    """The two entries of the studio's 渲染镜头 panel, each in its own project."""
+    from rt3dvp.rt_vp import shot_archive as sa, batch
+    from rt3dvp.rt_vp.standalone import StandaloneHost, StandaloneServer
+    srv = StandaloneServer(StandaloneHost(data_root=data)).start()
+    out = os.path.join(data, "output")
+
+    def render(project, **body):
+        body = {"scene": {**scene, "meta": {**scene["meta"], "rtvp_project": {"file": f"{project}.rtvp.json"}}}, "passes": "shader", "width": 320, **body}
+        req = urllib.request.Request(f"http://127.0.0.1:{srv.port}/rt_3d_vp/standalone/render", json.dumps(body).encode(),
+                                     {"Content-Type": "application/json"})
+        res = json.load(urllib.request.urlopen(req, timeout=300))
+        project = sa.project_key(body["scene"], "scene")
+        takes = {c: [t for t in sa.list_takes(sa.shot_dir(out, project, c)) if t["kind"] == "standalone"] for c in [batch.EDIT, *cams]}
+        film = batch.stitch_latest(out, project, source="standalone", log=lambda *a: None) if body["shot"] == "__each__" else None
+        return res, {k: len(v) for k, v in takes.items()}, film
+    try:
+        res, n, _ = render("whole", shot="__all__", each=False)
+        check("时间线 all camera: the edit alone", n == {batch.EDIT: 1, **{c: 0 for c in cams}} and res["batch"]["shots"] == [], str(n))
+        res, n, film = render("each", shot="__each__")
+        check("每个镜头 each camera: one take per camera, no edit", n == {batch.EDIT: 0, **{c: 1 for c in cams}}
+              and [s["camera"] for s in res["batch"]["shots"]] == cams, str(n))
+        check("the same cut list as the edit's", res["batch"]["cuts"] == cuts)
+        check("stitching works after it", film and len(film["clips"]) == len(cams), str(film)[:160])
+    finally:
+        srv.stop()
 
 
 def main():
@@ -86,6 +117,7 @@ def main():
         check("the _edit compare page lists the edit and the films", page.count('"kind":') == len(sa.list_takes(edit_dir)) >= 3)
         p = rtvp(data, "stitch", "nosuchproject")
         check("stitch without an edit -> clear error", p.returncode != 0 and "render all shots first" in (p.stdout + p.stderr))
+        panel(os.path.join(tmp, "panel"), scene, cuts, cams)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     fails = RESULTS.count(False)
